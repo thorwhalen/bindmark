@@ -8,7 +8,10 @@ from a thresholds mapping (``data/figlint.yaml`` by default); every number in it
 estimate to calibrate on real chapters. Warnings never block a build.
 
 The lint also reports, without raising, what would stop a build: broken cut markers,
-an unknown block class, a missing figure file.
+an unknown block class, a missing figure file; and an in-page link the human edition
+cannot reach (``dangling_anchor``: a link to an ``agent-only`` section, say, which the
+build drops while keeping its text). An SVG's colours are read only where colours are
+stated (colour and ``style`` attributes, ``<style>`` CSS), never from its text.
 
 The report is plain data, one schema for every consumer::
 
@@ -56,7 +59,8 @@ from bindmark.figures import (
     map_figure_lines,
     parse_figure_line,
 )
-from bindmark.source import PathLike, chapter_paths, read_chapter
+from bindmark.render import dangling_anchors
+from bindmark.source import PathLike, chapter_paths, iter_lines, read_chapter
 from bindmark.theme import ThemeSpec, resolve_theme
 
 SEVERITIES = ("error", "warning", "note")
@@ -122,18 +126,65 @@ def _norm_hex(h: str) -> str:
     return "#" + ("".join(c * 2 for c in h) if len(h) == 3 else h)
 
 
+_COLOUR_ATTRS = (
+    "fill",
+    "stroke",
+    "color",
+    "stop-color",
+    "flood-color",
+    "lighting-color",
+    "style",
+)
+_COLOUR_ATTR = re.compile(
+    rf"""(?<![\w-])(?:{"|".join(_COLOUR_ATTRS)})\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I
+)
+_STYLE_ELEMENT = re.compile(r"<style\b[^>]*>(.*?)</style>", re.S | re.I)
+
+
+def colour_values(svg: str) -> list:
+    """The places an SVG states a colour: colour attributes, ``style`` attributes, ``<style>`` CSS.
+
+    Text content is not among them, so ``<text>issue #171</text>`` is never read as a
+    colour.
+
+    >>> colour_values('<rect fill="#abc" x="1"/><text>#171</text><style>.a{fill:red}</style>')
+    ['#abc', '.a{fill:red}']
+    """
+    tags = _STYLE_ELEMENT.sub("", svg)
+    found = [
+        m.group(1) if m.group(1) is not None else m.group(2)
+        for m in _COLOUR_ATTR.finditer(tags)
+    ]
+    return found + _STYLE_ELEMENT.findall(svg)
+
+
 def foreign_colours(svg: str, allowed: set) -> list:
     """Colours written in an SVG that are not theme token values (hex and ``rgb()``).
+
+    Only colour values are read (:func:`colour_values`), never text content or ids.
 
     >>> foreign_colours('<rect fill="#ABC"/><use href="#abc"/>', {"#aabbcc"})
     []
     >>> foreign_colours('<rect style="fill:#ff0000"/>', {"#aabbcc"})
     ['#ff0000']
+    >>> foreign_colours('<text class="fg">PR #171, issue #abc</text>', {"#aabbcc"})
+    []
     """
     ok = {_norm_hex(c) for c in allowed if c.startswith("#")}
-    found = [_norm_hex(m.group(0)) for m in _HEX.finditer(svg)]
-    found += [m.group(0) for m in _RGB.finditer(svg)]
+    found: list = []
+    for value in colour_values(svg):
+        found += [_norm_hex(m.group(0)) for m in _HEX.finditer(value)]
+        found += [m.group(0) for m in _RGB.finditer(value)]
     return sorted({c for c in found if c not in ok})
+
+
+def _line_of(body: str, needle: str) -> Optional[int]:
+    """The line (numbered as figure lines are) of the first prose line using ``needle`` as a link target."""
+    pattern = re.compile(re.escape(needle) + r"""(?=[)"'\s])""")
+    for line in iter_lines(body):
+        if not line.code and pattern.search(line.text):
+            return line.lineno
+    return None
 
 
 def count_words(text: str) -> int:
@@ -264,6 +315,21 @@ def lint_chapter(
     except EditionError as e:
         add("edition", str(e))
         return {"path": src, "stats": {}, "findings": [f.to_dict() for f in findings]}
+
+    # In-page links that land nowhere in the human edition.
+    for d in dangling_anchors(body, edition="human", editions=cfg_ed, source=src):
+        a = d["anchor"]
+        why = (
+            "points at a part the human edition leaves out; the link is dropped "
+            "there and its text kept"
+            if d["removed"]
+            else "points at no heading, figure or block of this chapter"
+        )
+        add(
+            "dangling_anchor",
+            f"link to '#{a}' {why}",
+            line=_line_of(body, f"#{a}"),
+        )
 
     # Figure records.
     stripped = map_figure_lines(body, lambda f, k: "")

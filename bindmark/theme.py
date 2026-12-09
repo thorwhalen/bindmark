@@ -15,7 +15,11 @@ A theme can come from a tokens file (YAML or JSON) whose keys are all optional::
     light: {c1: "#7a3cff"}      # merged over the default tokens
     dark:  {c1: "#a98bff"}
     fonts: {body: "Georgia, serif"}
-    css: my-book.css            # a token-only stylesheet: a path beside this file, or inline CSS
+    css: my-book.css            # a path beside this file, or inline CSS: added after the default
+    replace_css: false          # true: the css above replaces the default stylesheet
+
+A theme's ``css`` extends the default stylesheet (it comes after it, so its rules win)
+unless ``replace_css`` is true; a project states only what differs.
 
 >>> theme = default_theme()
 >>> ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #2a78d6)}' in theme.svg_style()
@@ -94,8 +98,10 @@ def _default_css() -> str:
 class Theme:
     """Colour tokens, font stacks and a token-only stylesheet.
 
-    ``head`` is extra HTML for the page's ``<head>`` (for example a font link). It is
-    empty by default so a built page makes no network request.
+    ``css`` is added after the default stylesheet, so it states only what differs;
+    with ``replace_css=True`` it replaces the default instead. ``head`` is extra HTML
+    for the page's ``<head>`` (for example a font link). It is empty by default so a
+    built page makes no network request.
     """
 
     light: Mapping[str, str] = field(default_factory=lambda: dict(LIGHT_TOKENS))
@@ -104,6 +110,7 @@ class Theme:
     css: str = ""
     head: str = ""
     measure: str = "68ch"
+    replace_css: bool = False
 
     def _vars(self, tokens: Mapping[str, str]) -> str:
         return " ".join(f"--{k}: {v};" for k, v in tokens.items())
@@ -119,8 +126,13 @@ class Theme:
         )
 
     def stylesheet(self) -> str:
-        """The full page stylesheet: generated tokens, then the theme's CSS."""
-        return self.root_css() + (self.css or _default_css())
+        """The full page stylesheet: generated tokens, the default CSS, then the theme's CSS.
+
+        With ``replace_css`` the theme's CSS stands in for the default.
+        """
+        if self.replace_css and self.css:
+            return self.root_css() + self.css
+        return self.root_css() + _default_css() + (f"\n{self.css}" if self.css else "")
 
     def colours(self) -> set:
         """Every colour value of the theme, lower-cased (for the figure colour check)."""
@@ -165,9 +177,9 @@ class Theme:
             + "\n</style>"
         )
 
-    def with_css(self, css: str) -> "Theme":
-        """A copy of this theme with another token-only stylesheet."""
-        return replace(self, css=css)
+    def with_css(self, css: str, *, replace_default: bool = False) -> "Theme":
+        """A copy of this theme whose stylesheet adds ``css`` (or replaces the default with it)."""
+        return replace(self, css=css, replace_css=replace_default)
 
 
 @lru_cache(maxsize=1)
@@ -177,7 +189,11 @@ def default_theme() -> Theme:
 
 
 def load_theme(path: Union[str, Path]) -> Theme:
-    """A theme from a tokens file (``.yaml``, ``.yml``, ``.json``) or a stylesheet (``.css``)."""
+    """A theme from a tokens file (``.yaml``, ``.yml``, ``.json``) or a stylesheet (``.css``).
+
+    A ``.css`` file is added after the default stylesheet; to replace the default, use
+    a tokens file with ``css:`` and ``replace_css: true``.
+    """
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"theme file not found: {path}")
@@ -185,7 +201,8 @@ def load_theme(path: Union[str, Path]) -> Theme:
     if path.suffix == ".css":
         return default_theme().with_css(text)
     data = (json.loads(text) if path.suffix == ".json" else yaml.safe_load(text)) or {}
-    unknown = set(data) - {"light", "dark", "fonts", "css", "head", "measure"}
+    keys = {"light", "dark", "fonts", "css", "replace_css", "head", "measure"}
+    unknown = set(data) - keys
     if unknown:
         raise ValueError(f"{path}: unknown theme keys {sorted(unknown)}")
     css = data.get("css") or ""
@@ -199,6 +216,7 @@ def load_theme(path: Union[str, Path]) -> Theme:
         css=css,
         head=data.get("head", ""),
         measure=data.get("measure", d.measure),
+        replace_css=bool(data.get("replace_css", False)),
     )
 
 

@@ -51,6 +51,7 @@ from pathlib import Path
 from typing import Mapping, Optional, Union
 
 import yaml
+from markdown.extensions.toc import slugify
 
 from bindmark.source import Line, iter_lines
 
@@ -155,6 +156,20 @@ class Block:
         """The block's ``title`` attribute (a section's title is its heading text)."""
         return self.attrs.get("title")
 
+    @property
+    def anchor(self) -> Optional[str]:
+        """The id links use to reach this block.
+
+        An explicit ``{#id}``; for a section without one, the id the HTML build gives
+        its heading (:func:`heading_id`), so a link to the section still lands when the
+        heading itself is collapsed or moved to the notes.
+        """
+        if self.attrs.get("id"):
+            return self.attrs["id"]
+        if self.kind == "section" and self.title:
+            return heading_id(self.title)
+        return None
+
 
 _FENCE_OPEN = re.compile(
     r"^(:{3,})\s*(?:\{(?P<attrs>[^}]*)\}|(?P<cls>[A-Za-z][\w-]*))\s*:*\s*$"
@@ -204,6 +219,16 @@ class _Vocab:
         return roles[0] if roles else None
 
 
+def heading_id(text: str) -> str:
+    """The id the HTML build gives a heading with this text (Python-Markdown's ``toc``).
+
+    >>> heading_id("How the *test* was run: `step 2`")
+    'how-the-test-was-run-step-2'
+    """
+    plain = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    return slugify(re.sub(r"[*`]", "", plain), "-")
+
+
 def heading_of(line: Line) -> Optional[tuple[int, str, list, Optional[str], dict]]:
     """``(level, text, classes, id, attrs)`` if the line is an ATX heading outside code."""
     if line.code:
@@ -245,9 +270,8 @@ def _group_sections(nodes: list, vocab: _Vocab, source: str) -> list:
             n.lineno,
         )
         body = _group_sections(nodes[i + 1 : j], vocab, source)
-        out.append(
-            Block((role,), {"title": text}, [head] + body, "section", n.lineno, role)
-        )
+        attrs = {"title": text, **({"id": ident} if ident else {})}
+        out.append(Block((role,), attrs, [head] + body, "section", n.lineno, role))
         i = j
     return out
 
@@ -297,6 +321,10 @@ def _blank(out: list) -> None:
         out.append("")
 
 
+def _id_attr(n: Block) -> str:
+    return f' id="{escape(n.anchor)}"' if n.anchor else ""
+
+
 def _render(nodes: list, actions: dict, fmt: str, notes: list) -> list:
     out: list = []
     for n in nodes:
@@ -314,7 +342,11 @@ def _render(nodes: list, actions: dict, fmt: str, notes: list) -> list:
             notes.append((k, t, _render(children, actions, fmt, notes)))
             _blank(out)
             if fmt == "html":
-                out.append(f"*[Note {k}](#note-{k}): {t}, at the end of the chapter.*")
+                # The block's own anchor stays here, so a link to it still lands.
+                mark = f"<span{_id_attr(n)}></span>" if n.anchor else ""
+                out.append(
+                    f"{mark}*[Note {k}](#note-{k}): {t}, at the end of the chapter.*"
+                )
             else:
                 out.append(f"*Note {k}: {t}, at the end of the chapter.*")
             out.append("")
@@ -322,7 +354,7 @@ def _render(nodes: list, actions: dict, fmt: str, notes: list) -> list:
         if action == "collapse" and fmt == "html":
             _blank(out)
             out += [
-                f'<details class="{" ".join(n.classes)}" markdown="1">',
+                f'<details class="{" ".join(n.classes)}"{_id_attr(n)} markdown="1">',
                 f"<summary>{escape(title or 'Details')}</summary>",
                 "",
             ]
@@ -336,7 +368,10 @@ def _render(nodes: list, actions: dict, fmt: str, notes: list) -> list:
         elif fmt == "html":
             tag = "aside" if "margin" in n.classes else "div"
             _blank(out)
-            out += [f'<{tag} class="{" ".join(n.classes)}" markdown="1">', ""]
+            out += [
+                f'<{tag} class="{" ".join(n.classes)}"{_id_attr(n)} markdown="1">',
+                "",
+            ]
             if title:
                 out += [f'<p class="block-title">{escape(title)}</p>', ""]
             out += inner

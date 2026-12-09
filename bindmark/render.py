@@ -7,6 +7,13 @@ dark theme, raster images embedded as data URIs), render the Markdown, wrap wide
 tables in a scroller, rewrite links between chapters, and wrap it all in one page with
 one stylesheet. The page loads no script and no remote resource.
 
+An in-page link whose target the edition leaves out (a link to an ``agent-only``
+section, in the human edition) would land nowhere: it is dropped and its text kept
+(:func:`drop_dangling_links`), so the page never carries a dead link, and the lint
+reports it (:func:`dangling_anchors`). The text is kept rather than pointed at the
+agent edition because a page is shared on its own, where a relative link to another
+edition's file would be dead too.
+
 The cut rules come from :mod:`bindmark.cut` only: which chapters a cut holds
 (:func:`~bindmark.cut.cut_chapters`), how an inlined SVG is cleaned
 (:func:`~bindmark.cut.clean_svg`), and the writer that scans every output
@@ -31,7 +38,14 @@ from bindmark.cut import (
     load_chapter,
     write_checked,
 )
-from bindmark.editions import EditionsSpec, select_edition
+from bindmark.editions import (
+    EditionsSpec,
+    load_editions,
+    parse_blocks,
+    render_blocks,
+    resolve_actions,
+    select_edition,
+)
 from bindmark.figures import Figure, check_figure_cut, complete_figure, map_figure_lines
 from bindmark.source import Chapter, PathLike
 from bindmark.theme import ThemeSpec, resolve_theme
@@ -94,6 +108,74 @@ def figure_html(fig: Figure, base_dir: Path, *, number: str, cut: str = "full") 
     return f'<figure id="fig-{escape(fig.id)}"><div class="scroll">{media}</div><figcaption>{caption}</figcaption></figure>'
 
 
+_ID = re.compile(r'\bid="([^"]+)"')
+_LOCAL_LINK = re.compile(r'<a\b[^>]*?\bhref="#([^"]+)"[^>]*>(.*?)</a>', re.S)
+_ANCHOR_TAGS = r"h[1-6]|figure|details|div|aside|span"
+
+
+def drop_dangling_links(html: str, ids: Optional[set] = None) -> tuple[str, list]:
+    """Replace each ``<a href="#x">text</a>`` whose ``x`` is no id of ``html`` by its text.
+
+    Returns the new HTML and the anchors dropped, in order. ``ids`` defaults to every
+    ``id`` in ``html``.
+
+    >>> drop_dangling_links('<h2 id="a">A</h2><a href="#a">to a</a> <a href="#b">to b</a>')
+    ('<h2 id="a">A</h2><a href="#a">to a</a> to b', ['b'])
+    """
+    ids = set(_ID.findall(html)) if ids is None else ids
+    dropped: list = []
+
+    def sub(m: re.Match) -> str:
+        if m.group(1) in ids:
+            return m.group(0)
+        dropped.append(m.group(1))
+        return m.group(2)
+
+    return _LOCAL_LINK.sub(sub, html), dropped
+
+
+def _ids_and_links(md_text: str) -> tuple[set, list]:
+    md_text = map_figure_lines(
+        md_text, lambda f, k: f'\n<div id="fig-{escape(f.id)}"></div>\n'
+    )
+    html = markdown.markdown(md_text, extensions=EXTENSIONS)
+    return set(_ID.findall(html)), [m.group(1) for m in _LOCAL_LINK.finditer(html)]
+
+
+def dangling_anchors(
+    body: str,
+    *,
+    edition: str = "human",
+    editions: EditionsSpec = None,
+    source: str = "<text>",
+) -> list:
+    """In-page links of an already-cut chapter body that land nowhere in ``edition``.
+
+    Returns ``[{"anchor", "removed"}]``, one per anchor, in order: ``removed`` is true
+    when the target exists in the source but ``edition`` leaves it out (the build drops
+    such a link and keeps its text), false when nothing in the chapter has that id.
+
+    >>> body = "See [the list](#checklist).\\n\\n## Checklist {.agent-only}\\nStep.\\n"
+    >>> dangling_anchors(body)
+    [{'anchor': 'checklist', 'removed': True}]
+    >>> dangling_anchors(body, edition="agent")
+    []
+    """
+    cfg = load_editions(editions)
+    nodes = parse_blocks(body, editions=cfg, source=source)
+    ids, links = _ids_and_links(
+        render_blocks(nodes, resolve_actions(edition, cfg), fmt="html")
+    )
+    everything = {role: "include" for role in cfg["roles"]}
+    all_ids, _ = _ids_and_links(render_blocks(nodes, everything, fmt="html"))
+    out, seen = [], set()
+    for a in links:
+        if a not in ids and a not in seen:
+            seen.add(a)
+            out.append({"anchor": a, "removed": a in all_ids})
+    return out
+
+
 def _rewrite_links(html: str, link: callable, stems: set) -> str:
     def sub(m: re.Match) -> str:
         target, frag = m.group(1), m.group(2) or ""
@@ -133,6 +215,7 @@ def chapter_fragment(
     html = re.sub(
         r"(<table>.*?</table>)", r'<div class="table-wrap">\1</div>', html, flags=re.S
     )
+    html, _ = drop_dangling_links(html)
     return html, figs
 
 
@@ -192,10 +275,10 @@ def build_chapter(
 
 
 def _prefix_ids(html: str, prefix: str) -> str:
-    """Prefix heading and figure ids, and the in-chapter ``#links`` that point at them."""
-    ids = set(re.findall(r'<(?:h[1-6]|figure)\b[^>]*\bid="([^"]+)"', html))
+    """Prefix the ids of headings, figures and blocks, and the in-chapter ``#links`` to them."""
+    ids = set(re.findall(rf'<(?:{_ANCHOR_TAGS})\b[^>]*\bid="([^"]+)"', html))
     html = re.sub(
-        r'(<(?:h[1-6]|figure)\b[^>]*\bid=")([^"]+)"',
+        rf'(<(?:{_ANCHOR_TAGS})\b[^>]*\bid=")([^"]+)"',
         lambda m: f'{m.group(1)}{prefix}-{m.group(2)}"',
         html,
     )
@@ -242,6 +325,7 @@ def book_page(
         f'<nav class="book-toc"><h2>Contents</h2><ol>{items}</ol></nav></header>'
     )
     body = cover + '\n<hr class="chapter-break">\n'.join(sections)
+    body, _ = drop_dangling_links(body)  # links into another chapter's left-out part
     return assert_no_remnants(page_html(title, body, theme=theme), source=title)
 
 

@@ -24,6 +24,9 @@ Options considered: two source files per chapter (they drift), attributes in the
 - Filter rules: a block with no role is included; a role maps to `include`, `exclude`, `inline`, `collapse` or `endnotes`; a class outside the vocabulary stops the build.
 - A role on a heading applies to its section, up to the next heading of the same or a higher level.
 
+- A collapsed or end-noted section keeps the id its heading would have had (on the `<details>`, or on a marker where the section stood), so links to it still land.
+- A link to a part an edition leaves out is dropped and its text kept, and the lint reports it (`dangling_anchor`). Pointing it at the other edition was considered and rejected: a page is shared on its own, where a relative link to another edition's file is dead too.
+
 Reopen if authors keep needing a role the vocabulary lacks (add it to the vocabulary and the mapping; the content model does not change).
 
 ## The cut: comment spans that fail closed
@@ -52,7 +55,8 @@ A figure has a stable id, a claim caption (also its alt text), a description, a 
 | First visual of a section within | 200 words | note |
 | Figure missing its claim, description or body reference | | warning |
 | Figure file missing | | error |
-| A colour in an SVG figure that is not a theme token value | | error |
+| A colour in an SVG figure that is not a theme token value (read from colour and `style` attributes and `<style>` CSS, never from text) | | error |
+| An in-page link to a part the human edition leaves out, or to nothing | | warning |
 
 No study gives a figure density for a book: every number is an estimate, kept as data (`data/figlint.yaml`) to calibrate on real chapters.
 
@@ -73,8 +77,10 @@ Reopen if two projects in a row install a PDF or EPUB backend, or the print page
 | `theme=` | built-in tokens and stylesheet | a `Theme`, a tokens file (light, dark, fonts, optional css), or a CSS file |
 | `renderer=` | print HTML | WeasyPrint, `annals.render.html_to_pdf`, a headless browser |
 
+A theme's CSS is added after the default stylesheet, so a project states only what differs; `replace_css: true` replaces the default instead. Replacing by default made every project copy the whole default to change one rule.
+
 Theme and figures share one set of tokens. Figure style blocks are scoped under the SVG's root class (`bm`), the way opsward's `svgkit.style_block` scopes its drawings, so two inlined figures cannot restyle each other; their rules read `var(--token, #hex)`, so the page's tokens win when the figure is inlined and the hex applies when it is opened alone; and they respect `data-theme` as well as `prefers-color-scheme`.
 
-Not seams: marker syntax, role vocabulary, lint thresholds, output layout (`outputs=` selects within it). They are data or written directly.
+Not seams: marker syntax, role vocabulary, lint thresholds, output layout (`outputs=` selects within it), chapter order (front-matter `order`, then natural name order; a caller that wants another order passes the files in it). They are data or written directly.
 
 Surfaces: the Python API and the command line (`bindmark build | lint | cut`, from `bindmark/tools.py`). The functions there take JSON-ready arguments and return JSON-ready data, so an MCP or HTTP surface would wrap them unchanged.
