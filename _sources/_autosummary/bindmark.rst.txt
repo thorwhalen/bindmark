@@ -13,6 +13,7 @@
       apply_cut
       select_edition
       chapter_html
+      chapter_paths
       bar_chart
       timeline
       default_editions_text

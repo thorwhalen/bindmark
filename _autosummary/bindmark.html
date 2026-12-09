@@ -111,6 +111,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#bindmark.bar_chart"><code class="docutils literal notranslate"><span class="pre">bar_chart()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.build"><code class="docutils literal notranslate"><span class="pre">build()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.chapter_html"><code class="docutils literal notranslate"><span class="pre">chapter_html()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.chapter_paths"><code class="docutils literal notranslate"><span class="pre">chapter_paths()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.default_editions_text"><code class="docutils literal notranslate"><span class="pre">default_editions_text()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.lint"><code class="docutils literal notranslate"><span class="pre">lint()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.select_edition"><code class="docutils literal notranslate"><span class="pre">select_edition()</span></code></a></li>
@@ -174,13 +175,16 @@ lint that measures how visual the human edition is.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.chapter_html" title="bindmark.chapter_html"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chapter_html</span></code></a>(chapter, *[, edition, cut, ...])</p></td>
 <td><p>One chapter as a full HTML page.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.bar_chart" title="bindmark.bar_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bar_chart</span></code></a>(rows, *, title[, unit, theme, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.chapter_paths" title="bindmark.chapter_paths"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chapter_paths</span></code></a>(paths)</p></td>
+<td><p>Expand files and folders into an ordered list of chapter files.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.bar_chart" title="bindmark.bar_chart"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bar_chart</span></code></a>(rows, *, title[, unit, theme, ...])</p></td>
 <td><p>Horizontal bars on one linear scale from 0: <code class="docutils literal notranslate"><span class="pre">rows</span></code> are <code class="docutils literal notranslate"><span class="pre">(label,</span> <span class="pre">value,</span> <span class="pre">series)</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.timeline" title="bindmark.timeline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">timeline</span></code></a>(events, *, title[, theme, width, row_h])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.timeline" title="bindmark.timeline"><code class="xref py py-obj docutils literal notranslate"><span class="pre">timeline</span></code></a>(events, *, title[, theme, width, row_h])</p></td>
 <td><p>A vertical dated list on a rail: <code class="docutils literal notranslate"><span class="pre">events</span></code> are <code class="docutils literal notranslate"><span class="pre">(date,</span> <span class="pre">label,</span> <span class="pre">series)</span></code>, sorted by date.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.default_editions_text" title="bindmark.default_editions_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_editions_text</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.default_editions_text" title="bindmark.default_editions_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_editions_text</span></code></a>()</p></td>
 <td><p>The package's default <code class="docutils literal notranslate"><span class="pre">editions.yaml</span></code>, as text: a starting point for a project's own.</p></td>
 </tr>
 </tbody>
@@ -193,7 +197,7 @@ lint that measures how visual the human edition is.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.Finding" title="bindmark.Finding"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Finding</span></code></a>(code, severity, path, line, message)</p></td>
 <td><p>One lint result: the schema of every entry of a report's <code class="docutils literal notranslate"><span class="pre">findings</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.Theme" title="bindmark.Theme"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Theme</span></code></a>([light, dark, fonts, css, head, measure])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.Theme" title="bindmark.Theme"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Theme</span></code></a>([light, dark, fonts, css, head, ...])</p></td>
 <td><p>Colour tokens, font stacks and a token-only stylesheet.</p></td>
 </tr>
 </tbody>
@@ -248,11 +252,13 @@ lint that measures how visual the human edition is.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="bindmark.Theme">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bindmark.</span></span><span class="sig-name descname"><span class="pre">Theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">light</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dark</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fonts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">measure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'68ch'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.Theme" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bindmark.</span></span><span class="sig-name descname"><span class="pre">Theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">light</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dark</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fonts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">measure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'68ch'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replace_css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.Theme" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Colour tokens, font stacks and a token-only stylesheet.</p>
-<p><code class="docutils literal notranslate"><span class="pre">head</span></code> is extra HTML for the page’s <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> (for example a font link). It is
-empty by default so a built page makes no network request.</p>
+<p><code class="docutils literal notranslate"><span class="pre">css</span></code> is added after the default stylesheet, so it states only what differs;
+with <code class="docutils literal notranslate"><span class="pre">replace_css=True</span></code> it replaces the default instead. <code class="docutils literal notranslate"><span class="pre">head</span></code> is extra HTML
+for the page’s <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> (for example a font link). It is empty by default so a
+built page makes no network request.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -280,7 +286,8 @@ empty by default so a built page makes no network request.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="bindmark.Theme.stylesheet">
 <span class="sig-name descname"><span class="pre">stylesheet</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.stylesheet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.Theme.stylesheet" title="Link to this definition">#</a></dt>
-<dd><p>The full page stylesheet: generated tokens, then the theme’s CSS.</p>
+<dd><p>The full page stylesheet: generated tokens, the default CSS, then the theme’s CSS.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">replace_css</span></code> the theme’s CSS stands in for the default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -302,8 +309,8 @@ empty by default so a built page makes no network request.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bindmark.Theme.with_css">
-<span class="sig-name descname"><span class="pre">with_css</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">css</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.with_css"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.Theme.with_css" title="Link to this definition">#</a></dt>
-<dd><p>A copy of this theme with another token-only stylesheet.</p>
+<span class="sig-name descname"><span class="pre">with_css</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">css</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">replace_default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.with_css"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.Theme.with_css" title="Link to this definition">#</a></dt>
+<dd><p>A copy of this theme whose stylesheet adds <code class="docutils literal notranslate"><span class="pre">css</span></code> (or replaces the default with it).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="bindmark.theme.html#bindmark.theme.Theme" title="bindmark.theme.Theme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Theme</span></code></a></span></p>
@@ -359,6 +366,20 @@ output built (<code class="docutils literal notranslate"><span class="pre">chapt
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.chapter_paths">
+<span class="sig-prename descclassname"><span class="pre">bindmark.</span></span><span class="sig-name descname"><span class="pre">chapter_paths</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#chapter_paths"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.chapter_paths" title="Link to this definition">#</a></dt>
+<dd><p>Expand files and folders into an ordered list of chapter files.</p>
+<p>A folder contributes its <code class="docutils literal notranslate"><span class="pre">*.md</span></code> files (not <code class="docutils literal notranslate"><span class="pre">README.md</span></code>, not names starting with
+<code class="docutils literal notranslate"><span class="pre">_</span></code>) in reading order (<code class="xref py py-func docutils literal notranslate"><span class="pre">order_chapters()</span></code>: front-matter <code class="docutils literal notranslate"><span class="pre">order</span></code>, then natural
+name order); files are kept in the order given.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -490,7 +511,7 @@ output built (<code class="docutils literal notranslate"><span class="pre">chapt
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

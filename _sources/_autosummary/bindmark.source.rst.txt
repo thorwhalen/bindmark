@@ -10,6 +10,8 @@ bindmark.source
    
       chapter_paths
       iter_lines
+      natural_key
+      order_chapters
       read_chapter
       split_front_matter
    

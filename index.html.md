@@ -53,6 +53,10 @@ Layout classes (`callout`, `pullquote`, `margin`) place and style; they never fi
 :::
 ```
 
+A folder of chapters is read in order: chapters with a numeric `order` in their front matter first, by that number, then the rest in natural name order (`ch2` before `ch10`). Files passed one by one keep the order given (`bindmark.chapter_paths` does the expansion).
+
+A link to a part the edition leaves out (an `agent-only` section, in the human edition) is dropped and its text kept, so the page carries no dead link; `lint` reports it as `dangling_anchor`. A collapsed `detail` section keeps its heading’s id, so links to it still land.
+
 A figure is a record: its id is the file stem (or `{#id}`), the caption’s first bold sentence is its claim and alt text, the image title is the description agents read, and `sees="..."` says what it lets the reader see without working it out. An optional `figures.yaml` beside the images adds or overrides these fields by id. A source file with the same stem (`f01.py`, `f01.dot`, …) counts as the figure’s source.
 
 ## Output layout
@@ -107,8 +111,11 @@ A tokens file:
 light: {c1: "#7a3cff"}
 dark:  {c1: "#a98bff"}
 fonts: {body: "Georgia, serif"}
-css: my-book.css        # optional, written against var(--token)
+css: my-book.css        # optional, written against var(--token); added after the default
+replace_css: false      # true: my-book.css replaces the default stylesheet
 ```
+
+A theme’s CSS extends the default stylesheet, so it holds only what differs; a `.css` file passed as the theme does the same. Set `replace_css: true` to start from nothing.
 
 A WeasyPrint renderer (BSD-3-Clause; needs the Pango system library). The page is self-contained, so nothing needs fetching:
 
@@ -136,13 +143,14 @@ bindmark.lint(paths, *, thresholds=None, editions=None, theme=None) -> dict
 bindmark.apply_cut(text, cut="public", *, visibility=None, source="<text>") -> str
 bindmark.select_edition(text, edition="human", *, editions=None, fmt="html", source="<text>") -> str
 bindmark.chapter_html(chapter, *, edition="human", cut="full", theme=None, editions=None, stems=()) -> str
+bindmark.chapter_paths(paths) -> list[Path]   # files and folders, in reading order
 bindmark.bar_chart(rows, *, title, unit="", theme=None, ...) -> str
 bindmark.timeline(events, *, title, theme=None, ...) -> str
 bindmark.default_editions_text() -> str
 bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError
 ```
 
-`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A figure colour that is not a theme token is an error.
+`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
 
 Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, …) are importable from their modules.
 

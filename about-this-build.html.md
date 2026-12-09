@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-09 10:07 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/b2cdaa4a06918920f3f41357f97bf42e36bc75c4"><code>b2cdaa4</code></a> on branch <code>main</code>, for **bindmark 0.0.2** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-09 10:54 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93"><code>5dcc058</code></a> on branch <code>main</code>, for **bindmark 0.0.3** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/b2cdaa4a06918920f3f41357f97bf42e36bc75c4"><code>b2cdaa4a06918920f3f41357f97bf42e36bc75c4</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93"><code>5dcc058cc5e7a7da110567ea4a279f56d8adae93</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -22,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/bindmark</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48277649008">48277649008</a>  |
+| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48285652932">48285652932</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>b2cdaa4a06918920f3f41357f97bf42e36bc75c4</code> (in the history of the built commit) |
+| Event commit | <code>5dcc058cc5e7a7da110567ea4a279f56d8adae93</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/bindmark/0.0.2/">0.0.2</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/bindmark/0.0.3/">0.0.3</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout b2cdaa4a06918920f3f41357f97bf42e36bc75c4
+git checkout 5dcc058cc5e7a7da110567ea4a279f56d8adae93
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

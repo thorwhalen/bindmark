@@ -47,6 +47,7 @@ False
 
 | [`default_editions_text`](#bindmark.editions.default_editions_text)()                        | The package's default `editions.yaml`, as text: a starting point for a project's own.     |
 |-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| [`heading_id`](#bindmark.editions.heading_id)(text)                               | The id the HTML build gives a heading with this text (Python-Markdown's `toc`).           |
 | [`heading_of`](#bindmark.editions.heading_of)(line)                               | `(level, text, classes, id, attrs)` if the line is an ATX heading outside code.           |
 | [`load_editions`](#bindmark.editions.load_editions)([editions])                      | Load and validate an editions mapping.                                                    |
 | [`parse_attrs`](#bindmark.editions.parse_attrs)(s)                                 | Parse `{.cls #id key="v"}` contents into `(classes, id, attrs)`.                          |
@@ -71,6 +72,14 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A fenced div (`kind='div'`) or a heading’s section (`kind='section'`).
 
+#### *property* anchor *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+The id links use to reach this block.
+
+An explicit `{#id}`; for a section without one, the id the HTML build gives
+its heading ([`heading_id()`](#bindmark.editions.heading_id)), so a link to the section still lands when the
+heading itself is collapsed or moved to the notes.
+
 #### *property* title *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
 
 The block’s `title` attribute (a section’s title is its heading text).
@@ -84,6 +93,18 @@ An unknown role or class, a malformed block, or an unknown edition.
 ### bindmark.editions.default_editions_text()
 
 The package’s default `editions.yaml`, as text: a starting point for a project’s own.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### bindmark.editions.heading_id(text)
+
+The id the HTML build gives a heading with this text (Python-Markdown’s `toc`).
+
+```pycon
+>>> heading_id("How the *test* was run: `step 2`")
+'how-the-test-was-run-step-2'
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

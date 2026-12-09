@@ -24,15 +24,16 @@ The names below are the consumer API; everything else is importable from its mod
 | [`apply_cut`](#bindmark.apply_cut)(text[, cut, visibility, source])          | Return `text` as the given cut sees it (see the module docstring for the rules).       |
 | [`select_edition`](#bindmark.select_edition)(text[, edition, editions, ...])      | Return the Markdown of `text` as `edition` (an edition or a named output) sees it.     |
 | [`chapter_html`](#bindmark.chapter_html)(chapter, \*[, edition, cut, ...])      | One chapter as a full HTML page.                                                       |
+| [`chapter_paths`](#bindmark.chapter_paths)(paths)                                | Expand files and folders into an ordered list of chapter files.                        |
 | [`bar_chart`](#bindmark.bar_chart)(rows, \*, title[, unit, theme, ...])      | Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.       |
 | [`timeline`](#bindmark.timeline)(events, \*, title[, theme, width, row_h])  | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
 | [`default_editions_text`](#bindmark.default_editions_text)()                             | The package's default `editions.yaml`, as text: a starting point for a project's own.  |
 
 ### Classes
 
-| [`Finding`](#bindmark.Finding)(code, severity, path, line, message)    | One lint result: the schema of every entry of a report's `findings`.   |
-|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
-| [`Theme`](#bindmark.Theme)([light, dark, fonts, css, head, measure]) | Colour tokens, font stacks and a token-only stylesheet.                |
+| [`Finding`](#bindmark.Finding)(code, severity, path, line, message)   | One lint result: the schema of every entry of a report's `findings`.   |
+|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
+| [`Theme`](#bindmark.Theme)([light, dark, fonts, css, head, ...])    | Colour tokens, font stacks and a token-only stylesheet.                |
 
 ### Exceptions
 
@@ -65,14 +66,16 @@ Bases: [`CutError`](bindmark.cut.html.md#bindmark.cut.CutError)
 
 The file is marked `visibility: private` and is not part of any public cut.
 
-### *class* bindmark.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch')
+### *class* bindmark.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch', replace_css=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Colour tokens, font stacks and a token-only stylesheet.
 
-`head` is extra HTML for the page’s `<head>` (for example a font link). It is
-empty by default so a built page makes no network request.
+`css` is added after the default stylesheet, so it states only what differs;
+with `replace_css=True` it replaces the default instead. `head` is extra HTML
+for the page’s `<head>` (for example a font link). It is empty by default so a
+built page makes no network request.
 
 #### colours()
 
@@ -90,7 +93,9 @@ The `:root` custom properties, light by default, dark on preference or `data-the
 
 #### stylesheet()
 
-The full page stylesheet: generated tokens, then the theme’s CSS.
+The full page stylesheet: generated tokens, the default CSS, then the theme’s CSS.
+
+With `replace_css` the theme’s CSS stands in for the default.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -104,9 +109,9 @@ Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### with_css(css)
+#### with_css(css, , replace_default=False)
 
-A copy of this theme with another token-only stylesheet.
+A copy of this theme whose stylesheet adds `css` (or replaces the default with it).
 
 * **Return type:**
   [`Theme`](bindmark.theme.html.md#bindmark.theme.Theme)
@@ -147,6 +152,17 @@ One chapter as a full HTML page. `stems` names sibling chapters whose `.md` link
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### bindmark.chapter_paths(paths)
+
+Expand files and folders into an ordered list of chapter files.
+
+A folder contributes its `*.md` files (not `README.md`, not names starting with
+`_`) in reading order (`order_chapters()`: front-matter `order`, then natural
+name order); files are kept in the order given.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
 ### bindmark.default_editions_text()
 

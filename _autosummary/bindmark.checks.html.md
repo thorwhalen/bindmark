@@ -9,7 +9,10 @@ from a thresholds mapping (`data/figlint.yaml` by default); every number in it i
 estimate to calibrate on real chapters. Warnings never block a build.
 
 The lint also reports, without raising, what would stop a build: broken cut markers,
-an unknown block class, a missing figure file.
+an unknown block class, a missing figure file; and an in-page link the human edition
+cannot reach (`dangling_anchor`: a link to an `agent-only` section, say, which the
+build drops while keeping its text). An SVG’s colours are read only where colours are
+stated (colour and `style` attributes, `<style>` CSS), never from its text.
 
 The report is plain data, one schema for every consumer:
 
@@ -32,8 +35,9 @@ conventions must lint without a wall of errors, and a project raises them to
 
 ### Functions
 
-| [`count_words`](#bindmark.checks.count_words)(text)                              | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
+| [`colour_values`](#bindmark.checks.colour_values)(svg)                             | The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.                                        |
 |-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`count_words`](#bindmark.checks.count_words)(text)                              | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
 | [`foreign_colours`](#bindmark.checks.foreign_colours)(svg, allowed)                  | Colours written in an SVG that are not theme token values (hex and `rgb()`).                                                    |
 | [`format_report`](#bindmark.checks.format_report)(report)                          | A short text rendering of a [`lint()`](#bindmark.checks.lint) report, one line per finding, then a table. |
 | [`lint`](#bindmark.checks.lint)(paths, \*[, thresholds, editions, theme]) | Lint chapters (files or folders); return the report described in the module docstring.                                          |
@@ -58,6 +62,21 @@ A JSON-ready dict with every key present.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### bindmark.checks.colour_values(svg)
+
+The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.
+
+Text content is not among them, so `<text>issue #171</text>` is never read as a
+colour.
+
+```pycon
+>>> colour_values('<rect fill="#abc" x="1"/><text>#171</text><style>.a{fill:red}</style>')
+['#abc', '.a{fill:red}']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
 ### bindmark.checks.count_words(text)
 
 Words of prose in a Markdown line, ignoring link targets and HTML tags.
@@ -69,11 +88,15 @@ Words of prose in a Markdown line, ignoring link targets and HTML tags.
 
 Colours written in an SVG that are not theme token values (hex and `rgb()`).
 
+Only colour values are read ([`colour_values()`](#bindmark.checks.colour_values)), never text content or ids.
+
 ```pycon
 >>> foreign_colours('<rect fill="#ABC"/><use href="#abc"/>', {"#aabbcc"})
 []
 >>> foreign_colours('<rect style="fill:#ff0000"/>', {"#aabbcc"})
 ['#ff0000']
+>>> foreign_colours('<text class="fg">PR #171, issue #abc</text>', {"#aabbcc"})
+[]
 ```
 
 * **Return type:**

@@ -100,6 +100,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#bindmark.render.build_chapter"><code class="docutils literal notranslate"><span class="pre">build_chapter()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.render.chapter_fragment"><code class="docutils literal notranslate"><span class="pre">chapter_fragment()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.render.chapter_html"><code class="docutils literal notranslate"><span class="pre">chapter_html()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.render.dangling_anchors"><code class="docutils literal notranslate"><span class="pre">dangling_anchors()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.render.drop_dangling_links"><code class="docutils literal notranslate"><span class="pre">drop_dangling_links()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.render.figure_html"><code class="docutils literal notranslate"><span class="pre">figure_html()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.render.page_html"><code class="docutils literal notranslate"><span class="pre">page_html()</span></code></a></li>
 </ul>
@@ -148,6 +150,12 @@ figure into a numbered <code class="docutils literal notranslate"><span class="p
 dark theme, raster images embedded as data URIs), render the Markdown, wrap wide
 tables in a scroller, rewrite links between chapters, and wrap it all in one page with
 one stylesheet. The page loads no script and no remote resource.</p>
+<p>An in-page link whose target the edition leaves out (a link to an <code class="docutils literal notranslate"><span class="pre">agent-only</span></code>
+section, in the human edition) would land nowhere: it is dropped and its text kept
+(<a class="reference internal" href="#bindmark.render.drop_dangling_links" title="bindmark.render.drop_dangling_links"><code class="xref py py-func docutils literal notranslate"><span class="pre">drop_dangling_links()</span></code></a>), so the page never carries a dead link, and the lint
+reports it (<a class="reference internal" href="#bindmark.render.dangling_anchors" title="bindmark.render.dangling_anchors"><code class="xref py py-func docutils literal notranslate"><span class="pre">dangling_anchors()</span></code></a>). The text is kept rather than pointed at the
+agent edition because a page is shared on its own, where a relative link to another
+edition’s file would be dead too.</p>
 <p>The cut rules come from <a class="reference internal" href="bindmark.cut.html#module-bindmark.cut" title="bindmark.cut"><code class="xref py py-mod docutils literal notranslate"><span class="pre">bindmark.cut</span></code></a> only: which chapters a cut holds
 (<a class="reference internal" href="bindmark.cut.html#bindmark.cut.cut_chapters" title="bindmark.cut.cut_chapters"><code class="xref py py-func docutils literal notranslate"><span class="pre">cut_chapters()</span></code></a>), how an inlined SVG is cleaned
 (<a class="reference internal" href="bindmark.cut.html#bindmark.cut.clean_svg" title="bindmark.cut.clean_svg"><code class="xref py py-func docutils literal notranslate"><span class="pre">clean_svg()</span></code></a>), and the writer that scans every output
@@ -173,6 +181,12 @@ one stylesheet. The page loads no script and no remote resource.</p>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#bindmark.render.chapter_html" title="bindmark.render.chapter_html"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chapter_html</span></code></a>(chapter, *[, edition, cut, ...])</p></td>
 <td><p>One chapter as a full HTML page.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.render.dangling_anchors" title="bindmark.render.dangling_anchors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dangling_anchors</span></code></a>(body, *[, edition, ...])</p></td>
+<td><p>In-page links of an already-cut chapter body that land nowhere in <code class="docutils literal notranslate"><span class="pre">edition</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.render.drop_dangling_links" title="bindmark.render.drop_dangling_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">drop_dangling_links</span></code></a>(html[, ids])</p></td>
+<td><p>Replace each <code class="docutils literal notranslate"><span class="pre">&lt;a</span> <span class="pre">href=&quot;#x&quot;&gt;text&lt;/a&gt;</span></code> whose <code class="docutils literal notranslate"><span class="pre">x</span></code> is no id of <code class="docutils literal notranslate"><span class="pre">html</span></code> by its text.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.render.figure_html" title="bindmark.render.figure_html"><code class="xref py py-obj docutils literal notranslate"><span class="pre">figure_html</span></code></a>(fig, base_dir, *, number[, cut])</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">&lt;figure&gt;</span></code> for one figure record: the image, then 'Figure N.' and the caption.</p></td>
@@ -269,6 +283,44 @@ cut problem stops the build.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="bindmark.render.dangling_anchors">
+<span class="sig-prename descclassname"><span class="pre">bindmark.render.</span></span><span class="sig-name descname"><span class="pre">dangling_anchors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">body</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">edition</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'human'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'&lt;text&gt;'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/render.html#dangling_anchors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.render.dangling_anchors" title="Link to this definition">#</a></dt>
+<dd><p>In-page links of an already-cut chapter body that land nowhere in <code class="docutils literal notranslate"><span class="pre">edition</span></code>.</p>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">[{&quot;anchor&quot;,</span> <span class="pre">&quot;removed&quot;}]</span></code>, one per anchor, in order: <code class="docutils literal notranslate"><span class="pre">removed</span></code> is true
+when the target exists in the source but <code class="docutils literal notranslate"><span class="pre">edition</span></code> leaves it out (the build drops
+such a link and keeps its text), false when nothing in the chapter has that id.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">body</span> <span class="o">=</span> <span class="s2">"See [the list](#checklist).</span><span class="se">\n\n</span><span class="s2">## Checklist {.agent-only}</span><span class="se">\n</span><span class="s2">Step.</span><span class="se">\n</span><span class="s2">"</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">dangling_anchors</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+</span><span data-line="3"><span class="go">[{'anchor': 'checklist', 'removed': True}]</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">dangling_anchors</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">edition</span><span class="o">=</span><span class="s2">"agent"</span><span class="p">)</span>
+</span><span data-line="5"><span class="go">[]</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.render.drop_dangling_links">
+<span class="sig-prename descclassname"><span class="pre">bindmark.render.</span></span><span class="sig-name descname"><span class="pre">drop_dangling_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">html</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/render.html#drop_dangling_links"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.render.drop_dangling_links" title="Link to this definition">#</a></dt>
+<dd><p>Replace each <code class="docutils literal notranslate"><span class="pre">&lt;a</span> <span class="pre">href=&quot;#x&quot;&gt;text&lt;/a&gt;</span></code> whose <code class="docutils literal notranslate"><span class="pre">x</span></code> is no id of <code class="docutils literal notranslate"><span class="pre">html</span></code> by its text.</p>
+<p>Returns the new HTML and the anchors dropped, in order. <code class="docutils literal notranslate"><span class="pre">ids</span></code> defaults to every
+<code class="docutils literal notranslate"><span class="pre">id</span></code> in <code class="docutils literal notranslate"><span class="pre">html</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">drop_dangling_links</span><span class="p">(</span><span class="s1">'&lt;h2 id="a"&gt;A&lt;/h2&gt;&lt;a href="#a"&gt;to a&lt;/a&gt; &lt;a href="#b"&gt;to b&lt;/a&gt;'</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">('&lt;h2 id="a"&gt;A&lt;/h2&gt;&lt;a href="#a"&gt;to a&lt;/a&gt; to b', ['b'])</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="bindmark.render.figure_html">
 <span class="sig-prename descclassname"><span class="pre">bindmark.render.</span></span><span class="sig-name descname"><span class="pre">figure_html</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_dir</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">number</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cut</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'full'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/render.html#figure_html"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.render.figure_html" title="Link to this definition">#</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">&lt;figure&gt;</span></code> for one figure record: the image, then ‘Figure N.’ and the caption.</p>
@@ -332,7 +384,7 @@ cut problem stops the build.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

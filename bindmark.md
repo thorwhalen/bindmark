@@ -1,4 +1,4 @@
-> built 2026-12-09 10:07 UTC from b2cdaa4 (main) · bindmark 0.0.2. Details: build_info.json
+> built 2026-12-09 10:54 UTC from 5dcc058 (main) · bindmark 0.0.3. Details: build_info.json
 
 # index.html.md
 
@@ -57,6 +57,10 @@ Layout classes (`callout`, `pullquote`, `margin`) place and style; they never fi
 :::
 ```
 
+A folder of chapters is read in order: chapters with a numeric `order` in their front matter first, by that number, then the rest in natural name order (`ch2` before `ch10`). Files passed one by one keep the order given (`bindmark.chapter_paths` does the expansion).
+
+A link to a part the edition leaves out (an `agent-only` section, in the human edition) is dropped and its text kept, so the page carries no dead link; `lint` reports it as `dangling_anchor`. A collapsed `detail` section keeps its heading’s id, so links to it still land.
+
 A figure is a record: its id is the file stem (or `{#id}`), the caption’s first bold sentence is its claim and alt text, the image title is the description agents read, and `sees="..."` says what it lets the reader see without working it out. An optional `figures.yaml` beside the images adds or overrides these fields by id. A source file with the same stem (`f01.py`, `f01.dot`, …) counts as the figure’s source.
 
 ## Output layout
@@ -111,8 +115,11 @@ A tokens file:
 light: {c1: "#7a3cff"}
 dark:  {c1: "#a98bff"}
 fonts: {body: "Georgia, serif"}
-css: my-book.css        # optional, written against var(--token)
+css: my-book.css        # optional, written against var(--token); added after the default
+replace_css: false      # true: my-book.css replaces the default stylesheet
 ```
+
+A theme’s CSS extends the default stylesheet, so it holds only what differs; a `.css` file passed as the theme does the same. Set `replace_css: true` to start from nothing.
 
 A WeasyPrint renderer (BSD-3-Clause; needs the Pango system library). The page is self-contained, so nothing needs fetching:
 
@@ -140,13 +147,14 @@ bindmark.lint(paths, *, thresholds=None, editions=None, theme=None) -> dict
 bindmark.apply_cut(text, cut="public", *, visibility=None, source="<text>") -> str
 bindmark.select_edition(text, edition="human", *, editions=None, fmt="html", source="<text>") -> str
 bindmark.chapter_html(chapter, *, edition="human", cut="full", theme=None, editions=None, stems=()) -> str
+bindmark.chapter_paths(paths) -> list[Path]   # files and folders, in reading order
 bindmark.bar_chart(rows, *, title, unit="", theme=None, ...) -> str
 bindmark.timeline(events, *, title, theme=None, ...) -> str
 bindmark.default_editions_text() -> str
 bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError
 ```
 
-`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A figure colour that is not a theme token is an error.
+`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
 
 Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, …) are importable from their modules.
 
@@ -345,7 +353,10 @@ from a thresholds mapping (`data/figlint.yaml` by default); every number in it i
 estimate to calibrate on real chapters. Warnings never block a build.
 
 The lint also reports, without raising, what would stop a build: broken cut markers,
-an unknown block class, a missing figure file.
+an unknown block class, a missing figure file; and an in-page link the human edition
+cannot reach (`dangling_anchor`: a link to an `agent-only` section, say, which the
+build drops while keeping its text). An SVG’s colours are read only where colours are
+stated (colour and `style` attributes, `<style>` CSS), never from its text.
 
 The report is plain data, one schema for every consumer:
 
@@ -368,8 +379,9 @@ conventions must lint without a wall of errors, and a project raises them to
 
 ### Functions
 
-| [`count_words`](_autosummary/bindmark.checks.html.md#bindmark.checks.count_words)(text)                              | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
+| [`colour_values`](_autosummary/bindmark.checks.html.md#bindmark.checks.colour_values)(svg)                             | The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.                                        |
 |-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`count_words`](_autosummary/bindmark.checks.html.md#bindmark.checks.count_words)(text)                              | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
 | [`foreign_colours`](_autosummary/bindmark.checks.html.md#bindmark.checks.foreign_colours)(svg, allowed)                  | Colours written in an SVG that are not theme token values (hex and `rgb()`).                                                    |
 | [`format_report`](_autosummary/bindmark.checks.html.md#bindmark.checks.format_report)(report)                          | A short text rendering of a [`lint()`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint) report, one line per finding, then a table. |
 | [`lint`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint)(paths, \*[, thresholds, editions, theme]) | Lint chapters (files or folders); return the report described in the module docstring.                                          |
@@ -394,6 +406,21 @@ A JSON-ready dict with every key present.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+### bindmark.checks.colour_values(svg)
+
+The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.
+
+Text content is not among them, so `<text>issue #171</text>` is never read as a
+colour.
+
+```pycon
+>>> colour_values('<rect fill="#abc" x="1"/><text>#171</text><style>.a{fill:red}</style>')
+['#abc', '.a{fill:red}']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
 ### bindmark.checks.count_words(text)
 
 Words of prose in a Markdown line, ignoring link targets and HTML tags.
@@ -405,11 +432,15 @@ Words of prose in a Markdown line, ignoring link targets and HTML tags.
 
 Colours written in an SVG that are not theme token values (hex and `rgb()`).
 
+Only colour values are read ([`colour_values()`](_autosummary/bindmark.checks.html.md#bindmark.checks.colour_values)), never text content or ids.
+
 ```pycon
 >>> foreign_colours('<rect fill="#ABC"/><use href="#abc"/>', {"#aabbcc"})
 []
 >>> foreign_colours('<rect style="fill:#ff0000"/>', {"#aabbcc"})
 ['#ff0000']
+>>> foreign_colours('<text class="fg">PR #171, issue #abc</text>', {"#aabbcc"})
+[]
 ```
 
 * **Return type:**
@@ -664,6 +695,7 @@ False
 
 | [`default_editions_text`](_autosummary/bindmark.editions.html.md#bindmark.editions.default_editions_text)()                        | The package's default `editions.yaml`, as text: a starting point for a project's own.     |
 |-------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| [`heading_id`](_autosummary/bindmark.editions.html.md#bindmark.editions.heading_id)(text)                               | The id the HTML build gives a heading with this text (Python-Markdown's `toc`).           |
 | [`heading_of`](_autosummary/bindmark.editions.html.md#bindmark.editions.heading_of)(line)                               | `(level, text, classes, id, attrs)` if the line is an ATX heading outside code.           |
 | [`load_editions`](_autosummary/bindmark.editions.html.md#bindmark.editions.load_editions)([editions])                      | Load and validate an editions mapping.                                                    |
 | [`parse_attrs`](_autosummary/bindmark.editions.html.md#bindmark.editions.parse_attrs)(s)                                 | Parse `{.cls #id key="v"}` contents into `(classes, id, attrs)`.                          |
@@ -688,6 +720,14 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A fenced div (`kind='div'`) or a heading’s section (`kind='section'`).
 
+#### *property* anchor *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+The id links use to reach this block.
+
+An explicit `{#id}`; for a section without one, the id the HTML build gives
+its heading ([`heading_id()`](_autosummary/bindmark.editions.html.md#bindmark.editions.heading_id)), so a link to the section still lands when the
+heading itself is collapsed or moved to the notes.
+
 #### *property* title *: [Optional](https://docs.python.org/3/library/typing.html#typing.Optional)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
 
 The block’s `title` attribute (a section’s title is its heading text).
@@ -701,6 +741,18 @@ An unknown role or class, a malformed block, or an unknown edition.
 ### bindmark.editions.default_editions_text()
 
 The package’s default `editions.yaml`, as text: a starting point for a project’s own.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### bindmark.editions.heading_id(text)
+
+The id the HTML build gives a heading with this text (Python-Markdown’s `toc`).
+
+```pycon
+>>> heading_id("How the *test* was run: `step 2`")
+'how-the-test-was-run-step-2'
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -905,15 +957,16 @@ The names below are the consumer API; everything else is importable from its mod
 | [`apply_cut`](_autosummary/bindmark.html.md#bindmark.apply_cut)(text[, cut, visibility, source])          | Return `text` as the given cut sees it (see the module docstring for the rules).       |
 | [`select_edition`](_autosummary/bindmark.html.md#bindmark.select_edition)(text[, edition, editions, ...])      | Return the Markdown of `text` as `edition` (an edition or a named output) sees it.     |
 | [`chapter_html`](_autosummary/bindmark.html.md#bindmark.chapter_html)(chapter, \*[, edition, cut, ...])      | One chapter as a full HTML page.                                                       |
+| [`chapter_paths`](_autosummary/bindmark.html.md#bindmark.chapter_paths)(paths)                                | Expand files and folders into an ordered list of chapter files.                        |
 | [`bar_chart`](_autosummary/bindmark.html.md#bindmark.bar_chart)(rows, \*, title[, unit, theme, ...])      | Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.       |
 | [`timeline`](_autosummary/bindmark.html.md#bindmark.timeline)(events, \*, title[, theme, width, row_h])  | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
 | [`default_editions_text`](_autosummary/bindmark.html.md#bindmark.default_editions_text)()                             | The package's default `editions.yaml`, as text: a starting point for a project's own.  |
 
 ### Classes
 
-| [`Finding`](_autosummary/bindmark.html.md#bindmark.Finding)(code, severity, path, line, message)    | One lint result: the schema of every entry of a report's `findings`.   |
-|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
-| [`Theme`](_autosummary/bindmark.html.md#bindmark.Theme)([light, dark, fonts, css, head, measure]) | Colour tokens, font stacks and a token-only stylesheet.                |
+| [`Finding`](_autosummary/bindmark.html.md#bindmark.Finding)(code, severity, path, line, message)   | One lint result: the schema of every entry of a report's `findings`.   |
+|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
+| [`Theme`](_autosummary/bindmark.html.md#bindmark.Theme)([light, dark, fonts, css, head, ...])    | Colour tokens, font stacks and a token-only stylesheet.                |
 
 ### Exceptions
 
@@ -946,14 +999,16 @@ Bases: [`CutError`](_autosummary/bindmark.cut.html.md#bindmark.cut.CutError)
 
 The file is marked `visibility: private` and is not part of any public cut.
 
-### *class* bindmark.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch')
+### *class* bindmark.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch', replace_css=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Colour tokens, font stacks and a token-only stylesheet.
 
-`head` is extra HTML for the page’s `<head>` (for example a font link). It is
-empty by default so a built page makes no network request.
+`css` is added after the default stylesheet, so it states only what differs;
+with `replace_css=True` it replaces the default instead. `head` is extra HTML
+for the page’s `<head>` (for example a font link). It is empty by default so a
+built page makes no network request.
 
 #### colours()
 
@@ -971,7 +1026,9 @@ The `:root` custom properties, light by default, dark on preference or `data-the
 
 #### stylesheet()
 
-The full page stylesheet: generated tokens, then the theme’s CSS.
+The full page stylesheet: generated tokens, the default CSS, then the theme’s CSS.
+
+With `replace_css` the theme’s CSS stands in for the default.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -985,9 +1042,9 @@ Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### with_css(css)
+#### with_css(css, , replace_default=False)
 
-A copy of this theme with another token-only stylesheet.
+A copy of this theme whose stylesheet adds `css` (or replaces the default with it).
 
 * **Return type:**
   [`Theme`](_autosummary/bindmark.theme.html.md#bindmark.theme.Theme)
@@ -1028,6 +1085,17 @@ One chapter as a full HTML page. `stems` names sibling chapters whose `.md` link
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### bindmark.chapter_paths(paths)
+
+Expand files and folders into an ordered list of chapter files.
+
+A folder contributes its `*.md` files (not `README.md`, not names starting with
+`_`) in reading order (`order_chapters()`: front-matter `order`, then natural
+name order); files are kept in the order given.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
 ### bindmark.default_editions_text()
 
@@ -1087,6 +1155,13 @@ dark theme, raster images embedded as data URIs), render the Markdown, wrap wide
 tables in a scroller, rewrite links between chapters, and wrap it all in one page with
 one stylesheet. The page loads no script and no remote resource.
 
+An in-page link whose target the edition leaves out (a link to an `agent-only`
+section, in the human edition) would land nowhere: it is dropped and its text kept
+([`drop_dangling_links()`](_autosummary/bindmark.render.html.md#bindmark.render.drop_dangling_links)), so the page never carries a dead link, and the lint
+reports it ([`dangling_anchors()`](_autosummary/bindmark.render.html.md#bindmark.render.dangling_anchors)). The text is kept rather than pointed at the
+agent edition because a page is shared on its own, where a relative link to another
+edition’s file would be dead too.
+
 The cut rules come from [`bindmark.cut`](_autosummary/bindmark.cut.html.md#module-bindmark.cut) only: which chapters a cut holds
 ([`cut_chapters()`](_autosummary/bindmark.cut.html.md#bindmark.cut.cut_chapters)), how an inlined SVG is cleaned
 ([`clean_svg()`](_autosummary/bindmark.cut.html.md#bindmark.cut.clean_svg)), and the writer that scans every output
@@ -1101,6 +1176,8 @@ The cut rules come from [`bindmark.cut`](_autosummary/bindmark.cut.html.md#modul
 | [`build_chapter`](_autosummary/bindmark.render.html.md#bindmark.render.build_chapter)(path, \*[, out_dir, edition, ...])   | Write one chapter's page to `out_dir/<stem>.html` (default: `build/<cut>/<edition>`). |
 | [`chapter_fragment`](_autosummary/bindmark.render.html.md#bindmark.render.chapter_fragment)(chapter, \*[, edition, ...])      | Render an already-cut chapter body to an HTML fragment; return it with its figures.   |
 | [`chapter_html`](_autosummary/bindmark.render.html.md#bindmark.render.chapter_html)(chapter, \*[, edition, cut, ...])     | One chapter as a full HTML page.                                                      |
+| [`dangling_anchors`](_autosummary/bindmark.render.html.md#bindmark.render.dangling_anchors)(body, \*[, edition, ...])         | In-page links of an already-cut chapter body that land nowhere in `edition`.          |
+| [`drop_dangling_links`](_autosummary/bindmark.render.html.md#bindmark.render.drop_dangling_links)(html[, ids])                   | Replace each `<a href="#x">text</a>` whose `x` is no id of `html` by its text.        |
 | [`figure_html`](_autosummary/bindmark.render.html.md#bindmark.render.figure_html)(fig, base_dir, \*, number[, cut])      | The `<figure>` for one figure record: the image, then 'Figure N.' and the caption.    |
 | [`page_html`](_autosummary/bindmark.render.html.md#bindmark.render.page_html)(title, body, \*[, theme, body_class])    | Wrap an HTML fragment into one self-contained page with the theme's stylesheet.       |
 
@@ -1160,6 +1237,40 @@ One chapter as a full HTML page. `stems` names sibling chapters whose `.md` link
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
+### bindmark.render.dangling_anchors(body, , edition='human', editions=None, source='<text>')
+
+In-page links of an already-cut chapter body that land nowhere in `edition`.
+
+Returns `[{"anchor", "removed"}]`, one per anchor, in order: `removed` is true
+when the target exists in the source but `edition` leaves it out (the build drops
+such a link and keeps its text), false when nothing in the chapter has that id.
+
+```pycon
+>>> body = "See [the list](#checklist).\n\n## Checklist {.agent-only}\nStep.\n"
+>>> dangling_anchors(body)
+[{'anchor': 'checklist', 'removed': True}]
+>>> dangling_anchors(body, edition="agent")
+[]
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+### bindmark.render.drop_dangling_links(html, ids=None)
+
+Replace each `<a href="#x">text</a>` whose `x` is no id of `html` by its text.
+
+Returns the new HTML and the anchors dropped, in order. `ids` defaults to every
+`id` in `html`.
+
+```pycon
+>>> drop_dangling_links('<h2 id="a">A</h2><a href="#a">to a</a> <a href="#b">to b</a>')
+('<h2 id="a">A</h2><a href="#a">to a</a> to b', ['b'])
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]
+
 ### bindmark.render.figure_html(fig, base_dir, , number, cut='full')
 
 The `<figure>` for one figure record: the image, then ‘Figure N.’ and the caption.
@@ -1189,6 +1300,8 @@ Read chapters: Markdown files with optional YAML front matter.
 ({}, '# No front matter\n')
 >>> [line.code for line in iter_lines("a\n```\n# not a heading\n```\nb")]
 [False, True, True, True, False]
+>>> sorted(["ch10.md", "ch2.md", "ch1.md"], key=natural_key)
+['ch1.md', 'ch2.md', 'ch10.md']
 ```
 
 ### Functions
@@ -1196,6 +1309,8 @@ Read chapters: Markdown files with optional YAML front matter.
 | [`chapter_paths`](_autosummary/bindmark.source.html.md#bindmark.source.chapter_paths)(paths)     | Expand files and folders into an ordered list of chapter files.                         |
 |---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
 | [`iter_lines`](_autosummary/bindmark.source.html.md#bindmark.source.iter_lines)(text)         | Yield the lines of `text`, marking those that belong to fenced code.                    |
+| [`natural_key`](_autosummary/bindmark.source.html.md#bindmark.source.natural_key)(name)        | A sort key that reads numbers as numbers: `ch2` before `ch10`.                          |
+| [`order_chapters`](_autosummary/bindmark.source.html.md#bindmark.source.order_chapters)(paths)    | Chapter files in reading order.                                                         |
 | [`read_chapter`](_autosummary/bindmark.source.html.md#bindmark.source.read_chapter)(path)       | Read one Markdown file into a [`Chapter`](_autosummary/bindmark.source.html.md#bindmark.source.Chapter). |
 | [`split_front_matter`](_autosummary/bindmark.source.html.md#bindmark.source.split_front_matter)(text) | Split `text` into its YAML front matter (a dict) and the Markdown body.                 |
 
@@ -1249,7 +1364,8 @@ One Markdown line; `code` is true inside a fenced code block (fences included).
 Expand files and folders into an ordered list of chapter files.
 
 A folder contributes its `*.md` files (not `README.md`, not names starting with
-`_`), sorted by name; files are kept in the order given.
+`_`) in reading order ([`order_chapters()`](_autosummary/bindmark.source.html.md#bindmark.source.order_chapters): front-matter `order`, then natural
+name order); files are kept in the order given.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
@@ -1262,6 +1378,34 @@ The one place fenced code is recognised, so every filter agrees on what is code.
 
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Line`](_autosummary/bindmark.source.html.md#bindmark.source.Line)]
+
+### bindmark.source.natural_key(name)
+
+A sort key that reads numbers as numbers: `ch2` before `ch10`.
+
+Each piece is `(0, number)` or `(1, text)`, so names that start with a number
+and names that start with a letter still compare.
+
+```pycon
+>>> natural_key("Ch10-b.md")
+[(1, 'ch'), (0, 10), (1, '-b.md')]
+>>> sorted(["intro.md", "10-end.md", "2-mid.md"], key=natural_key)
+['2-mid.md', '10-end.md', 'intro.md']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+### bindmark.source.order_chapters(paths)
+
+Chapter files in reading order.
+
+A chapter whose front matter has a numeric `order` comes first, by that number;
+the rest follow in natural name order (numbers as numbers, so `ch2` before
+`ch10`). Ties keep natural name order.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
 ### bindmark.source.read_chapter(path)
 
@@ -1299,8 +1443,12 @@ A theme can come from a tokens file (YAML or JSON) whose keys are all optional:
 light: {c1: "#7a3cff"}      # merged over the default tokens
 dark:  {c1: "#a98bff"}
 fonts: {body: "Georgia, serif"}
-css: my-book.css            # a token-only stylesheet: a path beside this file, or inline CSS
+css: my-book.css            # a path beside this file, or inline CSS: added after the default
+replace_css: false          # true: the css above replaces the default stylesheet
 ```
+
+A theme’s `css` extends the default stylesheet (it comes after it, so its rules win)
+unless `replace_css` is true; a project states only what differs.
 
 ```pycon
 >>> theme = default_theme()
@@ -1325,8 +1473,8 @@ True
 
 ### Classes
 
-| [`Theme`](_autosummary/bindmark.theme.html.md#bindmark.theme.Theme)([light, dark, fonts, css, head, measure])   | Colour tokens, font stacks and a token-only stylesheet.   |
-|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
+| [`Theme`](_autosummary/bindmark.theme.html.md#bindmark.theme.Theme)([light, dark, fonts, css, head, ...])   | Colour tokens, font stacks and a token-only stylesheet.   |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
 
 ### bindmark.theme.SERIES *= ('c1', 'c2', 'c3')*
 
@@ -1336,14 +1484,16 @@ Token names of the categorical colours; figures use classes `c1`.. (fill) and `s
 
 The class on a figure’s root `<svg>` that scopes its style block.
 
-### *class* bindmark.theme.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch')
+### *class* bindmark.theme.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch', replace_css=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Colour tokens, font stacks and a token-only stylesheet.
 
-`head` is extra HTML for the page’s `<head>` (for example a font link). It is
-empty by default so a built page makes no network request.
+`css` is added after the default stylesheet, so it states only what differs;
+with `replace_css=True` it replaces the default instead. `head` is extra HTML
+for the page’s `<head>` (for example a font link). It is empty by default so a
+built page makes no network request.
 
 #### colours()
 
@@ -1361,7 +1511,9 @@ The `:root` custom properties, light by default, dark on preference or `data-the
 
 #### stylesheet()
 
-The full page stylesheet: generated tokens, then the theme’s CSS.
+The full page stylesheet: generated tokens, the default CSS, then the theme’s CSS.
+
+With `replace_css` the theme’s CSS stands in for the default.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -1375,9 +1527,9 @@ Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### with_css(css)
+#### with_css(css, , replace_default=False)
 
-A copy of this theme with another token-only stylesheet.
+A copy of this theme whose stylesheet adds `css` (or replaces the default with it).
 
 * **Return type:**
   [`Theme`](_autosummary/bindmark.theme.html.md#bindmark.theme.Theme)
@@ -1392,6 +1544,9 @@ The built-in theme: cool neutrals, three validated categorical colours, a phone-
 ### bindmark.theme.load_theme(path)
 
 A theme from a tokens file (`.yaml`, `.yml`, `.json`) or a stylesheet (`.css`).
+
+A `.css` file is added after the default stylesheet; to replace the default, use
+a tokens file with `css:` and `replace_css: true`.
 
 * **Return type:**
   [`Theme`](_autosummary/bindmark.theme.html.md#bindmark.theme.Theme)
@@ -1456,7 +1611,7 @@ Warnings never block a build. –thresholds is a YAML file overriding the defaul
 
 # About this build
 
-This documentation was built on **2026-12-09 10:07 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/b2cdaa4a06918920f3f41357f97bf42e36bc75c4"><code>b2cdaa4</code></a> on branch <code>main</code>, for **bindmark 0.0.2** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-09 10:54 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93"><code>5dcc058</code></a> on branch <code>main</code>, for **bindmark 0.0.3** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1465,7 +1620,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/b2cdaa4a06918920f3f41357f97bf42e36bc75c4"><code>b2cdaa4a06918920f3f41357f97bf42e36bc75c4</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93"><code>5dcc058cc5e7a7da110567ea4a279f56d8adae93</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -1476,9 +1631,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/bindmark</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48277649008">48277649008</a>  |
+| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48285652932">48285652932</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>b2cdaa4a06918920f3f41357f97bf42e36bc75c4</code> (in the history of the built commit) |
+| Event commit | <code>5dcc058cc5e7a7da110567ea4a279f56d8adae93</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -1503,13 +1658,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/bindmark/0.0.2/">0.0.2</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/bindmark/0.0.3/">0.0.3</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout b2cdaa4a06918920f3f41357f97bf42e36bc75c4
+git checkout 5dcc058cc5e7a7da110567ea4a279f56d8adae93
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

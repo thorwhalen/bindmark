@@ -133,161 +133,213 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="8"><span class="sd">({}, '# No front matter\\n')</span>
 </span><span data-line="9"><span class="sd">&gt;&gt;&gt; [line.code for line in iter_lines("a\\n```\\n# not a heading\\n```\\nb")]</span>
 </span><span data-line="10"><span class="sd">[False, True, True, True, False]</span>
-</span><span data-line="11"><span class="sd">"""</span>
-</span><span data-line="12">
-</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+</span><span data-line="11"><span class="sd">&gt;&gt;&gt; sorted(["ch10.md", "ch2.md", "ch1.md"], key=natural_key)</span>
+</span><span data-line="12"><span class="sd">['ch1.md', 'ch2.md', 'ch10.md']</span>
+</span><span data-line="13"><span class="sd">"""</span>
 </span><span data-line="14">
-</span><span data-line="15"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-</span><span data-line="16"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
-</span><span data-line="17"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span data-line="18"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Union</span>
-</span><span data-line="19">
-</span><span data-line="20"><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
+</span><span data-line="15"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+</span><span data-line="16">
+</span><span data-line="17"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+</span><span data-line="18"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+</span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Union</span>
 </span><span data-line="21">
-</span><span data-line="22"><span class="n">PathLike</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]</span>
+</span><span data-line="22"><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
 </span><span data-line="23">
-</span><span data-line="24"><span class="n">FRONT_MATTER</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+</span><span data-line="24"><span class="n">PathLike</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]</span>
 </span><span data-line="25">
-</span><span data-line="26">
-</span><span data-line="27"><span class="n">_CODE_FENCE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^ {0,3}(`{3,}|~{3,})"</span><span class="p">)</span>
+</span><span data-line="26"><span class="n">FRONT_MATTER</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+</span><span data-line="27">
 </span><span data-line="28">
-</span><span data-line="29">
+</span><span data-line="29"><span class="n">_CODE_FENCE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^ {0,3}(`{3,}|~{3,})"</span><span class="p">)</span>
+</span><span data-line="30">
+</span><span data-line="31">
 <div class="viewcode-block" id="Line">
-<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.source.Line">[docs]</a>
-</span><span data-line="30"><span class="nd">@dataclass</span>
-</span><span data-line="31"><span class="k">class</span><span class="w"> </span><span class="nc">Line</span><span class="p">:</span>
-</span><span data-line="32"><span class="w">    </span><span class="sd">"""One Markdown line; ``code`` is true inside a fenced code block (fences included)."""</span>
-</span><span data-line="33">
-</span><span data-line="34">    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="35">    <span class="n">code</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="36">    <span class="n">lineno</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span></div>
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.Line">[docs]</a>
+</span><span data-line="32"><span class="nd">@dataclass</span>
+</span><span data-line="33"><span class="k">class</span><span class="w"> </span><span class="nc">Line</span><span class="p">:</span>
+</span><span data-line="34"><span class="w">    </span><span class="sd">"""One Markdown line; ``code`` is true inside a fenced code block (fences included)."""</span>
+</span><span data-line="35">
+</span><span data-line="36">    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="37">    <span class="n">code</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="38">    <span class="n">lineno</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span></div>
 
-</span><span data-line="37">
-</span><span data-line="38">
+</span><span data-line="39">
+</span><span data-line="40">
 <div class="viewcode-block" id="iter_lines">
-<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.source.iter_lines">[docs]</a>
-</span><span data-line="39"><span class="k">def</span><span class="w"> </span><span class="nf">iter_lines</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Line</span><span class="p">]:</span>
-</span><span data-line="40"><span class="w">    </span><span class="sd">"""Yield the lines of ``text``, marking those that belong to fenced code.</span>
-</span><span data-line="41">
-</span><span data-line="42"><span class="sd">    The one place fenced code is recognised, so every filter agrees on what is code.</span>
-</span><span data-line="43"><span class="sd">    """</span>
-</span><span data-line="44">    <span class="n">fence</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="45">    <span class="k">for</span> <span class="n">no</span><span class="p">,</span> <span class="n">raw</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">),</span> <span class="mi">1</span><span class="p">):</span>
-</span><span data-line="46">        <span class="k">if</span> <span class="n">fence</span><span class="p">:</span>
-</span><span data-line="47">            <span class="k">yield</span> <span class="n">Line</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">no</span><span class="p">)</span>
-</span><span data-line="48">            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"^ </span><span class="se">{{</span><span class="s2">0,3</span><span class="se">}}</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">fence</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="se">{{</span><span class="si">{</span><span class="n">fence</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">,</span><span class="se">}}</span><span class="s2">\s*$"</span><span class="p">,</span> <span class="n">raw</span><span class="p">):</span>
-</span><span data-line="49">                <span class="n">fence</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="50">            <span class="k">continue</span>
-</span><span data-line="51">        <span class="n">m</span> <span class="o">=</span> <span class="n">_CODE_FENCE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
-</span><span data-line="52">        <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
-</span><span data-line="53">            <span class="n">fence</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)))</span>
-</span><span data-line="54">            <span class="k">yield</span> <span class="n">Line</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">no</span><span class="p">)</span>
-</span><span data-line="55">            <span class="k">continue</span>
-</span><span data-line="56">        <span class="k">yield</span> <span class="n">Line</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">no</span><span class="p">)</span></div>
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.iter_lines">[docs]</a>
+</span><span data-line="41"><span class="k">def</span><span class="w"> </span><span class="nf">iter_lines</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Line</span><span class="p">]:</span>
+</span><span data-line="42"><span class="w">    </span><span class="sd">"""Yield the lines of ``text``, marking those that belong to fenced code.</span>
+</span><span data-line="43">
+</span><span data-line="44"><span class="sd">    The one place fenced code is recognised, so every filter agrees on what is code.</span>
+</span><span data-line="45"><span class="sd">    """</span>
+</span><span data-line="46">    <span class="n">fence</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="47">    <span class="k">for</span> <span class="n">no</span><span class="p">,</span> <span class="n">raw</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">),</span> <span class="mi">1</span><span class="p">):</span>
+</span><span data-line="48">        <span class="k">if</span> <span class="n">fence</span><span class="p">:</span>
+</span><span data-line="49">            <span class="k">yield</span> <span class="n">Line</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">no</span><span class="p">)</span>
+</span><span data-line="50">            <span class="k">if</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">rf</span><span class="s2">"^ </span><span class="se">{{</span><span class="s2">0,3</span><span class="se">}}</span><span class="si">{</span><span class="n">re</span><span class="o">.</span><span class="n">escape</span><span class="p">(</span><span class="n">fence</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="si">}</span><span class="se">{{</span><span class="si">{</span><span class="n">fence</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">,</span><span class="se">}}</span><span class="s2">\s*$"</span><span class="p">,</span> <span class="n">raw</span><span class="p">):</span>
+</span><span data-line="51">                <span class="n">fence</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="52">            <span class="k">continue</span>
+</span><span data-line="53">        <span class="n">m</span> <span class="o">=</span> <span class="n">_CODE_FENCE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+</span><span data-line="54">        <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+</span><span data-line="55">            <span class="n">fence</span> <span class="o">=</span> <span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)))</span>
+</span><span data-line="56">            <span class="k">yield</span> <span class="n">Line</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">no</span><span class="p">)</span>
+</span><span data-line="57">            <span class="k">continue</span>
+</span><span data-line="58">        <span class="k">yield</span> <span class="n">Line</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="n">no</span><span class="p">)</span></div>
 
-</span><span data-line="57">
-</span><span data-line="58">
+</span><span data-line="59">
+</span><span data-line="60">
 <div class="viewcode-block" id="split_front_matter">
-<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.source.split_front_matter">[docs]</a>
-</span><span data-line="59"><span class="k">def</span><span class="w"> </span><span class="nf">split_front_matter</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="60"><span class="w">    </span><span class="sd">"""Split ``text`` into its YAML front matter (a dict) and the Markdown body."""</span>
-</span><span data-line="61">    <span class="n">m</span> <span class="o">=</span> <span class="n">FRONT_MATTER</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
-</span><span data-line="62">    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
-</span><span data-line="63">        <span class="k">return</span> <span class="p">{},</span> <span class="n">text</span>
-</span><span data-line="64">    <span class="n">meta</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span data-line="65">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-</span><span data-line="66">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"front matter must be a YAML mapping"</span><span class="p">)</span>
-</span><span data-line="67">    <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="n">text</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.split_front_matter">[docs]</a>
+</span><span data-line="61"><span class="k">def</span><span class="w"> </span><span class="nf">split_front_matter</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="62"><span class="w">    </span><span class="sd">"""Split ``text`` into its YAML front matter (a dict) and the Markdown body."""</span>
+</span><span data-line="63">    <span class="n">m</span> <span class="o">=</span> <span class="n">FRONT_MATTER</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="64">    <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="p">:</span>
+</span><span data-line="65">        <span class="k">return</span> <span class="p">{},</span> <span class="n">text</span>
+</span><span data-line="66">    <span class="n">meta</span> <span class="o">=</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span data-line="67">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="68">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"front matter must be a YAML mapping"</span><span class="p">)</span>
+</span><span data-line="69">    <span class="k">return</span> <span class="n">meta</span><span class="p">,</span> <span class="n">text</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span><span class="o">.</span><span class="n">lstrip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></div>
 
-</span><span data-line="68">
-</span><span data-line="69">
+</span><span data-line="70">
+</span><span data-line="71">
 <div class="viewcode-block" id="Chapter">
-<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.source.Chapter">[docs]</a>
-</span><span data-line="70"><span class="nd">@dataclass</span>
-</span><span data-line="71"><span class="k">class</span><span class="w"> </span><span class="nc">Chapter</span><span class="p">:</span>
-</span><span data-line="72"><span class="w">    </span><span class="sd">"""One chapter: where it lives, its front matter, its Markdown body."""</span>
-</span><span data-line="73">
-</span><span data-line="74">    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span>
-</span><span data-line="75">    <span class="n">meta</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
-</span><span data-line="76">    <span class="n">body</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
-</span><span data-line="77">
-</span><span data-line="78">    <span class="nd">@property</span>
-</span><span data-line="79">    <span class="k">def</span><span class="w"> </span><span class="nf">stem</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="80"><span class="w">        </span><span class="sd">"""The file name without extension, used for output names and anchors."""</span>
-</span><span data-line="81">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">stem</span>
-</span><span data-line="82">
-</span><span data-line="83">    <span class="nd">@property</span>
-</span><span data-line="84">    <span class="k">def</span><span class="w"> </span><span class="nf">title</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="85"><span class="w">        </span><span class="sd">"""The front-matter title, else the first H1, else the file stem."""</span>
-</span><span data-line="86">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">):</span>
-</span><span data-line="87">            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
-</span><span data-line="88">        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^#\s+(.+?)\s*(?:\{[^}]*\})?\s*$"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">body</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">M</span><span class="p">)</span>
-</span><span data-line="89">        <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">stem</span>
-</span><span data-line="90">
-</span><span data-line="91">    <span class="nd">@property</span>
-</span><span data-line="92">    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="93"><span class="w">        </span><span class="sd">"""The front-matter ``summary``, else empty."""</span>
-</span><span data-line="94">        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"summary"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
-</span><span data-line="95">
-</span><span data-line="96">    <span class="nd">@property</span>
-</span><span data-line="97">    <span class="k">def</span><span class="w"> </span><span class="nf">visibility</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="98"><span class="w">        </span><span class="sd">"""The front-matter ``visibility`` (``public``, ``public-after-scrub``, ``private``), if any."""</span>
-</span><span data-line="99">        <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"visibility"</span><span class="p">)</span>
-</span><span data-line="100">        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
-</span><span data-line="101">
-</span><span data-line="102">    <span class="nd">@property</span>
-</span><span data-line="103">    <span class="k">def</span><span class="w"> </span><span class="nf">base_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="104"><span class="w">        </span><span class="sd">"""The folder relative image and link targets are resolved against."""</span>
-</span><span data-line="105">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span>
-</span><span data-line="106">
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.Chapter">[docs]</a>
+</span><span data-line="72"><span class="nd">@dataclass</span>
+</span><span data-line="73"><span class="k">class</span><span class="w"> </span><span class="nc">Chapter</span><span class="p">:</span>
+</span><span data-line="74"><span class="w">    </span><span class="sd">"""One chapter: where it lives, its front matter, its Markdown body."""</span>
+</span><span data-line="75">
+</span><span data-line="76">    <span class="n">path</span><span class="p">:</span> <span class="n">Path</span>
+</span><span data-line="77">    <span class="n">meta</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
+</span><span data-line="78">    <span class="n">body</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+</span><span data-line="79">
+</span><span data-line="80">    <span class="nd">@property</span>
+</span><span data-line="81">    <span class="k">def</span><span class="w"> </span><span class="nf">stem</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="82"><span class="w">        </span><span class="sd">"""The file name without extension, used for output names and anchors."""</span>
+</span><span data-line="83">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">stem</span>
+</span><span data-line="84">
+</span><span data-line="85">    <span class="nd">@property</span>
+</span><span data-line="86">    <span class="k">def</span><span class="w"> </span><span class="nf">title</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="87"><span class="w">        </span><span class="sd">"""The front-matter title, else the first H1, else the file stem."""</span>
+</span><span data-line="88">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">):</span>
+</span><span data-line="89">            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
+</span><span data-line="90">        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^#\s+(.+?)\s*(?:\{[^}]*\})?\s*$"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">body</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">M</span><span class="p">)</span>
+</span><span data-line="91">        <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">m</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">stem</span>
+</span><span data-line="92">
+</span><span data-line="93">    <span class="nd">@property</span>
+</span><span data-line="94">    <span class="k">def</span><span class="w"> </span><span class="nf">summary</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="95"><span class="w">        </span><span class="sd">"""The front-matter ``summary``, else empty."""</span>
+</span><span data-line="96">        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"summary"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span>
+</span><span data-line="97">
+</span><span data-line="98">    <span class="nd">@property</span>
+</span><span data-line="99">    <span class="k">def</span><span class="w"> </span><span class="nf">visibility</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="100"><span class="w">        </span><span class="sd">"""The front-matter ``visibility`` (``public``, ``public-after-scrub``, ``private``), if any."""</span>
+</span><span data-line="101">        <span class="n">v</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"visibility"</span><span class="p">)</span>
+</span><span data-line="102">        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+</span><span data-line="103">
+</span><span data-line="104">    <span class="nd">@property</span>
+</span><span data-line="105">    <span class="k">def</span><span class="w"> </span><span class="nf">base_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="106"><span class="w">        </span><span class="sd">"""The folder relative image and link targets are resolved against."""</span>
+</span><span data-line="107">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span>
+</span><span data-line="108">
 <div class="viewcode-block" id="Chapter.with_body">
-<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.source.Chapter.with_body">[docs]</a>
-</span><span data-line="107">    <span class="k">def</span><span class="w"> </span><span class="nf">with_body</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Chapter"</span><span class="p">:</span>
-</span><span data-line="108"><span class="w">        </span><span class="sd">"""A copy with another body."""</span>
-</span><span data-line="109">        <span class="k">return</span> <span class="n">Chapter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">),</span> <span class="n">body</span><span class="p">)</span></div>
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.Chapter.with_body">[docs]</a>
+</span><span data-line="109">    <span class="k">def</span><span class="w"> </span><span class="nf">with_body</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">body</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Chapter"</span><span class="p">:</span>
+</span><span data-line="110"><span class="w">        </span><span class="sd">"""A copy with another body."""</span>
+</span><span data-line="111">        <span class="k">return</span> <span class="n">Chapter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">meta</span><span class="p">),</span> <span class="n">body</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="110">
-</span><span data-line="111">
+</span><span data-line="112">
+</span><span data-line="113">
 <div class="viewcode-block" id="read_chapter">
-<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.source.read_chapter">[docs]</a>
-</span><span data-line="112"><span class="k">def</span><span class="w"> </span><span class="nf">read_chapter</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Chapter</span><span class="p">:</span>
-</span><span data-line="113"><span class="w">    </span><span class="sd">"""Read one Markdown file into a :class:`Chapter`."""</span>
-</span><span data-line="114">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="115">    <span class="n">meta</span><span class="p">,</span> <span class="n">body</span> <span class="o">=</span> <span class="n">split_front_matter</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
-</span><span data-line="116">    <span class="k">return</span> <span class="n">Chapter</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">meta</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span></div>
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.read_chapter">[docs]</a>
+</span><span data-line="114"><span class="k">def</span><span class="w"> </span><span class="nf">read_chapter</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Chapter</span><span class="p">:</span>
+</span><span data-line="115"><span class="w">    </span><span class="sd">"""Read one Markdown file into a :class:`Chapter`."""</span>
+</span><span data-line="116">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="117">    <span class="n">meta</span><span class="p">,</span> <span class="n">body</span> <span class="o">=</span> <span class="n">split_front_matter</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+</span><span data-line="118">    <span class="k">return</span> <span class="n">Chapter</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">meta</span><span class="p">,</span> <span class="n">body</span><span class="p">)</span></div>
 
-</span><span data-line="117">
-</span><span data-line="118">
-</span><span data-line="119"><span class="k">def</span><span class="w"> </span><span class="nf">_is_chapter_file</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="120">    <span class="k">return</span> <span class="p">(</span>
-</span><span data-line="121">        <span class="n">p</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".md"</span>
-</span><span data-line="122">        <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"."</span><span class="p">))</span>
-</span><span data-line="123">        <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"readme.md"</span>
-</span><span data-line="124">    <span class="p">)</span>
-</span><span data-line="125">
-</span><span data-line="126">
+</span><span data-line="119">
+</span><span data-line="120">
+</span><span data-line="121"><span class="k">def</span><span class="w"> </span><span class="nf">_is_chapter_file</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="122">    <span class="k">return</span> <span class="p">(</span>
+</span><span data-line="123">        <span class="n">p</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".md"</span>
+</span><span data-line="124">        <span class="ow">and</span> <span class="ow">not</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"_"</span><span class="p">,</span> <span class="s2">"."</span><span class="p">))</span>
+</span><span data-line="125">        <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"readme.md"</span>
+</span><span data-line="126">    <span class="p">)</span>
+</span><span data-line="127">
+</span><span data-line="128">
+<div class="viewcode-block" id="natural_key">
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.natural_key">[docs]</a>
+</span><span data-line="129"><span class="k">def</span><span class="w"> </span><span class="nf">natural_key</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span data-line="130"><span class="w">    </span><span class="sd">"""A sort key that reads numbers as numbers: ``ch2`` before ``ch10``.</span>
+</span><span data-line="131">
+</span><span data-line="132"><span class="sd">    Each piece is ``(0, number)`` or ``(1, text)``, so names that start with a number</span>
+</span><span data-line="133"><span class="sd">    and names that start with a letter still compare.</span>
+</span><span data-line="134">
+</span><span data-line="135"><span class="sd">    &gt;&gt;&gt; natural_key("Ch10-b.md")</span>
+</span><span data-line="136"><span class="sd">    [(1, 'ch'), (0, 10), (1, '-b.md')]</span>
+</span><span data-line="137"><span class="sd">    &gt;&gt;&gt; sorted(["intro.md", "10-end.md", "2-mid.md"], key=natural_key)</span>
+</span><span data-line="138"><span class="sd">    ['2-mid.md', '10-end.md', 'intro.md']</span>
+</span><span data-line="139"><span class="sd">    """</span>
+</span><span data-line="140">    <span class="k">return</span> <span class="p">[</span>
+</span><span data-line="141">        <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">t</span><span class="p">))</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">isdigit</span><span class="p">()</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">t</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+</span><span data-line="142">        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(\d+)"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+</span><span data-line="143">        <span class="k">if</span> <span class="n">t</span>
+</span><span data-line="144">    <span class="p">]</span></div>
+
+</span><span data-line="145">
+</span><span data-line="146">
+</span><span data-line="147"><span class="k">def</span><span class="w"> </span><span class="nf">_front_matter_order</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="148">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="149">        <span class="n">meta</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">split_front_matter</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+</span><span data-line="150">        <span class="n">value</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"order"</span><span class="p">)</span>
+</span><span data-line="151">        <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="152">    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">,</span> <span class="n">yaml</span><span class="o">.</span><span class="n">YAMLError</span><span class="p">):</span>
+</span><span data-line="153">        <span class="c1"># A chapter that cannot be read is reported by the build or the lint.</span>
+</span><span data-line="154">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="155">
+</span><span data-line="156">
+<div class="viewcode-block" id="order_chapters">
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.order_chapters">[docs]</a>
+</span><span data-line="157"><span class="k">def</span><span class="w"> </span><span class="nf">order_chapters</span><span class="p">(</span><span class="n">paths</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">PathLike</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+</span><span data-line="158"><span class="w">    </span><span class="sd">"""Chapter files in reading order.</span>
+</span><span data-line="159">
+</span><span data-line="160"><span class="sd">    A chapter whose front matter has a numeric ``order`` comes first, by that number;</span>
+</span><span data-line="161"><span class="sd">    the rest follow in natural name order (numbers as numbers, so ``ch2`` before</span>
+</span><span data-line="162"><span class="sd">    ``ch10``). Ties keep natural name order.</span>
+</span><span data-line="163"><span class="sd">    """</span>
+</span><span data-line="164">
+</span><span data-line="165">    <span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">p</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
+</span><span data-line="166">        <span class="n">order</span> <span class="o">=</span> <span class="n">_front_matter_order</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+</span><span data-line="167">        <span class="k">return</span> <span class="p">(</span><span class="n">order</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span> <span class="n">order</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">natural_key</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">))</span>
+</span><span data-line="168">
+</span><span data-line="169">    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">Path</span><span class="p">,</span> <span class="n">paths</span><span class="p">),</span> <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">)</span></div>
+
+</span><span data-line="170">
+</span><span data-line="171">
 <div class="viewcode-block" id="chapter_paths">
-<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.source.chapter_paths">[docs]</a>
-</span><span data-line="127"><span class="k">def</span><span class="w"> </span><span class="nf">chapter_paths</span><span class="p">(</span><span class="n">paths</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">PathLike</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">PathLike</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
-</span><span data-line="128"><span class="w">    </span><span class="sd">"""Expand files and folders into an ordered list of chapter files.</span>
-</span><span data-line="129">
-</span><span data-line="130"><span class="sd">    A folder contributes its ``*.md`` files (not ``README.md``, not names starting with</span>
-</span><span data-line="131"><span class="sd">    ``_``), sorted by name; files are kept in the order given.</span>
-</span><span data-line="132"><span class="sd">    """</span>
-</span><span data-line="133">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
-</span><span data-line="134">        <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">paths</span><span class="p">]</span>
-</span><span data-line="135">    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="136">    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">map</span><span class="p">(</span><span class="n">Path</span><span class="p">,</span> <span class="n">paths</span><span class="p">):</span>
-</span><span data-line="137">        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
-</span><span data-line="138">            <span class="n">out</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">q</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.md"</span><span class="p">)</span> <span class="k">if</span> <span class="n">_is_chapter_file</span><span class="p">(</span><span class="n">q</span><span class="p">)))</span>
-</span><span data-line="139">        <span class="k">elif</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span data-line="140">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
-</span><span data-line="141">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="142">            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no such chapter file or folder: </span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="143">    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="p">:</span>
-</span><span data-line="144">        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"no chapter files found"</span><span class="p">)</span>
-</span><span data-line="145">    <span class="k">return</span> <span class="n">out</span></div>
+<a class="viewcode-back" href="../../_autosummary/bindmark.source.html#bindmark.chapter_paths">[docs]</a>
+</span><span data-line="172"><span class="k">def</span><span class="w"> </span><span class="nf">chapter_paths</span><span class="p">(</span><span class="n">paths</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">PathLike</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">PathLike</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+</span><span data-line="173"><span class="w">    </span><span class="sd">"""Expand files and folders into an ordered list of chapter files.</span>
+</span><span data-line="174">
+</span><span data-line="175"><span class="sd">    A folder contributes its ``*.md`` files (not ``README.md``, not names starting with</span>
+</span><span data-line="176"><span class="sd">    ``_``) in reading order (:func:`order_chapters`: front-matter ``order``, then natural</span>
+</span><span data-line="177"><span class="sd">    name order); files are kept in the order given.</span>
+</span><span data-line="178"><span class="sd">    """</span>
+</span><span data-line="179">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">paths</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
+</span><span data-line="180">        <span class="n">paths</span> <span class="o">=</span> <span class="p">[</span><span class="n">paths</span><span class="p">]</span>
+</span><span data-line="181">    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="182">    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">map</span><span class="p">(</span><span class="n">Path</span><span class="p">,</span> <span class="n">paths</span><span class="p">):</span>
+</span><span data-line="183">        <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+</span><span data-line="184">            <span class="n">out</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">order_chapters</span><span class="p">(</span><span class="n">q</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.md"</span><span class="p">)</span> <span class="k">if</span> <span class="n">_is_chapter_file</span><span class="p">(</span><span class="n">q</span><span class="p">)))</span>
+</span><span data-line="185">        <span class="k">elif</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span data-line="186">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+</span><span data-line="187">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="188">            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no such chapter file or folder: </span><span class="si">{</span><span class="n">p</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="189">    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="p">:</span>
+</span><span data-line="190">        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="s2">"no chapter files found"</span><span class="p">)</span>
+</span><span data-line="191">    <span class="k">return</span> <span class="n">out</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -316,7 +368,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../../_static/documentation_options.js?v=47de8214"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

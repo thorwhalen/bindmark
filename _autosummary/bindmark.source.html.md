@@ -10,6 +10,8 @@ Read chapters: Markdown files with optional YAML front matter.
 ({}, '# No front matter\n')
 >>> [line.code for line in iter_lines("a\n```\n# not a heading\n```\nb")]
 [False, True, True, True, False]
+>>> sorted(["ch10.md", "ch2.md", "ch1.md"], key=natural_key)
+['ch1.md', 'ch2.md', 'ch10.md']
 ```
 
 ### Functions
@@ -17,6 +19,8 @@ Read chapters: Markdown files with optional YAML front matter.
 | [`chapter_paths`](#bindmark.source.chapter_paths)(paths)     | Expand files and folders into an ordered list of chapter files.                         |
 |---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
 | [`iter_lines`](#bindmark.source.iter_lines)(text)         | Yield the lines of `text`, marking those that belong to fenced code.                    |
+| [`natural_key`](#bindmark.source.natural_key)(name)        | A sort key that reads numbers as numbers: `ch2` before `ch10`.                          |
+| [`order_chapters`](#bindmark.source.order_chapters)(paths)    | Chapter files in reading order.                                                         |
 | [`read_chapter`](#bindmark.source.read_chapter)(path)       | Read one Markdown file into a [`Chapter`](#bindmark.source.Chapter). |
 | [`split_front_matter`](#bindmark.source.split_front_matter)(text) | Split `text` into its YAML front matter (a dict) and the Markdown body.                 |
 
@@ -70,7 +74,8 @@ One Markdown line; `code` is true inside a fenced code block (fences included).
 Expand files and folders into an ordered list of chapter files.
 
 A folder contributes its `*.md` files (not `README.md`, not names starting with
-`_`), sorted by name; files are kept in the order given.
+`_`) in reading order ([`order_chapters()`](#bindmark.source.order_chapters): front-matter `order`, then natural
+name order); files are kept in the order given.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
@@ -83,6 +88,34 @@ The one place fenced code is recognised, so every filter agrees on what is code.
 
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Line`](#bindmark.source.Line)]
+
+### bindmark.source.natural_key(name)
+
+A sort key that reads numbers as numbers: `ch2` before `ch10`.
+
+Each piece is `(0, number)` or `(1, text)`, so names that start with a number
+and names that start with a letter still compare.
+
+```pycon
+>>> natural_key("Ch10-b.md")
+[(1, 'ch'), (0, 10), (1, '-b.md')]
+>>> sorted(["intro.md", "10-end.md", "2-mid.md"], key=natural_key)
+['2-mid.md', '10-end.md', 'intro.md']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
+### bindmark.source.order_chapters(paths)
+
+Chapter files in reading order.
+
+A chapter whose front matter has a numeric `order` comes first, by that number;
+the rest follow in natural name order (numbers as numbers, so `ch2` before
+`ch10`). Ties keep natural name order.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
 
 ### bindmark.source.read_chapter(path)
 

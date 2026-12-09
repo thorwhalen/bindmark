@@ -97,6 +97,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#bindmark.checks.Finding.to_dict"><code class="docutils literal notranslate"><span class="pre">Finding.to_dict()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#bindmark.checks.colour_values"><code class="docutils literal notranslate"><span class="pre">colour_values()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.checks.count_words"><code class="docutils literal notranslate"><span class="pre">count_words()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.checks.foreign_colours"><code class="docutils literal notranslate"><span class="pre">foreign_colours()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.checks.format_report"><code class="docutils literal notranslate"><span class="pre">format_report()</span></code></a></li>
@@ -150,7 +151,10 @@ reference list. The checks and their severities (<code class="docutils literal n
 from a thresholds mapping (<code class="docutils literal notranslate"><span class="pre">data/figlint.yaml</span></code> by default); every number in it is an
 estimate to calibrate on real chapters. Warnings never block a build.</p>
 <p>The lint also reports, without raising, what would stop a build: broken cut markers,
-an unknown block class, a missing figure file.</p>
+an unknown block class, a missing figure file; and an in-page link the human edition
+cannot reach (<code class="docutils literal notranslate"><span class="pre">dangling_anchor</span></code>: a link to an <code class="docutils literal notranslate"><span class="pre">agent-only</span></code> section, say, which the
+build drops while keeping its text). An SVG’s colours are read only where colours are
+stated (colour and <code class="docutils literal notranslate"><span class="pre">style</span></code> attributes, <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code> CSS), never from its text.</p>
 <p>The report is plain data, one schema for every consumer:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span><span class="s2">"ok"</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>                      <span class="c1"># no finding has severity "error"</span>
 </span><span data-line="2"> <span class="s2">"counts"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"warning"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"note"</span><span class="p">:</span> <span class="n">n</span><span class="p">},</span>
@@ -170,22 +174,25 @@ conventions must lint without a wall of errors, and a project raises them to
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.checks.count_words" title="bindmark.checks.count_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">count_words</span></code></a>(text)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.checks.colour_values" title="bindmark.checks.colour_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">colour_values</span></code></a>(svg)</p></td>
+<td><p>The places an SVG states a colour: colour attributes, <code class="docutils literal notranslate"><span class="pre">style</span></code> attributes, <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code> CSS.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.checks.count_words" title="bindmark.checks.count_words"><code class="xref py py-obj docutils literal notranslate"><span class="pre">count_words</span></code></a>(text)</p></td>
 <td><p>Words of prose in a Markdown line, ignoring link targets and HTML tags.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.checks.foreign_colours" title="bindmark.checks.foreign_colours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">foreign_colours</span></code></a>(svg, allowed)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.checks.foreign_colours" title="bindmark.checks.foreign_colours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">foreign_colours</span></code></a>(svg, allowed)</p></td>
 <td><p>Colours written in an SVG that are not theme token values (hex and <code class="docutils literal notranslate"><span class="pre">rgb()</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.checks.format_report" title="bindmark.checks.format_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_report</span></code></a>(report)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.checks.format_report" title="bindmark.checks.format_report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">format_report</span></code></a>(report)</p></td>
 <td><p>A short text rendering of a <a class="reference internal" href="#bindmark.checks.lint" title="bindmark.checks.lint"><code class="xref py py-func docutils literal notranslate"><span class="pre">lint()</span></code></a> report, one line per finding, then a table.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.checks.lint" title="bindmark.checks.lint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint</span></code></a>(paths, *[, thresholds, editions, theme])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.checks.lint" title="bindmark.checks.lint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint</span></code></a>(paths, *[, thresholds, editions, theme])</p></td>
 <td><p>Lint chapters (files or folders); return the report described in the module docstring.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.checks.lint_chapter" title="bindmark.checks.lint_chapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint_chapter</span></code></a>(path, *[, thresholds, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.checks.lint_chapter" title="bindmark.checks.lint_chapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint_chapter</span></code></a>(path, *[, thresholds, ...])</p></td>
 <td><p>Lint one chapter; return <code class="docutils literal notranslate"><span class="pre">{'path',</span> <span class="pre">'stats',</span> <span class="pre">'findings'}</span></code> as plain data.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.checks.load_thresholds" title="bindmark.checks.load_thresholds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_thresholds</span></code></a>([thresholds])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.checks.load_thresholds" title="bindmark.checks.load_thresholds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_thresholds</span></code></a>([thresholds])</p></td>
 <td><p>The lint thresholds: package defaults, updated by a mapping or a YAML file (<code class="docutils literal notranslate"><span class="pre">severity</span></code> merges).</p></td>
 </tr>
 </tbody>
@@ -222,6 +229,23 @@ conventions must lint without a wall of errors, and a project raises them to
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="bindmark.checks.colour_values">
+<span class="sig-prename descclassname"><span class="pre">bindmark.checks.</span></span><span class="sig-name descname"><span class="pre">colour_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">svg</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/checks.html#colour_values"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.checks.colour_values" title="Link to this definition">#</a></dt>
+<dd><p>The places an SVG states a colour: colour attributes, <code class="docutils literal notranslate"><span class="pre">style</span></code> attributes, <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code> CSS.</p>
+<p>Text content is not among them, so <code class="docutils literal notranslate"><span class="pre">&lt;text&gt;issue</span> <span class="pre">#171&lt;/text&gt;</span></code> is never read as a
+colour.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">colour_values</span><span class="p">(</span><span class="s1">'&lt;rect fill="#abc" x="1"/&gt;&lt;text&gt;#171&lt;/text&gt;&lt;style&gt;.a{fill:red}&lt;/style&gt;'</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">['#abc', '.a{fill:red}']</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="bindmark.checks.count_words">
 <span class="sig-prename descclassname"><span class="pre">bindmark.checks.</span></span><span class="sig-name descname"><span class="pre">count_words</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/checks.html#count_words"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.checks.count_words" title="Link to this definition">#</a></dt>
 <dd><p>Words of prose in a Markdown line, ignoring link targets and HTML tags.</p>
@@ -236,10 +260,13 @@ conventions must lint without a wall of errors, and a project raises them to
 <dt class="sig sig-object py" id="bindmark.checks.foreign_colours">
 <span class="sig-prename descclassname"><span class="pre">bindmark.checks.</span></span><span class="sig-name descname"><span class="pre">foreign_colours</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">svg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allowed</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/checks.html#foreign_colours"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.checks.foreign_colours" title="Link to this definition">#</a></dt>
 <dd><p>Colours written in an SVG that are not theme token values (hex and <code class="docutils literal notranslate"><span class="pre">rgb()</span></code>).</p>
+<p>Only colour values are read (<a class="reference internal" href="#bindmark.checks.colour_values" title="bindmark.checks.colour_values"><code class="xref py py-func docutils literal notranslate"><span class="pre">colour_values()</span></code></a>), never text content or ids.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">foreign_colours</span><span class="p">(</span><span class="s1">'&lt;rect fill="#ABC"/&gt;&lt;use href="#abc"/&gt;'</span><span class="p">,</span> <span class="p">{</span><span class="s2">"#aabbcc"</span><span class="p">})</span>
 </span><span data-line="2"><span class="go">[]</span>
 </span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">foreign_colours</span><span class="p">(</span><span class="s1">'&lt;rect style="fill:#ff0000"/&gt;'</span><span class="p">,</span> <span class="p">{</span><span class="s2">"#aabbcc"</span><span class="p">})</span>
 </span><span data-line="4"><span class="go">['#ff0000']</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">foreign_colours</span><span class="p">(</span><span class="s1">'&lt;text class="fg"&gt;PR #171, issue #abc&lt;/text&gt;'</span><span class="p">,</span> <span class="p">{</span><span class="s2">"#aabbcc"</span><span class="p">})</span>
+</span><span data-line="6"><span class="go">[]</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -337,7 +364,7 @@ conventions must lint without a wall of errors, and a project raises them to
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

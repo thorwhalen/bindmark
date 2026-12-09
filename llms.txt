@@ -19,7 +19,7 @@
 - [bindmark.source](_autosummary/bindmark.source.html.md): Read chapters: Markdown files with optional YAML front matter.
 - [bindmark.theme](_autosummary/bindmark.theme.html.md): Themes: one set of colour tokens that styles both the page and every SVG figure.
 - [bindmark.tools](_autosummary/bindmark.tools.html.md): The command surface: plain functions, JSON-ready arguments in, JSON-ready results out.
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-09 10:07 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-09 10:54 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
 
 ## Optional
 

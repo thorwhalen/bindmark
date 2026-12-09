@@ -159,9 +159,12 @@ reader’s <code class="docutils literal notranslate"><span class="pre">prefers-
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">light</span><span class="p">:</span> <span class="p">{</span><span class="n">c1</span><span class="p">:</span> <span class="s2">"#7a3cff"</span><span class="p">}</span>      <span class="c1"># merged over the default tokens</span>
 </span><span data-line="2"><span class="n">dark</span><span class="p">:</span>  <span class="p">{</span><span class="n">c1</span><span class="p">:</span> <span class="s2">"#a98bff"</span><span class="p">}</span>
 </span><span data-line="3"><span class="n">fonts</span><span class="p">:</span> <span class="p">{</span><span class="n">body</span><span class="p">:</span> <span class="s2">"Georgia, serif"</span><span class="p">}</span>
-</span><span data-line="4"><span class="n">css</span><span class="p">:</span> <span class="n">my</span><span class="o">-</span><span class="n">book</span><span class="o">.</span><span class="n">css</span>            <span class="c1"># a token-only stylesheet: a path beside this file, or inline CSS</span>
+</span><span data-line="4"><span class="n">css</span><span class="p">:</span> <span class="n">my</span><span class="o">-</span><span class="n">book</span><span class="o">.</span><span class="n">css</span>            <span class="c1"># a path beside this file, or inline CSS: added after the default</span>
+</span><span data-line="5"><span class="n">replace_css</span><span class="p">:</span> <span class="n">false</span>          <span class="c1"># true: the css above replaces the default stylesheet</span>
 </span></pre></div>
 </div>
+<p>A theme’s <code class="docutils literal notranslate"><span class="pre">css</span></code> extends the default stylesheet (it comes after it, so its rules win)
+unless <code class="docutils literal notranslate"><span class="pre">replace_css</span></code> is true; a project states only what differs.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">theme</span> <span class="o">=</span> <span class="n">default_theme</span><span class="p">()</span>
 </span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="s1">':root'</span> <span class="ow">in</span> <span class="n">theme</span><span class="o">.</span><span class="n">stylesheet</span><span class="p">()</span> <span class="ow">and</span> <span class="s1">'.bm .c1{fill:var(--c1, #2a78d6)}'</span> <span class="ow">in</span> <span class="n">theme</span><span class="o">.</span><span class="n">svg_style</span><span class="p">()</span>
 </span><span data-line="3"><span class="go">True</span>
@@ -202,7 +205,7 @@ reader’s <code class="docutils literal notranslate"><span class="pre">prefers-
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.theme.Theme" title="bindmark.theme.Theme"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Theme</span></code></a>([light, dark, fonts, css, head, measure])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.theme.Theme" title="bindmark.theme.Theme"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Theme</span></code></a>([light, dark, fonts, css, head, ...])</p></td>
 <td><p>Colour tokens, font stacks and a token-only stylesheet.</p></td>
 </tr>
 </tbody>
@@ -222,11 +225,13 @@ reader’s <code class="docutils literal notranslate"><span class="pre">prefers-
 
 <dl class="py class">
 <dt class="sig sig-object py" id="bindmark.theme.Theme">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bindmark.theme.</span></span><span class="sig-name descname"><span class="pre">Theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">light</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dark</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fonts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">measure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'68ch'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.theme.Theme" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bindmark.theme.</span></span><span class="sig-name descname"><span class="pre">Theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">light</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dark</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fonts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">measure</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'68ch'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replace_css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.theme.Theme" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Colour tokens, font stacks and a token-only stylesheet.</p>
-<p><code class="docutils literal notranslate"><span class="pre">head</span></code> is extra HTML for the page’s <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> (for example a font link). It is
-empty by default so a built page makes no network request.</p>
+<p><code class="docutils literal notranslate"><span class="pre">css</span></code> is added after the default stylesheet, so it states only what differs;
+with <code class="docutils literal notranslate"><span class="pre">replace_css=True</span></code> it replaces the default instead. <code class="docutils literal notranslate"><span class="pre">head</span></code> is extra HTML
+for the page’s <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> (for example a font link). It is empty by default so a
+built page makes no network request.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -254,7 +259,8 @@ empty by default so a built page makes no network request.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="bindmark.theme.Theme.stylesheet">
 <span class="sig-name descname"><span class="pre">stylesheet</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.stylesheet"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.theme.Theme.stylesheet" title="Link to this definition">#</a></dt>
-<dd><p>The full page stylesheet: generated tokens, then the theme’s CSS.</p>
+<dd><p>The full page stylesheet: generated tokens, the default CSS, then the theme’s CSS.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">replace_css</span></code> the theme’s CSS stands in for the default.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -276,8 +282,8 @@ empty by default so a built page makes no network request.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="bindmark.theme.Theme.with_css">
-<span class="sig-name descname"><span class="pre">with_css</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">css</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.with_css"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.theme.Theme.with_css" title="Link to this definition">#</a></dt>
-<dd><p>A copy of this theme with another token-only stylesheet.</p>
+<span class="sig-name descname"><span class="pre">with_css</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">css</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">replace_default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.with_css"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.theme.Theme.with_css" title="Link to this definition">#</a></dt>
+<dd><p>A copy of this theme whose stylesheet adds <code class="docutils literal notranslate"><span class="pre">css</span></code> (or replaces the default with it).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#bindmark.theme.Theme" title="bindmark.theme.Theme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Theme</span></code></a></span></p>
@@ -302,6 +308,8 @@ empty by default so a built page makes no network request.</p>
 <dt class="sig sig-object py" id="bindmark.theme.load_theme">
 <span class="sig-prename descclassname"><span class="pre">bindmark.theme.</span></span><span class="sig-name descname"><span class="pre">load_theme</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#load_theme"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.theme.load_theme" title="Link to this definition">#</a></dt>
 <dd><p>A theme from a tokens file (<code class="docutils literal notranslate"><span class="pre">.yaml</span></code>, <code class="docutils literal notranslate"><span class="pre">.yml</span></code>, <code class="docutils literal notranslate"><span class="pre">.json</span></code>) or a stylesheet (<code class="docutils literal notranslate"><span class="pre">.css</span></code>).</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">.css</span></code> file is added after the default stylesheet; to replace the default, use
+a tokens file with <code class="docutils literal notranslate"><span class="pre">css:</span></code> and <code class="docutils literal notranslate"><span class="pre">replace_css:</span> <span class="pre">true</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#bindmark.theme.Theme" title="bindmark.theme.Theme"><code class="xref py py-class docutils literal notranslate"><span class="pre">Theme</span></code></a></span></p>
@@ -364,7 +372,7 @@ file or a stylesheet (<a class="reference internal" href="#bindmark.theme.load_t
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -14,6 +14,8 @@ bindmark.render
       build_chapter
       chapter_fragment
       chapter_html
+      dangling_anchors
+      drop_dangling_links
       figure_html
       page_html
    

@@ -9,6 +9,7 @@ bindmark.editions
    .. autosummary::
    
       default_editions_text
+      heading_id
       heading_of
       load_editions
       parse_attrs

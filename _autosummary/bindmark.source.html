@@ -105,6 +105,8 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#bindmark.source.Line"><code class="docutils literal notranslate"><span class="pre">Line</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.source.chapter_paths"><code class="docutils literal notranslate"><span class="pre">chapter_paths()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.source.iter_lines"><code class="docutils literal notranslate"><span class="pre">iter_lines()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.natural_key"><code class="docutils literal notranslate"><span class="pre">natural_key()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.order_chapters"><code class="docutils literal notranslate"><span class="pre">order_chapters()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.source.read_chapter"><code class="docutils literal notranslate"><span class="pre">read_chapter()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.source.split_front_matter"><code class="docutils literal notranslate"><span class="pre">split_front_matter()</span></code></a></li>
 </ul>
@@ -155,6 +157,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="5"><span class="go">({}, '# No front matter\n')</span>
 </span><span data-line="6"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">code</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">iter_lines</span><span class="p">(</span><span class="s2">"a</span><span class="se">\n</span><span class="s2">```</span><span class="se">\n</span><span class="s2"># not a heading</span><span class="se">\n</span><span class="s2">```</span><span class="se">\n</span><span class="s2">b"</span><span class="p">)]</span>
 </span><span data-line="7"><span class="go">[False, True, True, True, False]</span>
+</span><span data-line="8"><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">([</span><span class="s2">"ch10.md"</span><span class="p">,</span> <span class="s2">"ch2.md"</span><span class="p">,</span> <span class="s2">"ch1.md"</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="n">natural_key</span><span class="p">)</span>
+</span><span data-line="9"><span class="go">['ch1.md', 'ch2.md', 'ch10.md']</span>
 </span></pre></div>
 </div>
 <p class="rubric">Functions</p>
@@ -166,6 +170,12 @@ data-aria-dark="Switch to auto color mode">
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#bindmark.source.iter_lines" title="bindmark.source.iter_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iter_lines</span></code></a>(text)</p></td>
 <td><p>Yield the lines of <code class="docutils literal notranslate"><span class="pre">text</span></code>, marking those that belong to fenced code.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.source.natural_key" title="bindmark.source.natural_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">natural_key</span></code></a>(name)</p></td>
+<td><p>A sort key that reads numbers as numbers: <code class="docutils literal notranslate"><span class="pre">ch2</span></code> before <code class="docutils literal notranslate"><span class="pre">ch10</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.source.order_chapters" title="bindmark.source.order_chapters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">order_chapters</span></code></a>(paths)</p></td>
+<td><p>Chapter files in reading order.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.source.read_chapter" title="bindmark.source.read_chapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_chapter</span></code></a>(path)</p></td>
 <td><p>Read one Markdown file into a <a class="reference internal" href="#bindmark.source.Chapter" title="bindmark.source.Chapter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Chapter</span></code></a>.</p></td>
@@ -253,7 +263,8 @@ data-aria-dark="Switch to auto color mode">
 <span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">chapter_paths</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#chapter_paths"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.chapter_paths" title="Link to this definition">#</a></dt>
 <dd><p>Expand files and folders into an ordered list of chapter files.</p>
 <p>A folder contributes its <code class="docutils literal notranslate"><span class="pre">*.md</span></code> files (not <code class="docutils literal notranslate"><span class="pre">README.md</span></code>, not names starting with
-<code class="docutils literal notranslate"><span class="pre">_</span></code>), sorted by name; files are kept in the order given.</p>
+<code class="docutils literal notranslate"><span class="pre">_</span></code>) in reading order (<a class="reference internal" href="#bindmark.source.order_chapters" title="bindmark.source.order_chapters"><code class="xref py py-func docutils literal notranslate"><span class="pre">order_chapters()</span></code></a>: front-matter <code class="docutils literal notranslate"><span class="pre">order</span></code>, then natural
+name order); files are kept in the order given.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span></p>
@@ -269,6 +280,39 @@ data-aria-dark="Switch to auto color mode">
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a>[<a class="reference internal" href="#bindmark.source.Line" title="bindmark.source.Line"><code class="xref py py-class docutils literal notranslate"><span class="pre">Line</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.source.natural_key">
+<span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">natural_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#natural_key"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.natural_key" title="Link to this definition">#</a></dt>
+<dd><p>A sort key that reads numbers as numbers: <code class="docutils literal notranslate"><span class="pre">ch2</span></code> before <code class="docutils literal notranslate"><span class="pre">ch10</span></code>.</p>
+<p>Each piece is <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">number)</span></code> or <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">text)</span></code>, so names that start with a number
+and names that start with a letter still compare.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">natural_key</span><span class="p">(</span><span class="s2">"Ch10-b.md"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">[(1, 'ch'), (0, 10), (1, '-b.md')]</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="nb">sorted</span><span class="p">([</span><span class="s2">"intro.md"</span><span class="p">,</span> <span class="s2">"10-end.md"</span><span class="p">,</span> <span class="s2">"2-mid.md"</span><span class="p">],</span> <span class="n">key</span><span class="o">=</span><span class="n">natural_key</span><span class="p">)</span>
+</span><span data-line="4"><span class="go">['2-mid.md', '10-end.md', 'intro.md']</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.source.order_chapters">
+<span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">order_chapters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#order_chapters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.order_chapters" title="Link to this definition">#</a></dt>
+<dd><p>Chapter files in reading order.</p>
+<p>A chapter whose front matter has a numeric <code class="docutils literal notranslate"><span class="pre">order</span></code> comes first, by that number;
+the rest follow in natural name order (numbers as numbers, so <code class="docutils literal notranslate"><span class="pre">ch2</span></code> before
+<code class="docutils literal notranslate"><span class="pre">ch10</span></code>). Ties keep natural name order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -337,7 +381,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

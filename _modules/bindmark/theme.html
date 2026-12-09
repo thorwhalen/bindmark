@@ -140,233 +140,251 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="15"><span class="sd">    light: {c1: "#7a3cff"}      # merged over the default tokens</span>
 </span><span data-line="16"><span class="sd">    dark:  {c1: "#a98bff"}</span>
 </span><span data-line="17"><span class="sd">    fonts: {body: "Georgia, serif"}</span>
-</span><span data-line="18"><span class="sd">    css: my-book.css            # a token-only stylesheet: a path beside this file, or inline CSS</span>
-</span><span data-line="19">
-</span><span data-line="20"><span class="sd">&gt;&gt;&gt; theme = default_theme()</span>
-</span><span data-line="21"><span class="sd">&gt;&gt;&gt; ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #2a78d6)}' in theme.svg_style()</span>
-</span><span data-line="22"><span class="sd">True</span>
-</span><span data-line="23"><span class="sd">&gt;&gt;&gt; resolve_theme(None) == theme</span>
-</span><span data-line="24"><span class="sd">True</span>
-</span><span data-line="25"><span class="sd">"""</span>
-</span><span data-line="26">
-</span><span data-line="27"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-</span><span data-line="28">
-</span><span data-line="29"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-</span><span data-line="30"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">replace</span>
-</span><span data-line="31"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
-</span><span data-line="32"><span class="kn">from</span><span class="w"> </span><span class="nn">importlib.resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
-</span><span data-line="33"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span data-line="34"><span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
-</span><span data-line="35"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Union</span>
-</span><span data-line="36">
-</span><span data-line="37"><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
-</span><span data-line="38">
-</span><span data-line="39"><span class="n">LIGHT_TOKENS</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
-</span><span data-line="40">    <span class="p">{</span>
-</span><span data-line="41">        <span class="s2">"bg"</span><span class="p">:</span> <span class="s2">"#f5f7f8"</span><span class="p">,</span>
-</span><span data-line="42">        <span class="s2">"surface"</span><span class="p">:</span> <span class="s2">"#ffffff"</span><span class="p">,</span>
-</span><span data-line="43">        <span class="s2">"fg"</span><span class="p">:</span> <span class="s2">"#16202a"</span><span class="p">,</span>
-</span><span data-line="44">        <span class="s2">"muted"</span><span class="p">:</span> <span class="s2">"#5a6672"</span><span class="p">,</span>
-</span><span data-line="45">        <span class="s2">"rule"</span><span class="p">:</span> <span class="s2">"#d5dce2"</span><span class="p">,</span>
-</span><span data-line="46">        <span class="s2">"code-bg"</span><span class="p">:</span> <span class="s2">"#eef2f5"</span><span class="p">,</span>
-</span><span data-line="47">        <span class="s2">"c1"</span><span class="p">:</span> <span class="s2">"#2a78d6"</span><span class="p">,</span>
-</span><span data-line="48">        <span class="s2">"c2"</span><span class="p">:</span> <span class="s2">"#eb6834"</span><span class="p">,</span>
-</span><span data-line="49">        <span class="s2">"c3"</span><span class="p">:</span> <span class="s2">"#1baf7a"</span><span class="p">,</span>
-</span><span data-line="50">        <span class="s2">"good"</span><span class="p">:</span> <span class="s2">"#1f7a3a"</span><span class="p">,</span>
-</span><span data-line="51">        <span class="s2">"warn"</span><span class="p">:</span> <span class="s2">"#9a6400"</span><span class="p">,</span>
-</span><span data-line="52">        <span class="s2">"bad"</span><span class="p">:</span> <span class="s2">"#b42318"</span><span class="p">,</span>
-</span><span data-line="53">    <span class="p">}</span>
-</span><span data-line="54"><span class="p">)</span>
-</span><span data-line="55">
-</span><span data-line="56"><span class="n">DARK_TOKENS</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
-</span><span data-line="57">    <span class="p">{</span>
-</span><span data-line="58">        <span class="s2">"bg"</span><span class="p">:</span> <span class="s2">"#0f151b"</span><span class="p">,</span>
-</span><span data-line="59">        <span class="s2">"surface"</span><span class="p">:</span> <span class="s2">"#161e26"</span><span class="p">,</span>
-</span><span data-line="60">        <span class="s2">"fg"</span><span class="p">:</span> <span class="s2">"#e8edf1"</span><span class="p">,</span>
-</span><span data-line="61">        <span class="s2">"muted"</span><span class="p">:</span> <span class="s2">"#9aa7b3"</span><span class="p">,</span>
-</span><span data-line="62">        <span class="s2">"rule"</span><span class="p">:</span> <span class="s2">"#2a3642"</span><span class="p">,</span>
-</span><span data-line="63">        <span class="s2">"code-bg"</span><span class="p">:</span> <span class="s2">"#1c2631"</span><span class="p">,</span>
-</span><span data-line="64">        <span class="s2">"c1"</span><span class="p">:</span> <span class="s2">"#3987e5"</span><span class="p">,</span>
-</span><span data-line="65">        <span class="s2">"c2"</span><span class="p">:</span> <span class="s2">"#d95926"</span><span class="p">,</span>
-</span><span data-line="66">        <span class="s2">"c3"</span><span class="p">:</span> <span class="s2">"#199e70"</span><span class="p">,</span>
-</span><span data-line="67">        <span class="s2">"good"</span><span class="p">:</span> <span class="s2">"#4cc26f"</span><span class="p">,</span>
-</span><span data-line="68">        <span class="s2">"warn"</span><span class="p">:</span> <span class="s2">"#e0a84a"</span><span class="p">,</span>
-</span><span data-line="69">        <span class="s2">"bad"</span><span class="p">:</span> <span class="s2">"#f07067"</span><span class="p">,</span>
-</span><span data-line="70">    <span class="p">}</span>
-</span><span data-line="71"><span class="p">)</span>
-</span><span data-line="72">
-</span><span data-line="73"><span class="n">FONTS</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
-</span><span data-line="74">    <span class="p">{</span>
-</span><span data-line="75">        <span class="s2">"display"</span><span class="p">:</span> <span class="s1">'"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif'</span><span class="p">,</span>
-</span><span data-line="76">        <span class="s2">"body"</span><span class="p">:</span> <span class="s1">'"Literata", Georgia, "Times New Roman", serif'</span><span class="p">,</span>
-</span><span data-line="77">        <span class="s2">"mono"</span><span class="p">:</span> <span class="s1">'"IBM Plex Mono", ui-monospace, Menlo, monospace'</span><span class="p">,</span>
-</span><span data-line="78">    <span class="p">}</span>
-</span><span data-line="79"><span class="p">)</span>
-</span><span data-line="80">
-</span><span data-line="81"><span class="n">SERIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"c1"</span><span class="p">,</span> <span class="s2">"c2"</span><span class="p">,</span> <span class="s2">"c3"</span><span class="p">)</span>
-</span><span data-line="82"><span class="sd">"""Token names of the categorical colours; figures use classes ``c1``.. (fill) and ``s1``.. (stroke)."""</span>
-</span><span data-line="83">
-</span><span data-line="84"><span class="n">SVG_SCOPE</span> <span class="o">=</span> <span class="s2">"bm"</span>
-</span><span data-line="85"><span class="sd">"""The class on a figure's root ``&lt;svg&gt;`` that scopes its style block."""</span>
-</span><span data-line="86">
+</span><span data-line="18"><span class="sd">    css: my-book.css            # a path beside this file, or inline CSS: added after the default</span>
+</span><span data-line="19"><span class="sd">    replace_css: false          # true: the css above replaces the default stylesheet</span>
+</span><span data-line="20">
+</span><span data-line="21"><span class="sd">A theme's ``css`` extends the default stylesheet (it comes after it, so its rules win)</span>
+</span><span data-line="22"><span class="sd">unless ``replace_css`` is true; a project states only what differs.</span>
+</span><span data-line="23">
+</span><span data-line="24"><span class="sd">&gt;&gt;&gt; theme = default_theme()</span>
+</span><span data-line="25"><span class="sd">&gt;&gt;&gt; ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #2a78d6)}' in theme.svg_style()</span>
+</span><span data-line="26"><span class="sd">True</span>
+</span><span data-line="27"><span class="sd">&gt;&gt;&gt; resolve_theme(None) == theme</span>
+</span><span data-line="28"><span class="sd">True</span>
+</span><span data-line="29"><span class="sd">"""</span>
+</span><span data-line="30">
+</span><span data-line="31"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+</span><span data-line="32">
+</span><span data-line="33"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+</span><span data-line="34"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">replace</span>
+</span><span data-line="35"><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
+</span><span data-line="36"><span class="kn">from</span><span class="w"> </span><span class="nn">importlib.resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
+</span><span data-line="37"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="38"><span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
+</span><span data-line="39"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Union</span>
+</span><span data-line="40">
+</span><span data-line="41"><span class="kn">import</span><span class="w"> </span><span class="nn">yaml</span>
+</span><span data-line="42">
+</span><span data-line="43"><span class="n">LIGHT_TOKENS</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
+</span><span data-line="44">    <span class="p">{</span>
+</span><span data-line="45">        <span class="s2">"bg"</span><span class="p">:</span> <span class="s2">"#f5f7f8"</span><span class="p">,</span>
+</span><span data-line="46">        <span class="s2">"surface"</span><span class="p">:</span> <span class="s2">"#ffffff"</span><span class="p">,</span>
+</span><span data-line="47">        <span class="s2">"fg"</span><span class="p">:</span> <span class="s2">"#16202a"</span><span class="p">,</span>
+</span><span data-line="48">        <span class="s2">"muted"</span><span class="p">:</span> <span class="s2">"#5a6672"</span><span class="p">,</span>
+</span><span data-line="49">        <span class="s2">"rule"</span><span class="p">:</span> <span class="s2">"#d5dce2"</span><span class="p">,</span>
+</span><span data-line="50">        <span class="s2">"code-bg"</span><span class="p">:</span> <span class="s2">"#eef2f5"</span><span class="p">,</span>
+</span><span data-line="51">        <span class="s2">"c1"</span><span class="p">:</span> <span class="s2">"#2a78d6"</span><span class="p">,</span>
+</span><span data-line="52">        <span class="s2">"c2"</span><span class="p">:</span> <span class="s2">"#eb6834"</span><span class="p">,</span>
+</span><span data-line="53">        <span class="s2">"c3"</span><span class="p">:</span> <span class="s2">"#1baf7a"</span><span class="p">,</span>
+</span><span data-line="54">        <span class="s2">"good"</span><span class="p">:</span> <span class="s2">"#1f7a3a"</span><span class="p">,</span>
+</span><span data-line="55">        <span class="s2">"warn"</span><span class="p">:</span> <span class="s2">"#9a6400"</span><span class="p">,</span>
+</span><span data-line="56">        <span class="s2">"bad"</span><span class="p">:</span> <span class="s2">"#b42318"</span><span class="p">,</span>
+</span><span data-line="57">    <span class="p">}</span>
+</span><span data-line="58"><span class="p">)</span>
+</span><span data-line="59">
+</span><span data-line="60"><span class="n">DARK_TOKENS</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
+</span><span data-line="61">    <span class="p">{</span>
+</span><span data-line="62">        <span class="s2">"bg"</span><span class="p">:</span> <span class="s2">"#0f151b"</span><span class="p">,</span>
+</span><span data-line="63">        <span class="s2">"surface"</span><span class="p">:</span> <span class="s2">"#161e26"</span><span class="p">,</span>
+</span><span data-line="64">        <span class="s2">"fg"</span><span class="p">:</span> <span class="s2">"#e8edf1"</span><span class="p">,</span>
+</span><span data-line="65">        <span class="s2">"muted"</span><span class="p">:</span> <span class="s2">"#9aa7b3"</span><span class="p">,</span>
+</span><span data-line="66">        <span class="s2">"rule"</span><span class="p">:</span> <span class="s2">"#2a3642"</span><span class="p">,</span>
+</span><span data-line="67">        <span class="s2">"code-bg"</span><span class="p">:</span> <span class="s2">"#1c2631"</span><span class="p">,</span>
+</span><span data-line="68">        <span class="s2">"c1"</span><span class="p">:</span> <span class="s2">"#3987e5"</span><span class="p">,</span>
+</span><span data-line="69">        <span class="s2">"c2"</span><span class="p">:</span> <span class="s2">"#d95926"</span><span class="p">,</span>
+</span><span data-line="70">        <span class="s2">"c3"</span><span class="p">:</span> <span class="s2">"#199e70"</span><span class="p">,</span>
+</span><span data-line="71">        <span class="s2">"good"</span><span class="p">:</span> <span class="s2">"#4cc26f"</span><span class="p">,</span>
+</span><span data-line="72">        <span class="s2">"warn"</span><span class="p">:</span> <span class="s2">"#e0a84a"</span><span class="p">,</span>
+</span><span data-line="73">        <span class="s2">"bad"</span><span class="p">:</span> <span class="s2">"#f07067"</span><span class="p">,</span>
+</span><span data-line="74">    <span class="p">}</span>
+</span><span data-line="75"><span class="p">)</span>
+</span><span data-line="76">
+</span><span data-line="77"><span class="n">FONTS</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">(</span>
+</span><span data-line="78">    <span class="p">{</span>
+</span><span data-line="79">        <span class="s2">"display"</span><span class="p">:</span> <span class="s1">'"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif'</span><span class="p">,</span>
+</span><span data-line="80">        <span class="s2">"body"</span><span class="p">:</span> <span class="s1">'"Literata", Georgia, "Times New Roman", serif'</span><span class="p">,</span>
+</span><span data-line="81">        <span class="s2">"mono"</span><span class="p">:</span> <span class="s1">'"IBM Plex Mono", ui-monospace, Menlo, monospace'</span><span class="p">,</span>
+</span><span data-line="82">    <span class="p">}</span>
+</span><span data-line="83"><span class="p">)</span>
+</span><span data-line="84">
+</span><span data-line="85"><span class="n">SERIES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"c1"</span><span class="p">,</span> <span class="s2">"c2"</span><span class="p">,</span> <span class="s2">"c3"</span><span class="p">)</span>
+</span><span data-line="86"><span class="sd">"""Token names of the categorical colours; figures use classes ``c1``.. (fill) and ``s1``.. (stroke)."""</span>
 </span><span data-line="87">
-</span><span data-line="88"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-</span><span data-line="89"><span class="k">def</span><span class="w"> </span><span class="nf">_default_css</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="90">    <span class="k">return</span> <span class="n">files</span><span class="p">(</span><span class="s2">"bindmark"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"book.css"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span data-line="88"><span class="n">SVG_SCOPE</span> <span class="o">=</span> <span class="s2">"bm"</span>
+</span><span data-line="89"><span class="sd">"""The class on a figure's root ``&lt;svg&gt;`` that scopes its style block."""</span>
+</span><span data-line="90">
 </span><span data-line="91">
-</span><span data-line="92">
+</span><span data-line="92"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="93"><span class="k">def</span><span class="w"> </span><span class="nf">_default_css</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="94">    <span class="k">return</span> <span class="n">files</span><span class="p">(</span><span class="s2">"bindmark"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"book.css"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span data-line="95">
+</span><span data-line="96">
 <div class="viewcode-block" id="Theme">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.Theme">[docs]</a>
-</span><span data-line="93"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="94"><span class="k">class</span><span class="w"> </span><span class="nc">Theme</span><span class="p">:</span>
-</span><span data-line="95"><span class="w">    </span><span class="sd">"""Colour tokens, font stacks and a token-only stylesheet.</span>
-</span><span data-line="96">
-</span><span data-line="97"><span class="sd">    ``head`` is extra HTML for the page's ``&lt;head&gt;`` (for example a font link). It is</span>
-</span><span data-line="98"><span class="sd">    empty by default so a built page makes no network request.</span>
-</span><span data-line="99"><span class="sd">    """</span>
+</span><span data-line="97"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="98"><span class="k">class</span><span class="w"> </span><span class="nc">Theme</span><span class="p">:</span>
+</span><span data-line="99"><span class="w">    </span><span class="sd">"""Colour tokens, font stacks and a token-only stylesheet.</span>
 </span><span data-line="100">
-</span><span data-line="101">    <span class="n">light</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">LIGHT_TOKENS</span><span class="p">))</span>
-</span><span data-line="102">    <span class="n">dark</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">DARK_TOKENS</span><span class="p">))</span>
-</span><span data-line="103">    <span class="n">fonts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">FONTS</span><span class="p">))</span>
-</span><span data-line="104">    <span class="n">css</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
-</span><span data-line="105">    <span class="n">head</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
-</span><span data-line="106">    <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"68ch"</span>
-</span><span data-line="107">
-</span><span data-line="108">    <span class="k">def</span><span class="w"> </span><span class="nf">_vars</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="109">        <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">;"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-</span><span data-line="110">
+</span><span data-line="101"><span class="sd">    ``css`` is added after the default stylesheet, so it states only what differs;</span>
+</span><span data-line="102"><span class="sd">    with ``replace_css=True`` it replaces the default instead. ``head`` is extra HTML</span>
+</span><span data-line="103"><span class="sd">    for the page's ``&lt;head&gt;`` (for example a font link). It is empty by default so a</span>
+</span><span data-line="104"><span class="sd">    built page makes no network request.</span>
+</span><span data-line="105"><span class="sd">    """</span>
+</span><span data-line="106">
+</span><span data-line="107">    <span class="n">light</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">LIGHT_TOKENS</span><span class="p">))</span>
+</span><span data-line="108">    <span class="n">dark</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">DARK_TOKENS</span><span class="p">))</span>
+</span><span data-line="109">    <span class="n">fonts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">FONTS</span><span class="p">))</span>
+</span><span data-line="110">    <span class="n">css</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+</span><span data-line="111">    <span class="n">head</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
+</span><span data-line="112">    <span class="n">measure</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"68ch"</span>
+</span><span data-line="113">    <span class="n">replace_css</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="114">
+</span><span data-line="115">    <span class="k">def</span><span class="w"> </span><span class="nf">_vars</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="116">        <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">;"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">tokens</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+</span><span data-line="117">
 <div class="viewcode-block" id="Theme.root_css">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.Theme.root_css">[docs]</a>
-</span><span data-line="111">    <span class="k">def</span><span class="w"> </span><span class="nf">root_css</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="112"><span class="w">        </span><span class="sd">"""The ``:root`` custom properties, light by default, dark on preference or ``data-theme``."""</span>
-</span><span data-line="113">        <span class="n">fonts</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--font-</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">;"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">fonts</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-</span><span data-line="114">        <span class="n">dark</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" color-scheme: dark;"</span>
-</span><span data-line="115">        <span class="k">return</span> <span class="p">(</span>
-</span><span data-line="116">            <span class="sa">f</span><span class="s2">":root </span><span class="se">{{</span><span class="s2"> </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_vars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">light</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">fonts</span><span class="si">}</span><span class="s2"> --measure: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">measure</span><span class="si">}</span><span class="s2">; </span><span class="se">}}\n</span><span class="s2">"</span>
-</span><span data-line="117">            <span class="sa">f</span><span class="s1">'@media (prefers-color-scheme: dark) </span><span class="se">{{</span><span class="s1"> :root:not([data-theme="light"]) </span><span class="se">{{</span><span class="s1"> </span><span class="si">{</span><span class="n">dark</span><span class="si">}</span><span class="s1"> </span><span class="se">}}</span><span class="s1"> </span><span class="se">}}\n</span><span class="s1">'</span>
-</span><span data-line="118">            <span class="sa">f</span><span class="s1">':root[data-theme="dark"] </span><span class="se">{{</span><span class="s1"> </span><span class="si">{</span><span class="n">dark</span><span class="si">}</span><span class="s1"> </span><span class="se">}}\n</span><span class="s1">'</span>
-</span><span data-line="119">        <span class="p">)</span></div>
+</span><span data-line="118">    <span class="k">def</span><span class="w"> </span><span class="nf">root_css</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="119"><span class="w">        </span><span class="sd">"""The ``:root`` custom properties, light by default, dark on preference or ``data-theme``."""</span>
+</span><span data-line="120">        <span class="n">fonts</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--font-</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">;"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">fonts</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+</span><span data-line="121">        <span class="n">dark</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_vars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" color-scheme: dark;"</span>
+</span><span data-line="122">        <span class="k">return</span> <span class="p">(</span>
+</span><span data-line="123">            <span class="sa">f</span><span class="s2">":root </span><span class="se">{{</span><span class="s2"> </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_vars</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">light</span><span class="p">)</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">fonts</span><span class="si">}</span><span class="s2"> --measure: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">measure</span><span class="si">}</span><span class="s2">; </span><span class="se">}}\n</span><span class="s2">"</span>
+</span><span data-line="124">            <span class="sa">f</span><span class="s1">'@media (prefers-color-scheme: dark) </span><span class="se">{{</span><span class="s1"> :root:not([data-theme="light"]) </span><span class="se">{{</span><span class="s1"> </span><span class="si">{</span><span class="n">dark</span><span class="si">}</span><span class="s1"> </span><span class="se">}}</span><span class="s1"> </span><span class="se">}}\n</span><span class="s1">'</span>
+</span><span data-line="125">            <span class="sa">f</span><span class="s1">':root[data-theme="dark"] </span><span class="se">{{</span><span class="s1"> </span><span class="si">{</span><span class="n">dark</span><span class="si">}</span><span class="s1"> </span><span class="se">}}\n</span><span class="s1">'</span>
+</span><span data-line="126">        <span class="p">)</span></div>
 
-</span><span data-line="120">
+</span><span data-line="127">
 <div class="viewcode-block" id="Theme.stylesheet">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.Theme.stylesheet">[docs]</a>
-</span><span data-line="121">    <span class="k">def</span><span class="w"> </span><span class="nf">stylesheet</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="122"><span class="w">        </span><span class="sd">"""The full page stylesheet: generated tokens, then the theme's CSS."""</span>
-</span><span data-line="123">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root_css</span><span class="p">()</span> <span class="o">+</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">css</span> <span class="ow">or</span> <span class="n">_default_css</span><span class="p">())</span></div>
+</span><span data-line="128">    <span class="k">def</span><span class="w"> </span><span class="nf">stylesheet</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="129"><span class="w">        </span><span class="sd">"""The full page stylesheet: generated tokens, the default CSS, then the theme's CSS.</span>
+</span><span data-line="130">
+</span><span data-line="131"><span class="sd">        With ``replace_css`` the theme's CSS stands in for the default.</span>
+</span><span data-line="132"><span class="sd">        """</span>
+</span><span data-line="133">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">replace_css</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">css</span><span class="p">:</span>
+</span><span data-line="134">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root_css</span><span class="p">()</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">css</span>
+</span><span data-line="135">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">root_css</span><span class="p">()</span> <span class="o">+</span> <span class="n">_default_css</span><span class="p">()</span> <span class="o">+</span> <span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">css</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">css</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span></div>
 
-</span><span data-line="124">
+</span><span data-line="136">
 <div class="viewcode-block" id="Theme.colours">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.Theme.colours">[docs]</a>
-</span><span data-line="125">    <span class="k">def</span><span class="w"> </span><span class="nf">colours</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
-</span><span data-line="126"><span class="w">        </span><span class="sd">"""Every colour value of the theme, lower-cased (for the figure colour check)."""</span>
-</span><span data-line="127">        <span class="k">return</span> <span class="p">{</span><span class="n">v</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">light</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="o">.</span><span class="n">values</span><span class="p">())}</span></div>
+</span><span data-line="137">    <span class="k">def</span><span class="w"> </span><span class="nf">colours</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
+</span><span data-line="138"><span class="w">        </span><span class="sd">"""Every colour value of the theme, lower-cased (for the figure colour check)."""</span>
+</span><span data-line="139">        <span class="k">return</span> <span class="p">{</span><span class="n">v</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">light</span><span class="o">.</span><span class="n">values</span><span class="p">(),</span> <span class="o">*</span><span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="o">.</span><span class="n">values</span><span class="p">())}</span></div>
 
-</span><span data-line="128">
+</span><span data-line="140">
 <div class="viewcode-block" id="Theme.svg_style">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.Theme.svg_style">[docs]</a>
-</span><span data-line="129">    <span class="k">def</span><span class="w"> </span><span class="nf">svg_style</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">SVG_SCOPE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="130"><span class="w">        </span><span class="sd">"""The ``&lt;style&gt;`` block a figure carries, every rule under ``.{scope}``.</span>
-</span><span data-line="131">
-</span><span data-line="132"><span class="sd">        Each rule reads ``var(--token, #hex)``, so a page's tokens win over the fallback.</span>
-</span><span data-line="133"><span class="sd">        """</span>
-</span><span data-line="134">
-</span><span data-line="135">        <span class="k">def</span><span class="w"> </span><span class="nf">rules</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="136">            <span class="k">def</span><span class="w"> </span><span class="nf">v</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="137">                <span class="k">return</span> <span class="sa">f</span><span class="s2">"var(--</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span>
-</span><span data-line="138">
-</span><span data-line="139">            <span class="n">out</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="140">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.fg</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'fg'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.muted</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'muted'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="141">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.stroke</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'fg'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.stroke-muted</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'muted'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.rule</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'rule'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="142">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.box</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'surface'</span><span class="p">)</span><span class="si">}</span><span class="s2">;stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'fg'</span><span class="p">)</span><span class="si">}</span><span class="s2">;stroke-width:1.2</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.bg</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'bg'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="143">            <span class="p">]</span>
-</span><span data-line="144">            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SERIES</span><span class="p">:</span>
-</span><span data-line="145">                <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
-</span><span data-line="146">                    <span class="n">n</span> <span class="o">=</span> <span class="n">name</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-</span><span data-line="147">                    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span data-line="148">                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.c</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.s</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span>
-</span><span data-line="149">                    <span class="p">)</span>
-</span><span data-line="150">            <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span data-line="151">
-</span><span data-line="152">        <span class="n">base</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">scope</span><span class="si">}</span><span class="s2"> "</span>
-</span><span data-line="153">        <span class="n">dark_pref</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'.</span><span class="si">{</span><span class="n">scope</span><span class="si">}</span><span class="s1">:not([data-theme="light"]) '</span>
-</span><span data-line="154">        <span class="n">dark_set</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'.</span><span class="si">{</span><span class="n">scope</span><span class="si">}</span><span class="s1">[data-theme="dark"] '</span>
-</span><span data-line="155">        <span class="n">font</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"var(--font-display, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fonts</span><span class="p">[</span><span class="s1">'display'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span>
-</span><span data-line="156">        <span class="k">return</span> <span class="p">(</span>
-</span><span data-line="157">            <span class="s2">"&lt;style&gt;</span><span class="se">\n</span><span class="s2">"</span>
-</span><span data-line="158">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">text</span><span class="se">{{</span><span class="s2">font-family:</span><span class="si">{</span><span class="n">font</span><span class="si">}</span><span class="s2">;font-size:12px</span><span class="se">}}</span><span class="s2">"</span>
-</span><span data-line="159">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">.t-small</span><span class="se">{{</span><span class="s2">font-size:10.5px</span><span class="se">}}</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">.t-head</span><span class="se">{{</span><span class="s2">font-size:13.5px;font-weight:600</span><span class="se">}}\n</span><span class="s2">"</span>
-</span><span data-line="160">            <span class="o">+</span> <span class="n">rules</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">light</span><span class="p">)</span>
-</span><span data-line="161">            <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">@media (prefers-color-scheme:dark){"</span>
-</span><span data-line="162">            <span class="o">+</span> <span class="n">rules</span><span class="p">(</span><span class="n">dark_pref</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="p">)</span>
-</span><span data-line="163">            <span class="o">+</span> <span class="s2">"}</span><span class="se">\n</span><span class="s2">"</span>
-</span><span data-line="164">            <span class="o">+</span> <span class="n">rules</span><span class="p">(</span><span class="n">dark_set</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="p">)</span>
-</span><span data-line="165">            <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">&lt;/style&gt;"</span>
-</span><span data-line="166">        <span class="p">)</span></div>
+</span><span data-line="141">    <span class="k">def</span><span class="w"> </span><span class="nf">svg_style</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">SVG_SCOPE</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="142"><span class="w">        </span><span class="sd">"""The ``&lt;style&gt;`` block a figure carries, every rule under ``.{scope}``.</span>
+</span><span data-line="143">
+</span><span data-line="144"><span class="sd">        Each rule reads ``var(--token, #hex)``, so a page's tokens win over the fallback.</span>
+</span><span data-line="145"><span class="sd">        """</span>
+</span><span data-line="146">
+</span><span data-line="147">        <span class="k">def</span><span class="w"> </span><span class="nf">rules</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="148">            <span class="k">def</span><span class="w"> </span><span class="nf">v</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="149">                <span class="k">return</span> <span class="sa">f</span><span class="s2">"var(--</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">t</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span>
+</span><span data-line="150">
+</span><span data-line="151">            <span class="n">out</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="152">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.fg</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'fg'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.muted</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'muted'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="153">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.stroke</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'fg'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.stroke-muted</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'muted'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.rule</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'rule'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="154">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.box</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'surface'</span><span class="p">)</span><span class="si">}</span><span class="s2">;stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'fg'</span><span class="p">)</span><span class="si">}</span><span class="s2">;stroke-width:1.2</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.bg</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="s1">'bg'</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="155">            <span class="p">]</span>
+</span><span data-line="156">            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">SERIES</span><span class="p">:</span>
+</span><span data-line="157">                <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">t</span><span class="p">:</span>
+</span><span data-line="158">                    <span class="n">n</span> <span class="o">=</span> <span class="n">name</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
+</span><span data-line="159">                    <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span data-line="160">                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.c</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="se">{{</span><span class="s2">fill:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">.s</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="se">{{</span><span class="s2">stroke:</span><span class="si">{</span><span class="n">v</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span>
+</span><span data-line="161">                    <span class="p">)</span>
+</span><span data-line="162">            <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="163">
+</span><span data-line="164">        <span class="n">base</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">".</span><span class="si">{</span><span class="n">scope</span><span class="si">}</span><span class="s2"> "</span>
+</span><span data-line="165">        <span class="n">dark_pref</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'.</span><span class="si">{</span><span class="n">scope</span><span class="si">}</span><span class="s1">:not([data-theme="light"]) '</span>
+</span><span data-line="166">        <span class="n">dark_set</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'.</span><span class="si">{</span><span class="n">scope</span><span class="si">}</span><span class="s1">[data-theme="dark"] '</span>
+</span><span data-line="167">        <span class="n">font</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"var(--font-display, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">fonts</span><span class="p">[</span><span class="s1">'display'</span><span class="p">]</span><span class="si">}</span><span class="s2">)"</span>
+</span><span data-line="168">        <span class="k">return</span> <span class="p">(</span>
+</span><span data-line="169">            <span class="s2">"&lt;style&gt;</span><span class="se">\n</span><span class="s2">"</span>
+</span><span data-line="170">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">text</span><span class="se">{{</span><span class="s2">font-family:</span><span class="si">{</span><span class="n">font</span><span class="si">}</span><span class="s2">;font-size:12px</span><span class="se">}}</span><span class="s2">"</span>
+</span><span data-line="171">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">.t-small</span><span class="se">{{</span><span class="s2">font-size:10.5px</span><span class="se">}}</span><span class="si">{</span><span class="n">base</span><span class="si">}</span><span class="s2">.t-head</span><span class="se">{{</span><span class="s2">font-size:13.5px;font-weight:600</span><span class="se">}}\n</span><span class="s2">"</span>
+</span><span data-line="172">            <span class="o">+</span> <span class="n">rules</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">light</span><span class="p">)</span>
+</span><span data-line="173">            <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">@media (prefers-color-scheme:dark){"</span>
+</span><span data-line="174">            <span class="o">+</span> <span class="n">rules</span><span class="p">(</span><span class="n">dark_pref</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="p">)</span>
+</span><span data-line="175">            <span class="o">+</span> <span class="s2">"}</span><span class="se">\n</span><span class="s2">"</span>
+</span><span data-line="176">            <span class="o">+</span> <span class="n">rules</span><span class="p">(</span><span class="n">dark_set</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dark</span><span class="p">)</span>
+</span><span data-line="177">            <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">&lt;/style&gt;"</span>
+</span><span data-line="178">        <span class="p">)</span></div>
 
-</span><span data-line="167">
+</span><span data-line="179">
 <div class="viewcode-block" id="Theme.with_css">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.Theme.with_css">[docs]</a>
-</span><span data-line="168">    <span class="k">def</span><span class="w"> </span><span class="nf">with_css</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">css</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Theme"</span><span class="p">:</span>
-</span><span data-line="169"><span class="w">        </span><span class="sd">"""A copy of this theme with another token-only stylesheet."""</span>
-</span><span data-line="170">        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">)</span></div>
+</span><span data-line="180">    <span class="k">def</span><span class="w"> </span><span class="nf">with_css</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">css</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">replace_default</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Theme"</span><span class="p">:</span>
+</span><span data-line="181"><span class="w">        </span><span class="sd">"""A copy of this theme whose stylesheet adds ``css`` (or replaces the default with it)."""</span>
+</span><span data-line="182">        <span class="k">return</span> <span class="n">replace</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">,</span> <span class="n">replace_css</span><span class="o">=</span><span class="n">replace_default</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="171">
-</span><span data-line="172">
+</span><span data-line="183">
+</span><span data-line="184">
 <div class="viewcode-block" id="default_theme">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.default_theme">[docs]</a>
-</span><span data-line="173"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-</span><span data-line="174"><span class="k">def</span><span class="w"> </span><span class="nf">default_theme</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Theme</span><span class="p">:</span>
-</span><span data-line="175"><span class="w">    </span><span class="sd">"""The built-in theme: cool neutrals, three validated categorical colours, a phone-first column."""</span>
-</span><span data-line="176">    <span class="k">return</span> <span class="n">Theme</span><span class="p">()</span></div>
+</span><span data-line="185"><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</span><span data-line="186"><span class="k">def</span><span class="w"> </span><span class="nf">default_theme</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Theme</span><span class="p">:</span>
+</span><span data-line="187"><span class="w">    </span><span class="sd">"""The built-in theme: cool neutrals, three validated categorical colours, a phone-first column."""</span>
+</span><span data-line="188">    <span class="k">return</span> <span class="n">Theme</span><span class="p">()</span></div>
 
-</span><span data-line="177">
-</span><span data-line="178">
+</span><span data-line="189">
+</span><span data-line="190">
 <div class="viewcode-block" id="load_theme">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.load_theme">[docs]</a>
-</span><span data-line="179"><span class="k">def</span><span class="w"> </span><span class="nf">load_theme</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Theme</span><span class="p">:</span>
-</span><span data-line="180"><span class="w">    </span><span class="sd">"""A theme from a tokens file (``.yaml``, ``.yml``, ``.json``) or a stylesheet (``.css``)."""</span>
-</span><span data-line="181">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="182">    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-</span><span data-line="183">        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"theme file not found: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="184">    <span class="n">text</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-</span><span data-line="185">    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".css"</span><span class="p">:</span>
-</span><span data-line="186">        <span class="k">return</span> <span class="n">default_theme</span><span class="p">()</span><span class="o">.</span><span class="n">with_css</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
-</span><span data-line="187">    <span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".json"</span> <span class="k">else</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">text</span><span class="p">))</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span data-line="188">    <span class="n">unknown</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"light"</span><span class="p">,</span> <span class="s2">"dark"</span><span class="p">,</span> <span class="s2">"fonts"</span><span class="p">,</span> <span class="s2">"css"</span><span class="p">,</span> <span class="s2">"head"</span><span class="p">,</span> <span class="s2">"measure"</span><span class="p">}</span>
-</span><span data-line="189">    <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
-</span><span data-line="190">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: unknown theme keys </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="191">    <span class="n">css</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"css"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
-</span><span data-line="192">    <span class="k">if</span> <span class="n">css</span> <span class="ow">and</span> <span class="s2">"{"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">css</span><span class="p">:</span>  <span class="c1"># a path, relative to the tokens file</span>
-</span><span data-line="193">        <span class="n">css</span> <span class="o">=</span> <span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="n">css</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-</span><span data-line="194">    <span class="n">d</span> <span class="o">=</span> <span class="n">default_theme</span><span class="p">()</span>
-</span><span data-line="195">    <span class="k">return</span> <span class="n">Theme</span><span class="p">(</span>
-</span><span data-line="196">        <span class="n">light</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">d</span><span class="o">.</span><span class="n">light</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"light"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})},</span>
-</span><span data-line="197">        <span class="n">dark</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">d</span><span class="o">.</span><span class="n">dark</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dark"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})},</span>
-</span><span data-line="198">        <span class="n">fonts</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">d</span><span class="o">.</span><span class="n">fonts</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fonts"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})},</span>
-</span><span data-line="199">        <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">,</span>
-</span><span data-line="200">        <span class="n">head</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"head"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
-</span><span data-line="201">        <span class="n">measure</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"measure"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">measure</span><span class="p">),</span>
-</span><span data-line="202">    <span class="p">)</span></div>
+</span><span data-line="191"><span class="k">def</span><span class="w"> </span><span class="nf">load_theme</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Theme</span><span class="p">:</span>
+</span><span data-line="192"><span class="w">    </span><span class="sd">"""A theme from a tokens file (``.yaml``, ``.yml``, ``.json``) or a stylesheet (``.css``).</span>
+</span><span data-line="193">
+</span><span data-line="194"><span class="sd">    A ``.css`` file is added after the default stylesheet; to replace the default, use</span>
+</span><span data-line="195"><span class="sd">    a tokens file with ``css:`` and ``replace_css: true``.</span>
+</span><span data-line="196"><span class="sd">    """</span>
+</span><span data-line="197">    <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="198">    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+</span><span data-line="199">        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"theme file not found: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="200">    <span class="n">text</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span data-line="201">    <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".css"</span><span class="p">:</span>
+</span><span data-line="202">        <span class="k">return</span> <span class="n">default_theme</span><span class="p">()</span><span class="o">.</span><span class="n">with_css</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="203">    <span class="n">data</span> <span class="o">=</span> <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">suffix</span> <span class="o">==</span> <span class="s2">".json"</span> <span class="k">else</span> <span class="n">yaml</span><span class="o">.</span><span class="n">safe_load</span><span class="p">(</span><span class="n">text</span><span class="p">))</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span data-line="204">    <span class="n">keys</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"light"</span><span class="p">,</span> <span class="s2">"dark"</span><span class="p">,</span> <span class="s2">"fonts"</span><span class="p">,</span> <span class="s2">"css"</span><span class="p">,</span> <span class="s2">"replace_css"</span><span class="p">,</span> <span class="s2">"head"</span><span class="p">,</span> <span class="s2">"measure"</span><span class="p">}</span>
+</span><span data-line="205">    <span class="n">unknown</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-</span> <span class="n">keys</span>
+</span><span data-line="206">    <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+</span><span data-line="207">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: unknown theme keys </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">unknown</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="208">    <span class="n">css</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"css"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
+</span><span data-line="209">    <span class="k">if</span> <span class="n">css</span> <span class="ow">and</span> <span class="s2">"{"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">css</span><span class="p">:</span>  <span class="c1"># a path, relative to the tokens file</span>
+</span><span data-line="210">        <span class="n">css</span> <span class="o">=</span> <span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="n">css</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span data-line="211">    <span class="n">d</span> <span class="o">=</span> <span class="n">default_theme</span><span class="p">()</span>
+</span><span data-line="212">    <span class="k">return</span> <span class="n">Theme</span><span class="p">(</span>
+</span><span data-line="213">        <span class="n">light</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">d</span><span class="o">.</span><span class="n">light</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"light"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})},</span>
+</span><span data-line="214">        <span class="n">dark</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">d</span><span class="o">.</span><span class="n">dark</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dark"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})},</span>
+</span><span data-line="215">        <span class="n">fonts</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">d</span><span class="o">.</span><span class="n">fonts</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"fonts"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})},</span>
+</span><span data-line="216">        <span class="n">css</span><span class="o">=</span><span class="n">css</span><span class="p">,</span>
+</span><span data-line="217">        <span class="n">head</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"head"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+</span><span data-line="218">        <span class="n">measure</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"measure"</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">measure</span><span class="p">),</span>
+</span><span data-line="219">        <span class="n">replace_css</span><span class="o">=</span><span class="nb">bool</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"replace_css"</span><span class="p">,</span> <span class="kc">False</span><span class="p">)),</span>
+</span><span data-line="220">    <span class="p">)</span></div>
 
-</span><span data-line="203">
-</span><span data-line="204">
-</span><span data-line="205"><span class="n">ThemeSpec</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">Theme</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
-</span><span data-line="206">
-</span><span data-line="207">
+</span><span data-line="221">
+</span><span data-line="222">
+</span><span data-line="223"><span class="n">ThemeSpec</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="n">Theme</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+</span><span data-line="224">
+</span><span data-line="225">
 <div class="viewcode-block" id="resolve_theme">
 <a class="viewcode-back" href="../../_autosummary/bindmark.theme.html#bindmark.resolve_theme">[docs]</a>
-</span><span data-line="208"><span class="k">def</span><span class="w"> </span><span class="nf">resolve_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">:</span> <span class="n">ThemeSpec</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Theme</span><span class="p">:</span>
-</span><span data-line="209"><span class="w">    </span><span class="sd">"""Turn a ``theme=`` argument into a :class:`Theme`.</span>
-</span><span data-line="210">
-</span><span data-line="211"><span class="sd">    ``None`` is the built-in theme; a :class:`Theme` is used as is; a path is a tokens</span>
-</span><span data-line="212"><span class="sd">    file or a stylesheet (:func:`load_theme`).</span>
-</span><span data-line="213"><span class="sd">    """</span>
-</span><span data-line="214">    <span class="k">if</span> <span class="n">theme</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="215">        <span class="k">return</span> <span class="n">default_theme</span><span class="p">()</span>
-</span><span data-line="216">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">theme</span><span class="p">,</span> <span class="n">Theme</span><span class="p">):</span>
-</span><span data-line="217">        <span class="k">return</span> <span class="n">theme</span>
-</span><span data-line="218">    <span class="k">return</span> <span class="n">load_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">)</span></div>
+</span><span data-line="226"><span class="k">def</span><span class="w"> </span><span class="nf">resolve_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">:</span> <span class="n">ThemeSpec</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Theme</span><span class="p">:</span>
+</span><span data-line="227"><span class="w">    </span><span class="sd">"""Turn a ``theme=`` argument into a :class:`Theme`.</span>
+</span><span data-line="228">
+</span><span data-line="229"><span class="sd">    ``None`` is the built-in theme; a :class:`Theme` is used as is; a path is a tokens</span>
+</span><span data-line="230"><span class="sd">    file or a stylesheet (:func:`load_theme`).</span>
+</span><span data-line="231"><span class="sd">    """</span>
+</span><span data-line="232">    <span class="k">if</span> <span class="n">theme</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="233">        <span class="k">return</span> <span class="n">default_theme</span><span class="p">()</span>
+</span><span data-line="234">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">theme</span><span class="p">,</span> <span class="n">Theme</span><span class="p">):</span>
+</span><span data-line="235">        <span class="k">return</span> <span class="n">theme</span>
+</span><span data-line="236">    <span class="k">return</span> <span class="n">load_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -395,7 +413,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../../_static/documentation_options.js?v=47de8214"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

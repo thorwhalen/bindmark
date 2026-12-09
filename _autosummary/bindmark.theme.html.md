@@ -17,8 +17,12 @@ A theme can come from a tokens file (YAML or JSON) whose keys are all optional:
 light: {c1: "#7a3cff"}      # merged over the default tokens
 dark:  {c1: "#a98bff"}
 fonts: {body: "Georgia, serif"}
-css: my-book.css            # a token-only stylesheet: a path beside this file, or inline CSS
+css: my-book.css            # a path beside this file, or inline CSS: added after the default
+replace_css: false          # true: the css above replaces the default stylesheet
 ```
+
+A theme’s `css` extends the default stylesheet (it comes after it, so its rules win)
+unless `replace_css` is true; a project states only what differs.
 
 ```pycon
 >>> theme = default_theme()
@@ -43,8 +47,8 @@ True
 
 ### Classes
 
-| [`Theme`](#bindmark.theme.Theme)([light, dark, fonts, css, head, measure])   | Colour tokens, font stacks and a token-only stylesheet.   |
-|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
+| [`Theme`](#bindmark.theme.Theme)([light, dark, fonts, css, head, ...])   | Colour tokens, font stacks and a token-only stylesheet.   |
+|------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
 
 ### bindmark.theme.SERIES *= ('c1', 'c2', 'c3')*
 
@@ -54,14 +58,16 @@ Token names of the categorical colours; figures use classes `c1`.. (fill) and `s
 
 The class on a figure’s root `<svg>` that scopes its style block.
 
-### *class* bindmark.theme.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch')
+### *class* bindmark.theme.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch', replace_css=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Colour tokens, font stacks and a token-only stylesheet.
 
-`head` is extra HTML for the page’s `<head>` (for example a font link). It is
-empty by default so a built page makes no network request.
+`css` is added after the default stylesheet, so it states only what differs;
+with `replace_css=True` it replaces the default instead. `head` is extra HTML
+for the page’s `<head>` (for example a font link). It is empty by default so a
+built page makes no network request.
 
 #### colours()
 
@@ -79,7 +85,9 @@ The `:root` custom properties, light by default, dark on preference or `data-the
 
 #### stylesheet()
 
-The full page stylesheet: generated tokens, then the theme’s CSS.
+The full page stylesheet: generated tokens, the default CSS, then the theme’s CSS.
+
+With `replace_css` the theme’s CSS stands in for the default.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -93,9 +101,9 @@ Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### with_css(css)
+#### with_css(css, , replace_default=False)
 
-A copy of this theme with another token-only stylesheet.
+A copy of this theme whose stylesheet adds `css` (or replaces the default with it).
 
 * **Return type:**
   [`Theme`](#bindmark.theme.Theme)
@@ -110,6 +118,9 @@ The built-in theme: cool neutrals, three validated categorical colours, a phone-
 ### bindmark.theme.load_theme(path)
 
 A theme from a tokens file (`.yaml`, `.yml`, `.json`) or a stylesheet (`.css`).
+
+A `.css` file is added after the default stylesheet; to replace the default, use
+a tokens file with `css:` and `replace_css: true`.
 
 * **Return type:**
   [`Theme`](#bindmark.theme.Theme)

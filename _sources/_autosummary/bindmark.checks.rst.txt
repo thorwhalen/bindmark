@@ -8,6 +8,7 @@ bindmark.checks
 
    .. autosummary::
    
+      colour_values
       count_words
       foreign_colours
       format_report

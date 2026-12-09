@@ -94,11 +94,13 @@ data-aria-dark="Switch to auto color mode">
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#bindmark.editions.Block"><code class="docutils literal notranslate"><span class="pre">Block</span></code></a><ul>
+<li><a class="reference internal" href="#bindmark.editions.Block.anchor"><code class="docutils literal notranslate"><span class="pre">Block.anchor</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.editions.Block.title"><code class="docutils literal notranslate"><span class="pre">Block.title</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#bindmark.editions.EditionError"><code class="docutils literal notranslate"><span class="pre">EditionError</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.editions.default_editions_text"><code class="docutils literal notranslate"><span class="pre">default_editions_text()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.editions.heading_id"><code class="docutils literal notranslate"><span class="pre">heading_id()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.editions.heading_of"><code class="docutils literal notranslate"><span class="pre">heading_of()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.editions.load_editions"><code class="docutils literal notranslate"><span class="pre">load_editions()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.editions.parse_attrs"><code class="docutils literal notranslate"><span class="pre">parse_attrs()</span></code></a></li>
@@ -191,25 +193,28 @@ is not in the vocabulary stops the build: an unknown name is an error, never ign
 <tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.default_editions_text" title="bindmark.editions.default_editions_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_editions_text</span></code></a>()</p></td>
 <td><p>The package's default <code class="docutils literal notranslate"><span class="pre">editions.yaml</span></code>, as text: a starting point for a project's own.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.heading_of" title="bindmark.editions.heading_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">heading_of</span></code></a>(line)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.heading_id" title="bindmark.editions.heading_id"><code class="xref py py-obj docutils literal notranslate"><span class="pre">heading_id</span></code></a>(text)</p></td>
+<td><p>The id the HTML build gives a heading with this text (Python-Markdown's <code class="docutils literal notranslate"><span class="pre">toc</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.heading_of" title="bindmark.editions.heading_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">heading_of</span></code></a>(line)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">(level,</span> <span class="pre">text,</span> <span class="pre">classes,</span> <span class="pre">id,</span> <span class="pre">attrs)</span></code> if the line is an ATX heading outside code.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.load_editions" title="bindmark.editions.load_editions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_editions</span></code></a>([editions])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.load_editions" title="bindmark.editions.load_editions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_editions</span></code></a>([editions])</p></td>
 <td><p>Load and validate an editions mapping.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.parse_attrs" title="bindmark.editions.parse_attrs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_attrs</span></code></a>(s)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.parse_attrs" title="bindmark.editions.parse_attrs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_attrs</span></code></a>(s)</p></td>
 <td><p>Parse <code class="docutils literal notranslate"><span class="pre">{.cls</span> <span class="pre">#id</span> <span class="pre">key=&quot;v&quot;}</span></code> contents into <code class="docutils literal notranslate"><span class="pre">(classes,</span> <span class="pre">id,</span> <span class="pre">attrs)</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.parse_blocks" title="bindmark.editions.parse_blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_blocks</span></code></a>(text, *[, editions, source])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.parse_blocks" title="bindmark.editions.parse_blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_blocks</span></code></a>(text, *[, editions, source])</p></td>
 <td><p>Parse Markdown into lines and role blocks, validating every class against the vocabulary.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.render_blocks" title="bindmark.editions.render_blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render_blocks</span></code></a>(nodes, actions, *[, fmt])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.render_blocks" title="bindmark.editions.render_blocks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render_blocks</span></code></a>(nodes, actions, *[, fmt])</p></td>
 <td><p>Render parsed blocks to Markdown for an edition's <code class="docutils literal notranslate"><span class="pre">actions</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.resolve_actions" title="bindmark.editions.resolve_actions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_actions</span></code></a>(edition[, editions])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.resolve_actions" title="bindmark.editions.resolve_actions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_actions</span></code></a>(edition[, editions])</p></td>
 <td><p>The role-to-action mapping (plus <code class="docutils literal notranslate"><span class="pre">figures</span></code>) for an edition or a named output.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.editions.select_edition" title="bindmark.editions.select_edition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_edition</span></code></a>(text[, edition, editions, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.editions.select_edition" title="bindmark.editions.select_edition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_edition</span></code></a>(text[, edition, editions, ...])</p></td>
 <td><p>Return the Markdown of <code class="docutils literal notranslate"><span class="pre">text</span></code> as <code class="docutils literal notranslate"><span class="pre">edition</span></code> (an edition or a named output) sees it.</p></td>
 </tr>
 </tbody>
@@ -243,6 +248,15 @@ is not in the vocabulary stops the build: an unknown name is an error, never ign
 <dl class="field-list simple">
 </dl>
 <dl class="py property">
+<dt class="sig sig-object py" id="bindmark.editions.Block.anchor">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">anchor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><span class="pre">Optional</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#bindmark.editions.Block.anchor" title="Link to this definition">#</a></dt>
+<dd><p>The id links use to reach this block.</p>
+<p>An explicit <code class="docutils literal notranslate"><span class="pre">{#id}</span></code>; for a section without one, the id the HTML build gives
+its heading (<a class="reference internal" href="#bindmark.editions.heading_id" title="bindmark.editions.heading_id"><code class="xref py py-func docutils literal notranslate"><span class="pre">heading_id()</span></code></a>), so a link to the section still lands when the
+heading itself is collapsed or moved to the notes.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="bindmark.editions.Block.title">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">title</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><span class="pre">Optional</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#bindmark.editions.Block.title" title="Link to this definition">#</a></dt>
 <dd><p>The block’s <code class="docutils literal notranslate"><span class="pre">title</span></code> attribute (a section’s title is its heading text).</p>
@@ -261,6 +275,21 @@ is not in the vocabulary stops the build: an unknown name is an error, never ign
 <dt class="sig sig-object py" id="bindmark.editions.default_editions_text">
 <span class="sig-prename descclassname"><span class="pre">bindmark.editions.</span></span><span class="sig-name descname"><span class="pre">default_editions_text</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/editions.html#default_editions_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.editions.default_editions_text" title="Link to this definition">#</a></dt>
 <dd><p>The package’s default <code class="docutils literal notranslate"><span class="pre">editions.yaml</span></code>, as text: a starting point for a project’s own.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.editions.heading_id">
+<span class="sig-prename descclassname"><span class="pre">bindmark.editions.</span></span><span class="sig-name descname"><span class="pre">heading_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/editions.html#heading_id"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.editions.heading_id" title="Link to this definition">#</a></dt>
+<dd><p>The id the HTML build gives a heading with this text (Python-Markdown’s <code class="docutils literal notranslate"><span class="pre">toc</span></code>).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">heading_id</span><span class="p">(</span><span class="s2">"How the *test* was run: `step 2`"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">'how-the-test-was-run-step-2'</span>
+</span></pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -392,7 +421,7 @@ collapse means inline).</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=e3a6060d"></script>
+      <script src="../_static/documentation_options.js?v=47de8214"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
