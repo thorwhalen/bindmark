@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-09T10:03:40Z",
+  "built_at": "2026-12-09T10:07:36Z",
   "package": {
     "name": "bindmark",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "display_name": "bindmark",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "69aa97e2f4852676790ce56aee75179759969049",
-    "short_commit": "69aa97e",
+    "commit": "b2cdaa4a06918920f3f41357f97bf42e36bc75c4",
+    "short_commit": "b2cdaa4",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/bindmark",
-    "commit_url": "https://github.com/thorwhalen/bindmark/commit/69aa97e2f4852676790ce56aee75179759969049",
+    "commit_url": "https://github.com/thorwhalen/bindmark/commit/b2cdaa4a06918920f3f41357f97bf42e36bc75c4",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/bindmark",
-    "sha": "69aa97e2f4852676790ce56aee75179759969049",
+    "sha": "b2cdaa4a06918920f3f41357f97bf42e36bc75c4",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48276915025",
-    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/48276915025",
+    "run_id": "48277649008",
+    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/48277649008",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": null,
-    "relation": "unknown",
+    "latest": "0.0.2",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 69aa97e2f4852676790ce56aee75179759969049\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout b2cdaa4a06918920f3f41357f97bf42e36bc75c4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

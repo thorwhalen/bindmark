@@ -374,7 +374,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="232">    <span class="n">severity</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s2">"severity"</span><span class="p">]</span>
 </span><span data-line="233">    <span class="n">colours</span> <span class="o">=</span> <span class="n">resolve_theme</span><span class="p">(</span><span class="n">theme</span><span class="p">)</span><span class="o">.</span><span class="n">colours</span><span class="p">()</span>
 </span><span data-line="234">    <span class="n">ch</span> <span class="o">=</span> <span class="n">read_chapter</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-</span><span data-line="235">    <span class="n">src</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ch</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
+</span><span data-line="235">    <span class="n">src</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">ch</span><span class="o">.</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">as_posix</span><span class="p">()</span>
 </span><span data-line="236">    <span class="n">findings</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
 </span><span data-line="237">
 </span><span data-line="238">    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span>
@@ -580,7 +580,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
