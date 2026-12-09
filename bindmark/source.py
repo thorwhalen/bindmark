@@ -8,6 +8,8 @@
 ({}, '# No front matter\\n')
 >>> [line.code for line in iter_lines("a\\n```\\n# not a heading\\n```\\nb")]
 [False, True, True, True, False]
+>>> sorted(["ch10.md", "ch2.md", "ch1.md"], key=natural_key)
+['ch1.md', 'ch2.md', 'ch10.md']
 """
 
 from __future__ import annotations
@@ -124,18 +126,62 @@ def _is_chapter_file(p: Path) -> bool:
     )
 
 
+def natural_key(name: str) -> list:
+    """A sort key that reads numbers as numbers: ``ch2`` before ``ch10``.
+
+    Each piece is ``(0, number)`` or ``(1, text)``, so names that start with a number
+    and names that start with a letter still compare.
+
+    >>> natural_key("Ch10-b.md")
+    [(1, 'ch'), (0, 10), (1, '-b.md')]
+    >>> sorted(["intro.md", "10-end.md", "2-mid.md"], key=natural_key)
+    ['2-mid.md', '10-end.md', 'intro.md']
+    """
+    return [
+        (0, int(t)) if t.isdigit() else (1, t.lower())
+        for t in re.split(r"(\d+)", name)
+        if t
+    ]
+
+
+def _front_matter_order(path: Path) -> Union[float, None]:
+    try:
+        meta, _ = split_front_matter(path.read_text(encoding="utf-8"))
+        value = meta.get("order")
+        return None if value is None or isinstance(value, bool) else float(value)
+    except (ValueError, TypeError, OSError, yaml.YAMLError):
+        # A chapter that cannot be read is reported by the build or the lint.
+        return None
+
+
+def order_chapters(paths: Iterable[PathLike]) -> list[Path]:
+    """Chapter files in reading order.
+
+    A chapter whose front matter has a numeric ``order`` comes first, by that number;
+    the rest follow in natural name order (numbers as numbers, so ``ch2`` before
+    ``ch10``). Ties keep natural name order.
+    """
+
+    def key(p: Path) -> tuple:
+        order = _front_matter_order(p)
+        return (order is None, order or 0.0, natural_key(p.name))
+
+    return sorted(map(Path, paths), key=key)
+
+
 def chapter_paths(paths: Union[PathLike, Iterable[PathLike]]) -> list[Path]:
     """Expand files and folders into an ordered list of chapter files.
 
     A folder contributes its ``*.md`` files (not ``README.md``, not names starting with
-    ``_``), sorted by name; files are kept in the order given.
+    ``_``) in reading order (:func:`order_chapters`: front-matter ``order``, then natural
+    name order); files are kept in the order given.
     """
     if isinstance(paths, (str, Path)):
         paths = [paths]
     out: list[Path] = []
     for p in map(Path, paths):
         if p.is_dir():
-            out.extend(sorted(q for q in p.glob("*.md") if _is_chapter_file(q)))
+            out.extend(order_chapters(q for q in p.glob("*.md") if _is_chapter_file(q)))
         elif p.is_file():
             out.append(p)
         else:

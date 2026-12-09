@@ -30,3 +30,4 @@ severity:
   markers: error
   visibility: warning
   edition: error
+  dangling_anchor: warning        # an in-page link the human edition cannot reach

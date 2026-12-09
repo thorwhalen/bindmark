@@ -20,6 +20,7 @@ from bindmark.checks import Finding, lint
 from bindmark.cut import CutError, PrivateFileError, apply_cut
 from bindmark.editions import default_editions_text, select_edition
 from bindmark.render import chapter_html
+from bindmark.source import chapter_paths
 from bindmark.theme import Theme
 
 __all__ = [
@@ -29,6 +30,7 @@ __all__ = [
     "apply_cut",
     "select_edition",
     "chapter_html",
+    "chapter_paths",
     "Theme",
     "bar_chart",
     "timeline",
