@@ -232,7 +232,7 @@ def lint_chapter(
     severity = cfg["severity"]
     colours = resolve_theme(theme).colours()
     ch = read_chapter(path)
-    src = str(ch.path)
+    src = Path(ch.path).as_posix()
     findings: list = []
 
     def add(

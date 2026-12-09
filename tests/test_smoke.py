@@ -16,7 +16,7 @@ def test_build_everything(chapters_dir, tmp_path):
         Path(out["book"]).parent.name == "human"
         and Path(out["llms_txt"]).parent.name == "agent"
     )
-    assert out["skipped"] == [] and out["print"].endswith("human/print/book.print.html")
+    assert out["skipped"] == [] and Path(out["print"]).as_posix().endswith("human/print/book.print.html")
     printed = open(out["print"]).read()
     assert (
         "<details" not in printed and "How the test was run" in printed
