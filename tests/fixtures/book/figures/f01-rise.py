@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Regenerates f01-rise.svg (invented data)."""
 
 from pathlib import Path

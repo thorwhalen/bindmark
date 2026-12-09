@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.
 
 The pipeline for a chapter is: read, cut (fail closed), select the edition, turn each
@@ -5,6 +6,11 @@ figure into a numbered ``<figure>`` (SVG inlined so it follows the reader's ligh
 dark theme, raster images embedded as data URIs), render the Markdown, wrap wide
 tables in a scroller, rewrite links between chapters, and wrap it all in one page with
 one stylesheet. The page loads no script and no remote resource.
+
+The cut rules come from :mod:`bindmark.cut` only: which chapters a cut holds
+(:func:`~bindmark.cut.cut_chapters`), how an inlined SVG is cleaned
+(:func:`~bindmark.cut.clean_svg`), and the writer that scans every output
+(:func:`~bindmark.cut.write_checked`). In the public cut a web image is refused.
 """
 
 from __future__ import annotations
@@ -18,10 +24,16 @@ from typing import Iterable, Optional, Union
 
 import markdown
 
-from bindmark.cut import PrivateFileError, apply_cut, assert_no_remnants
+from bindmark.cut import (
+    assert_no_remnants,
+    clean_svg,
+    cut_chapters,
+    load_chapter,
+    write_checked,
+)
 from bindmark.editions import EditionsSpec, select_edition
-from bindmark.figures import Figure, complete_figure, map_figure_lines
-from bindmark.source import Chapter, PathLike, chapter_paths, read_chapter
+from bindmark.figures import Figure, check_figure_cut, complete_figure, map_figure_lines
+from bindmark.source import Chapter, PathLike
 from bindmark.theme import ThemeSpec, resolve_theme
 
 EXTENSIONS = ["tables", "fenced_code", "toc", "attr_list", "md_in_html"]
@@ -33,13 +45,6 @@ class FigureError(FileNotFoundError):
     """A figure's file is missing or unreadable: the build stops and says which."""
 
 
-def load_chapter(chapter: ChapterLike, *, cut: str = "full") -> Chapter:
-    """Read a chapter (if given a path) and apply the cut to its body."""
-    ch = chapter if isinstance(chapter, Chapter) else read_chapter(chapter)
-    body = apply_cut(ch.body, cut, visibility=ch.visibility, source=str(ch.path))
-    return ch.with_body(body)
-
-
 def _plain(md_text: str) -> str:
     return re.sub(r"[*_`]", "", md_text).strip()
 
@@ -49,8 +54,8 @@ def _inline_md(md_text: str) -> str:
     return re.sub(r"^<p>(.*)</p>$", r"\1", html.strip(), flags=re.S)
 
 
-def _svg_markup(path: Path, label: str) -> str:
-    svg = path.read_text(encoding="utf-8")
+def _svg_markup(path: Path, label: str, cut: str) -> str:
+    svg = clean_svg(path.read_text(encoding="utf-8"), cut, source=str(path))
     svg = re.sub(r"<\?xml.*?\?>", "", svg, flags=re.S)
     svg = re.sub(r"<!DOCTYPE[^>]*>", "", svg, flags=re.S).strip()
 
@@ -67,8 +72,9 @@ def _svg_markup(path: Path, label: str) -> str:
     return re.sub(r"<svg\b[^>]*>", add_label, svg, count=1)
 
 
-def figure_html(fig: Figure, base_dir: Path, *, number: str) -> str:
+def figure_html(fig: Figure, base_dir: Path, *, number: str, cut: str = "full") -> str:
     """The ``<figure>`` for one figure record: the image, then 'Figure N.' and the caption."""
+    check_figure_cut(fig, cut)
     alt = _plain(fig.claim or fig.caption)
     if fig.is_remote:
         media = f'<img src="{escape(fig.src)}" alt="{escape(alt)}">'
@@ -79,7 +85,7 @@ def figure_html(fig: Figure, base_dir: Path, *, number: str) -> str:
                 f"figure '{fig.id}' (line {fig.lineno}): file not found: {path}"
             )
         if path.suffix.lower() == ".svg":
-            media = _svg_markup(path, alt)
+            media = _svg_markup(path, alt, cut)
         else:
             mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
             data = base64.b64encode(path.read_bytes()).decode("ascii")
@@ -103,6 +109,7 @@ def chapter_fragment(
     edition: str = "human",
     editions: EditionsSpec = None,
     number_prefix: str = "",
+    cut: str = "full",
 ) -> tuple[str, list]:
     """Render an already-cut chapter body to an HTML fragment; return it with its figures."""
     md_text = select_edition(
@@ -117,7 +124,9 @@ def chapter_fragment(
     md_text = map_figure_lines(md_text, placeholder)
     html = markdown.markdown(md_text, extensions=EXTENSIONS)
     for k, fig in enumerate(figs, 1):
-        block = figure_html(fig, chapter.base_dir, number=f"{number_prefix}{k}")
+        block = figure_html(
+            fig, chapter.base_dir, number=f"{number_prefix}{k}", cut=cut
+        )
         html = html.replace(f"<p>BINDMARKFIGURE{k}X</p>", block).replace(
             f"BINDMARKFIGURE{k}X", block
         )
@@ -157,14 +166,14 @@ def chapter_html(
 ) -> str:
     """One chapter as a full HTML page. ``stems`` names sibling chapters whose ``.md`` links become ``.html``."""
     ch = load_chapter(chapter, cut=cut)
-    html, _ = chapter_fragment(ch, edition=edition, editions=editions)
+    html, _ = chapter_fragment(ch, edition=edition, editions=editions, cut=cut)
     html = _rewrite_links(html, lambda s, f: f"{s}.html{f}", set(stems) | {ch.stem})
     page = page_html(ch.title, html, theme=theme, body_class=_group_class(ch))
-    return assert_no_remnants(page, source=str(ch.path)) if cut == "public" else page
+    return assert_no_remnants(page, source=str(ch.path))
 
 
 def build_chapter(
-    path: PathLike,
+    path: ChapterLike,
     *,
     out_dir: Optional[PathLike] = None,
     edition: str = "human",
@@ -173,18 +182,13 @@ def build_chapter(
     editions: EditionsSpec = None,
     stems: Iterable[str] = (),
 ) -> Path:
-    """Write one chapter's page to ``out_dir/<stem>.html`` (default: ``build/<cut>/html``) and return its path."""
-    path = Path(path)
-    out_dir = Path(out_dir) if out_dir else Path("build") / cut / "html"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"{path.stem}.html"
-    out.write_text(
-        chapter_html(
-            path, edition=edition, cut=cut, theme=theme, editions=editions, stems=stems
-        ),
-        encoding="utf-8",
+    """Write one chapter's page to ``out_dir/<stem>.html`` (default: ``build/<cut>/<edition>``)."""
+    stem = path.stem if isinstance(path, Chapter) else Path(path).stem
+    out_dir = Path(out_dir) if out_dir else Path("build") / cut / edition
+    page = chapter_html(
+        path, edition=edition, cut=cut, theme=theme, editions=editions, stems=stems
     )
-    return out
+    return write_checked(out_dir / f"{stem}.html", page)
 
 
 def _prefix_ids(html: str, prefix: str) -> str:
@@ -202,8 +206,8 @@ def _prefix_ids(html: str, prefix: str) -> str:
     )
 
 
-def assemble_book(
-    paths,
+def book_page(
+    chapters: list,
     *,
     title: str,
     subtitle: str = "",
@@ -212,23 +216,13 @@ def assemble_book(
     theme: ThemeSpec = None,
     editions: EditionsSpec = None,
 ) -> str:
-    """All chapters as one page: a cover with contents, then each chapter in its own ``<section>``.
-
-    In the public cut, chapters marked ``visibility: private`` are left out; any other
-    cut problem stops the build.
-    """
-    chapters = []
-    for p in chapter_paths(paths):
-        try:
-            chapters.append(load_chapter(p, cut=cut))
-        except PrivateFileError:
-            continue
+    """Already-cut chapters as one page: a cover with contents, then one ``<section>`` each."""
     stems = {c.stem for c in chapters}
     sections, toc = [], []
     for i, ch in enumerate(chapters, 1):
         cid = f"ch-{ch.stem}"
         html, _ = chapter_fragment(
-            ch, edition=edition, editions=editions, number_prefix=f"{i}."
+            ch, edition=edition, editions=editions, number_prefix=f"{i}.", cut=cut
         )
         html = _prefix_ids(html, cid)
         html = _rewrite_links(
@@ -248,8 +242,34 @@ def assemble_book(
         f'<nav class="book-toc"><h2>Contents</h2><ol>{items}</ol></nav></header>'
     )
     body = cover + '\n<hr class="chapter-break">\n'.join(sections)
-    page = page_html(title, body, theme=theme)
-    return assert_no_remnants(page, source=title) if cut == "public" else page
+    return assert_no_remnants(page_html(title, body, theme=theme), source=title)
+
+
+def assemble_book(
+    paths,
+    *,
+    title: str,
+    subtitle: str = "",
+    edition: str = "human",
+    cut: str = "full",
+    theme: ThemeSpec = None,
+    editions: EditionsSpec = None,
+) -> str:
+    """All chapters (files or folders) as one page.
+
+    In the public cut, chapters marked ``visibility: private`` are left out; any other
+    cut problem stops the build.
+    """
+    chapters, _ = cut_chapters(paths, cut)
+    return book_page(
+        chapters,
+        title=title,
+        subtitle=subtitle,
+        edition=edition,
+        cut=cut,
+        theme=theme,
+        editions=editions,
+    )
 
 
 def build_book(
@@ -264,9 +284,8 @@ def build_book(
     editions: EditionsSpec = None,
 ) -> Path:
     """Write the assembled book page to ``out`` and return its path."""
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
+    return write_checked(
+        out,
         assemble_book(
             paths,
             title=title,
@@ -276,6 +295,4 @@ def build_book(
             theme=theme,
             editions=editions,
         ),
-        encoding="utf-8",
     )
-    return out

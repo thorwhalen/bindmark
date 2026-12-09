@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Read chapters: Markdown files with optional YAML front matter.
 
 >>> meta, body = split_front_matter('---\\ntitle: "A: b"\\nvisibility: public\\n---\\n# Hi\\n')
@@ -5,6 +6,8 @@
 ('A: b', '# Hi\\n')
 >>> split_front_matter('# No front matter\\n')
 ({}, '# No front matter\\n')
+>>> [line.code for line in iter_lines("a\\n```\\n# not a heading\\n```\\nb")]
+[False, True, True, True, False]
 """
 
 from __future__ import annotations
@@ -12,13 +15,45 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Union
+from typing import Iterable, Iterator, Union
 
 import yaml
 
 PathLike = Union[str, Path]
 
 FRONT_MATTER = re.compile(r"\A---[ \t]*\n(.*?)\n---[ \t]*(?:\n|\Z)", re.S)
+
+
+_CODE_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+
+
+@dataclass
+class Line:
+    """One Markdown line; ``code`` is true inside a fenced code block (fences included)."""
+
+    text: str
+    code: bool = False
+    lineno: int = 0
+
+
+def iter_lines(text: str) -> Iterator[Line]:
+    """Yield the lines of ``text``, marking those that belong to fenced code.
+
+    The one place fenced code is recognised, so every filter agrees on what is code.
+    """
+    fence = None
+    for no, raw in enumerate(text.split("\n"), 1):
+        if fence:
+            yield Line(raw, True, no)
+            if re.match(rf"^ {{0,3}}{re.escape(fence[0])}{{{fence[1]},}}\s*$", raw):
+                fence = None
+            continue
+        m = _CODE_FENCE.match(raw)
+        if m:
+            fence = (m.group(1)[0], len(m.group(1)))
+            yield Line(raw, True, no)
+            continue
+        yield Line(raw, False, no)
 
 
 def split_front_matter(text: str) -> tuple[dict, str]:

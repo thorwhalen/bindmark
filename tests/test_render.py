@@ -1,8 +1,10 @@
+# SPDX-License-Identifier: MIT
 import re
 
 import pytest
 
-from bindmark import CutError, FigureError, assemble_book, build_chapter, chapter_html
+from bindmark import CutError, chapter_html
+from bindmark.render import FigureError, assemble_book, build_chapter
 
 
 def test_chapter_page_is_self_contained(chapters_dir, tmp_path):

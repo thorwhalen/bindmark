@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: MIT
 import pytest
 
-from bindmark import EditionError, load_editions, resolve_actions, select_edition
+from bindmark import select_edition
+from bindmark.editions import EditionError, load_editions, resolve_actions
 
 SRC = """# Title
 

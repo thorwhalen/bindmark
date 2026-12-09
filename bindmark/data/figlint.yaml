@@ -1,4 +1,5 @@
-# bindmark figure lint: thresholds and levels. Every number here is an estimate to calibrate
+# SPDX-License-Identifier: MIT
+# bindmark figure lint: thresholds and severities. Every number here is an estimate to calibrate
 # on real chapters; no study gives a figure density for a book. Override per project.
 
 # Measured on the human-visible words: the human edition without collapsed detail blocks,
@@ -11,8 +12,10 @@ section_level: 2                   # headings at this level or above start a sec
 count_only_purposeful: false       # true: count only figures with a 'sees' line
 references_headings: [References, Bibliography]
 
-# Levels: error, warning, note. Warnings never block a build.
-levels:
+# Severity per check: error, warning, note. Warnings never block a build. The figure
+# record checks (claim, description, reference) start as warnings on purpose, so a
+# manuscript that predates the conventions lints cleanly; raise them chapter by chapter.
+severity:
   density: warning
   longest_run: warning
   section_without_figure: warning
@@ -23,6 +26,7 @@ levels:
   figure_reference: warning
   figure_sees: note
   figure_source: note
+  figure_colour: error
   markers: error
   visibility: warning
   edition: error

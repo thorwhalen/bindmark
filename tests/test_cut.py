@@ -1,6 +1,8 @@
+# SPDX-License-Identifier: MIT
 import pytest
 
-from bindmark import CutError, PrivateFileError, apply_cut, find_spans
+from bindmark import CutError, PrivateFileError, apply_cut
+from bindmark.cut import find_spans
 
 SRC = """intro
 <!-- private:begin not cleared -->

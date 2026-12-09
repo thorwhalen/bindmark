@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /* bindmark default stylesheet. Written only against var(--token); the :root block with the
    token values is generated from the theme (bindmark.theme), as is each SVG figure's style block.
    Layout: one reading column for a phone first; figures and tables scroll inside their own box. */

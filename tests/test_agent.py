@@ -1,4 +1,5 @@
-from bindmark import build_agent_edition, chapter_markdown, llms_txt
+# SPDX-License-Identifier: MIT
+from bindmark.agent import build_agent_edition, chapter_markdown, llms_txt
 
 
 def test_chapter_markdown_describes_figures(chapters_dir, tmp_path):

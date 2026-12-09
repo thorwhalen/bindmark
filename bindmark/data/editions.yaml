@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # bindmark editions: what each edition does with each block role.
 # Content says what a block IS (a role); this file says what each edition does with it.
 # Untagged text is in every edition. A class that is in none of the lists below stops the build.

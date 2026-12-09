@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The command surface: plain functions, JSON-ready arguments in, JSON-ready results out.
 
 This module is the single list of operations the CLI dispatches (``_dispatch_funcs``);
@@ -33,13 +34,15 @@ def build(
     subtitle: str = "",
     summary: str = "",
     cut: str = "full",
+    outputs: str = "chapters,book,agent,print",
     theme: Optional[str] = None,
     editions: Optional[str] = None,
 ) -> dict:
     """Build chapter pages, the book page, the agent edition (llms.txt) and the print page.
 
     PATHS are chapter files or folders. --cut public strips private spans and fails closed.
-    --theme is a CSS file; --editions an editions.yaml. Output goes to build/<cut> by default.
+    --outputs is a comma-separated subset. --theme is a tokens file (.yaml/.json) or a
+    CSS file; --editions an editions.yaml. Output goes to build/<cut>/<edition> by default.
     """
     return _jsonable(
         _build(
@@ -49,6 +52,7 @@ def build(
             subtitle=subtitle,
             summary=summary,
             cut=cut,
+            outputs=[o.strip() for o in outputs.split(",") if o.strip()],
             theme=theme,
             editions=editions,
         )
@@ -59,13 +63,17 @@ def lint(
     *paths: str,
     thresholds: Optional[str] = None,
     editions: Optional[str] = None,
+    theme: Optional[str] = None,
     as_json: bool = False,
 ):
     """Lint chapters: figure density on the human-visible words, figure records, markers, roles.
 
-    Warnings never block a build. --thresholds is a YAML file overriding the defaults.
+    Warnings never block a build. --thresholds is a YAML file overriding the defaults;
+    --theme the tokens figures may use. --as-json prints the report (ok, counts, chapters, findings).
     """
-    report = _lint(list(paths) or ["."], thresholds=thresholds, editions=editions)
+    report = _lint(
+        list(paths) or ["."], thresholds=thresholds, editions=editions, theme=theme
+    )
     return report if as_json else format_report(report)
 
 

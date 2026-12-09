@@ -1,4 +1,6 @@
-from bindmark import lint, lint_chapter, load_thresholds
+# SPDX-License-Identifier: MIT
+from bindmark import lint
+from bindmark.checks import lint_chapter, load_thresholds
 
 
 def _codes(report):
@@ -24,7 +26,7 @@ def test_thresholds_produce_warnings(chapters_dir):
     r = lint_chapter(chapters_dir / "02-method.md", thresholds=strict)
     codes = _codes(r)
     assert {"density", "longest_run", "section_without_figure"} <= codes
-    assert all(f["level"] in ("warning", "note") for f in r["findings"])
+    assert all(f["severity"] in ("warning", "note") for f in r["findings"])
 
 
 def test_figure_record_checks(tmp_path):
@@ -43,7 +45,7 @@ def test_figure_record_checks(tmp_path):
         "figure_source",
     } <= codes
     missing = [f for f in r["findings"] if f["code"] == "figure_missing"]
-    assert missing and missing[0]["level"] == "error"
+    assert missing and missing[0]["severity"] == "error"
 
 
 def test_count_only_purposeful(chapters_dir):
@@ -62,8 +64,8 @@ def test_lint_reports_markers_and_roles_without_raising(tmp_path):
 
 
 def test_levels_override():
-    cfg = load_thresholds({"levels": {"density": "error"}})
+    cfg = load_thresholds({"severity": {"density": "error"}})
     assert (
-        cfg["levels"]["density"] == "error"
-        and cfg["levels"]["longest_run"] == "warning"
+        cfg["severity"]["density"] == "error"
+        and cfg["severity"]["longest_run"] == "warning"
     )

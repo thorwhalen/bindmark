@@ -1,13 +1,24 @@
+# SPDX-License-Identifier: MIT
 """Themes: one set of colour tokens that styles both the page and every SVG figure.
 
-A theme is a set of light and dark colour tokens, three font stacks, and a stylesheet
+A theme is a set of light and dark colour tokens, font stacks, and a stylesheet
 written only against ``var(--token)``. The page's ``:root`` block and the ``<style>``
-block each SVG figure carries are both generated from the same tokens, so a figure
-themes itself in light and dark whether it is inlined in a chapter or opened alone,
-and the two can never drift apart.
+block each SVG figure carries are generated from the same tokens. The SVG rules read
+``var(--token, #hex)``: inlined in a page, the page's tokens win, so ``theme=``
+restyles every figure, even one drawn with another theme; opened alone, the hex
+fallback applies. Rules are scoped under the SVG's root class (as opsward's svgkit
+does), so two figures inlined in one page cannot restyle each other, and both the
+reader's ``prefers-color-scheme`` and an explicit ``data-theme`` are respected.
+
+A theme can come from a tokens file (YAML or JSON) whose keys are all optional::
+
+    light: {c1: "#7a3cff"}      # merged over the default tokens
+    dark:  {c1: "#a98bff"}
+    fonts: {body: "Georgia, serif"}
+    css: my-book.css            # a token-only stylesheet: a path beside this file, or inline CSS
 
 >>> theme = default_theme()
->>> ':root' in theme.stylesheet() and '.c1' in theme.svg_style()
+>>> ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #2a78d6)}' in theme.svg_style()
 True
 >>> resolve_theme(None) == theme
 True
@@ -15,12 +26,15 @@ True
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 from types import MappingProxyType
 from typing import Mapping, Union
+
+import yaml
 
 LIGHT_TOKENS = MappingProxyType(
     {
@@ -65,7 +79,10 @@ FONTS = MappingProxyType(
 )
 
 SERIES = ("c1", "c2", "c3")
-"""Token names of the categorical colours; charts and figures use classes ``c1``.. (fill) and ``s1``.. (stroke)."""
+"""Token names of the categorical colours; figures use classes ``c1``.. (fill) and ``s1``.. (stroke)."""
+
+SVG_SCOPE = "bm"
+"""The class on a figure's root ``<svg>`` that scopes its style block."""
 
 
 @lru_cache(maxsize=1)
@@ -105,30 +122,47 @@ class Theme:
         """The full page stylesheet: generated tokens, then the theme's CSS."""
         return self.root_css() + (self.css or _default_css())
 
-    def svg_style(self) -> str:
-        """The ``<style>`` block a standalone SVG figure carries, generated from the same tokens."""
+    def colours(self) -> set:
+        """Every colour value of the theme, lower-cased (for the figure colour check)."""
+        return {v.lower() for v in (*self.light.values(), *self.dark.values())}
 
-        def rules(t: Mapping[str, str]) -> str:
+    def svg_style(self, scope: str = SVG_SCOPE) -> str:
+        """The ``<style>`` block a figure carries, every rule under ``.{scope}``.
+
+        Each rule reads ``var(--token, #hex)``, so a page's tokens win over the fallback.
+        """
+
+        def rules(s: str, t: Mapping[str, str]) -> str:
+            def v(name: str) -> str:
+                return f"var(--{name}, {t[name]})"
+
             out = [
-                f".fg{{fill:{t['fg']}}}.muted{{fill:{t['muted']}}}",
-                f".stroke{{stroke:{t['fg']}}}.stroke-muted{{stroke:{t['muted']}}}.rule{{stroke:{t['rule']}}}",
-                f".box{{fill:{t['surface']};stroke:{t['fg']};stroke-width:1.2}}.bg{{fill:{t['bg']}}}",
+                f"{s}.fg{{fill:{v('fg')}}}{s}.muted{{fill:{v('muted')}}}",
+                f"{s}.stroke{{stroke:{v('fg')}}}{s}.stroke-muted{{stroke:{v('muted')}}}{s}.rule{{stroke:{v('rule')}}}",
+                f"{s}.box{{fill:{v('surface')};stroke:{v('fg')};stroke-width:1.2}}{s}.bg{{fill:{v('bg')}}}",
             ]
-            for s in SERIES:
-                if s in t:
-                    n = s[1:]
-                    out.append(f".c{n}{{fill:{t[s]}}}.s{n}{{stroke:{t[s]}}}")
+            for name in SERIES:
+                if name in t:
+                    n = name[1:]
+                    out.append(
+                        f"{s}.c{n}{{fill:{v(name)}}}{s}.s{n}{{stroke:{v(name)}}}"
+                    )
             return "".join(out)
 
+        base = f".{scope} "
+        dark_pref = f'.{scope}:not([data-theme="light"]) '
+        dark_set = f'.{scope}[data-theme="dark"] '
+        font = f"var(--font-display, {self.fonts['display']})"
         return (
             "<style>\n"
-            + rules(self.light)
-            + "\n"
-            + f"text{{font-family:{self.fonts['display']};font-size:12px}}"
-            + ".t-small{font-size:10.5px}.t-head{font-size:13.5px;font-weight:600}\n"
-            + "@media (prefers-color-scheme:dark){"
-            + rules(self.dark)
-            + "}\n</style>"
+            f"{base}text{{font-family:{font};font-size:12px}}"
+            f"{base}.t-small{{font-size:10.5px}}{base}.t-head{{font-size:13.5px;font-weight:600}}\n"
+            + rules(base, self.light)
+            + "\n@media (prefers-color-scheme:dark){"
+            + rules(dark_pref, self.dark)
+            + "}\n"
+            + rules(dark_set, self.dark)
+            + "\n</style>"
         )
 
     def with_css(self, css: str) -> "Theme":
@@ -142,21 +176,43 @@ def default_theme() -> Theme:
     return Theme()
 
 
+def load_theme(path: Union[str, Path]) -> Theme:
+    """A theme from a tokens file (``.yaml``, ``.yml``, ``.json``) or a stylesheet (``.css``)."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"theme file not found: {path}")
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".css":
+        return default_theme().with_css(text)
+    data = (json.loads(text) if path.suffix == ".json" else yaml.safe_load(text)) or {}
+    unknown = set(data) - {"light", "dark", "fonts", "css", "head", "measure"}
+    if unknown:
+        raise ValueError(f"{path}: unknown theme keys {sorted(unknown)}")
+    css = data.get("css") or ""
+    if css and "{" not in css:  # a path, relative to the tokens file
+        css = (path.parent / css).read_text(encoding="utf-8")
+    d = default_theme()
+    return Theme(
+        light={**d.light, **(data.get("light") or {})},
+        dark={**d.dark, **(data.get("dark") or {})},
+        fonts={**d.fonts, **(data.get("fonts") or {})},
+        css=css,
+        head=data.get("head", ""),
+        measure=data.get("measure", d.measure),
+    )
+
+
 ThemeSpec = Union[Theme, str, Path, None]
 
 
 def resolve_theme(theme: ThemeSpec = None) -> Theme:
     """Turn a ``theme=`` argument into a :class:`Theme`.
 
-    ``None`` is the built-in theme; a :class:`Theme` is used as is; a path to a ``.css``
-    file replaces the stylesheet and keeps the default tokens (the file may redefine
-    any ``--token`` in its own ``:root`` block, which comes later and wins).
+    ``None`` is the built-in theme; a :class:`Theme` is used as is; a path is a tokens
+    file or a stylesheet (:func:`load_theme`).
     """
     if theme is None:
         return default_theme()
     if isinstance(theme, Theme):
         return theme
-    path = Path(theme)
-    if not path.is_file():
-        raise FileNotFoundError(f"theme stylesheet not found: {path}")
-    return default_theme().with_css(path.read_text(encoding="utf-8"))
+    return load_theme(theme)

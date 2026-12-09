@@ -1,13 +1,31 @@
+# SPDX-License-Identifier: MIT
 """The figure lint: is the human edition visual enough, and is every figure a complete record?
 
 Counts are taken on the **human-visible words** of a chapter: the human edition's text
 without collapsed ``detail`` blocks, code, table cells, captions, comments and the
-reference list. The checks and their levels (``error``, ``warning``, ``note``) come
+reference list. The checks and their severities (``error``, ``warning``, ``note``) come
 from a thresholds mapping (``data/figlint.yaml`` by default); every number in it is an
 estimate to calibrate on real chapters. Warnings never block a build.
 
 The lint also reports, without raising, what would stop a build: broken cut markers,
 an unknown block class, a missing figure file.
+
+The report is plain data, one schema for every consumer::
+
+    {"ok": bool,                      # no finding has severity "error"
+     "counts": {"error": n, "warning": n, "note": n},
+     "chapters": [{"path": str, "stats": {...}, "findings": [Finding, ...]}],
+     "findings": [Finding, ...]}      # every chapter's findings, in order
+
+where each finding is :meth:`Finding.to_dict`: ``{"code", "severity", "path", "line",
+"message", "section"}`` (``line`` and ``section`` may be ``None``). ``code`` names the
+check (``density``, ``figure_claim``, ...); its severity comes from the ``severity``
+table of the thresholds.
+
+The figure-record checks for a claim caption, a description and a body reference
+start as warnings on purpose, not errors: a manuscript that predates these
+conventions must lint without a wall of errors, and a project raises them to
+``error`` chapter by chapter (``thresholds={"severity": {"figure_claim": "error"}}``).
 """
 
 from __future__ import annotations
@@ -39,8 +57,9 @@ from bindmark.figures import (
     parse_figure_line,
 )
 from bindmark.source import PathLike, chapter_paths, read_chapter
+from bindmark.theme import ThemeSpec, resolve_theme
 
-LEVELS = ("error", "warning", "note")
+SEVERITIES = ("error", "warning", "note")
 VISUAL_LAYOUT = ("callout", "pullquote", "margin")
 ThresholdsSpec = Union[Mapping, str, Path, None]
 
@@ -55,7 +74,7 @@ def _default_thresholds_text() -> str:
 
 
 def load_thresholds(thresholds: ThresholdsSpec = None) -> dict:
-    """The lint thresholds: package defaults, updated by a mapping or a YAML file (``levels`` merge)."""
+    """The lint thresholds: package defaults, updated by a mapping or a YAML file (``severity`` merges)."""
     cfg = yaml.safe_load(_default_thresholds_text())
     if thresholds is None:
         return cfg
@@ -64,34 +83,57 @@ def load_thresholds(thresholds: ThresholdsSpec = None) -> dict:
         if isinstance(thresholds, Mapping)
         else yaml.safe_load(Path(thresholds).read_text(encoding="utf-8")) or {}
     )
-    levels = {**cfg["levels"], **(extra.pop("levels", None) or {})}
-    bad = {k: v for k, v in levels.items() if v not in LEVELS}
+    severity = {**cfg["severity"], **(extra.pop("severity", None) or {})}
+    bad = {k: v for k, v in severity.items() if v not in SEVERITIES}
     if bad:
-        raise ValueError(f"unknown lint levels {bad} (known: {LEVELS})")
+        raise ValueError(f"unknown lint severities {bad} (known: {SEVERITIES})")
     cfg.update(extra)
-    cfg["levels"] = levels
+    cfg["severity"] = severity
     return cfg
 
 
 @dataclass
 class Finding:
-    """One lint result."""
+    """One lint result: the schema of every entry of a report's ``findings``."""
 
-    level: str
     code: str
+    severity: str
     path: str
+    line: Optional[int]
     message: str
-    line: Optional[int] = None
     section: Optional[str] = None
 
     def to_dict(self) -> dict:
-        """A JSON-ready dict."""
-        return {k: v for k, v in asdict(self).items() if v is not None}
+        """A JSON-ready dict with every key present."""
+        return asdict(self)
 
     def __str__(self) -> str:
         where = f"{self.path}:{self.line}" if self.line else self.path
         sec = f" [{self.section}]" if self.section else ""
-        return f"{self.level:7} {where}{sec}: {self.message} ({self.code})"
+        return f"{self.severity:7} {where}{sec}: {self.message} ({self.code})"
+
+
+_HEX = re.compile(r"""(?<!href=")(?<![\w(])#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])""")
+_RGB = re.compile(r"rgba?\([^)]*\)", re.I)
+
+
+def _norm_hex(h: str) -> str:
+    h = h.lower().lstrip("#")
+    return "#" + ("".join(c * 2 for c in h) if len(h) == 3 else h)
+
+
+def foreign_colours(svg: str, allowed: set) -> list:
+    """Colours written in an SVG that are not theme token values (hex and ``rgb()``).
+
+    >>> foreign_colours('<rect fill="#ABC"/><use href="#abc"/>', {"#aabbcc"})
+    []
+    >>> foreign_colours('<rect style="fill:#ff0000"/>', {"#aabbcc"})
+    ['#ff0000']
+    """
+    ok = {_norm_hex(c) for c in allowed if c.startswith("#")}
+    found = [_norm_hex(m.group(0)) for m in _HEX.finditer(svg)]
+    found += [m.group(0) for m in _RGB.finditer(svg)]
+    return sorted({c for c in found if c not in ok})
 
 
 def count_words(text: str) -> int:
@@ -180,10 +222,15 @@ def lint_chapter(
     *,
     thresholds: ThresholdsSpec = None,
     editions: EditionsSpec = None,
+    theme: ThemeSpec = None,
 ) -> dict:
-    """Lint one chapter; return ``{'path', 'stats', 'findings'}`` as plain data."""
+    """Lint one chapter; return ``{'path', 'stats', 'findings'}`` as plain data.
+
+    ``theme`` gives the token colours a figure may use (the figure colour check).
+    """
     cfg = load_thresholds(thresholds)
-    levels = cfg["levels"]
+    severity = cfg["severity"]
+    colours = resolve_theme(theme).colours()
     ch = read_chapter(path)
     src = str(ch.path)
     findings: list = []
@@ -192,7 +239,7 @@ def lint_chapter(
         code: str, message: str, *, kind: str = "", line=None, section=None
     ) -> None:
         findings.append(
-            Finding(levels[kind or code], code, src, message, line, section)
+            Finding(code, severity[kind or code], src, line, message, section)
         )
 
     # What would stop a build: the cut and the edition vocabulary.
@@ -260,6 +307,15 @@ def lint_chapter(
                 f"figure '{fig.id}': no source to regenerate it",
                 line=line,
             )
+        fpath = None if fig.is_remote else fig.path(ch.base_dir)
+        if fpath is not None and fpath.suffix.lower() == ".svg":
+            foreign = foreign_colours(fpath.read_text(encoding="utf-8"), colours)
+            if foreign:
+                add(
+                    "figure_colour",
+                    f"figure '{fig.id}': colours that are not theme tokens: {', '.join(foreign[:6])}",
+                    line=line,
+                )
 
     # Density on the human-visible words.
     w = _Walk(resolve_actions("human", cfg_ed), cfg)
@@ -311,17 +367,18 @@ def lint(
     *,
     thresholds: ThresholdsSpec = None,
     editions: EditionsSpec = None,
+    theme: ThemeSpec = None,
 ) -> dict:
-    """Lint chapters (files or folders); return ``{'ok', 'counts', 'chapters', 'findings'}``.
+    """Lint chapters (files or folders); return the report described in the module docstring.
 
-    ``ok`` is false when any finding is an error.
+    ``ok`` is false when any finding has severity ``error``.
     """
     chapters = [
-        lint_chapter(p, thresholds=thresholds, editions=editions)
+        lint_chapter(p, thresholds=thresholds, editions=editions, theme=theme)
         for p in chapter_paths(paths)
     ]
     findings = [f for c in chapters for f in c["findings"]]
-    counts = {lv: sum(1 for f in findings if f["level"] == lv) for lv in LEVELS}
+    counts = {sv: sum(1 for f in findings if f["severity"] == sv) for sv in SEVERITIES}
     return {
         "ok": counts["error"] == 0,
         "counts": counts,

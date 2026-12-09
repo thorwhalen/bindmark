@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Figures as records, not only images.
 
 A figure is a standalone image line in a chapter::
@@ -28,7 +29,9 @@ from typing import Optional
 
 import yaml
 
+from bindmark.cut import CutError, refuse_markers
 from bindmark.editions import parse_attrs
+from bindmark.source import iter_lines
 
 IMAGE_LINE = re.compile(
     r"""^\s*!\[(?P<alt>(?:[^\]\\]|\\.)*)\]\(\s*(?P<src>[^)\s]+)(?:\s+["'](?P<title>[^"']*)["'])?\s*\)"""
@@ -62,6 +65,11 @@ class Figure:
     def is_remote(self) -> bool:
         """True for an ``http(s):`` or ``data:`` source."""
         return bool(re.match(r"^(https?:|data:)", self.src))
+
+    @property
+    def is_web(self) -> bool:
+        """True for an ``http(s):`` source, which the page would have to fetch."""
+        return bool(re.match(r"^https?:", self.src))
 
     def path(self, base_dir: Path) -> Path:
         """The figure file, resolved against the chapter's folder."""
@@ -97,7 +105,7 @@ def _registry(folder: str, mtime: float) -> dict:
         raise ValueError(
             f"{folder}/{REGISTRY_NAME}: expected a mapping or a list of records"
         )
-    return data
+    return refuse_markers(data, source=f"{folder}/{REGISTRY_NAME}")
 
 
 def registry_for(folder: Path) -> dict:
@@ -106,8 +114,21 @@ def registry_for(folder: Path) -> dict:
     return _registry(str(Path(folder)), p.stat().st_mtime) if p.is_file() else {}
 
 
+def check_figure_cut(fig: Figure, cut: str, *, source: str = "<figure>") -> Figure:
+    """Refuse a web image in the public cut: the page would fetch it, and it is not checked."""
+    if cut == "public" and fig.is_web:
+        raise CutError(
+            f"{source}:{fig.lineno}: figure '{fig.id}' is a web image ({fig.src}); "
+            "the public cut builds only local figures"
+        )
+    return fig
+
+
 def complete_figure(fig: Figure, base_dir: Path) -> Figure:
-    """Fill a figure's missing fields from its registry and its source file on disk."""
+    """Fill a figure's missing fields from its registry and its source file on disk.
+
+    A registry record holding a cut marker is refused (:func:`bindmark.cut.refuse_markers`).
+    """
     if fig.is_remote:
         return fig
     path = fig.path(base_dir)
@@ -124,30 +145,17 @@ def complete_figure(fig: Figure, base_dir: Path) -> Figure:
     return fig
 
 
-_CODE_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-
-
 def map_figure_lines(text: str, func) -> str:
     """Replace each standalone image line outside fenced code with ``func(figure, index)``.
 
     ``index`` counts figures from 1. ``func`` returns the replacement text (it may span
     several lines), or ``None`` to drop the line.
     """
-    out, fence, k = [], None, 0
-    for no, line in enumerate(text.split("\n"), 1):
-        if fence:
-            out.append(line)
-            if re.match(rf"^ {{0,3}}{re.escape(fence[0])}{{{fence[1]},}}\s*$", line):
-                fence = None
-            continue
-        cm = _CODE_FENCE.match(line)
-        if cm:
-            fence = (cm.group(1)[0], len(cm.group(1)))
-            out.append(line)
-            continue
-        fig = parse_figure_line(line, lineno=no)
+    out, k = [], 0
+    for line in iter_lines(text):
+        fig = None if line.code else parse_figure_line(line.text, lineno=line.lineno)
         if fig is None:
-            out.append(line)
+            out.append(line.text)
             continue
         k += 1
         rep = func(fig, k)

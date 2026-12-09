@@ -1,4 +1,5 @@
 # PYTHON_ARGCOMPLETE_OK
+# SPDX-License-Identifier: MIT
 """The ``bindmark`` command line: ``bindmark build``, ``bindmark lint``, ``bindmark cut``.
 
 A thin adapter over :mod:`bindmark.tools`: expected failures (a cut or edition error,
@@ -14,7 +15,7 @@ from bindmark.editions import EditionError
 from bindmark.render import FigureError
 from bindmark.tools import _dispatch_funcs
 
-_EXPECTED = (CutError, EditionError, FigureError, FileNotFoundError)
+_EXPECTED = (CutError, EditionError, FigureError, FileNotFoundError, ValueError)
 
 
 def _one_line_errors(func):

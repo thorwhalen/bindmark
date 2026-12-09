@@ -1,9 +1,11 @@
+# SPDX-License-Identifier: MIT
 """Small SVG chart makers that follow the theme.
 
 Every function returns an SVG string with a viewBox, ``role="img"`` and an
 ``aria-label``, direct labels (identity never by colour alone), one axis, and the
-theme's style block, so the file themes itself in light and dark when opened alone
-and matches the page when inlined. Series are numbered (1, 2, 3) and map to the
+theme's style block, scoped under the root class ``bm`` and written as
+``var(--token, #hex)``: the file themes itself in light and dark when opened alone, and
+takes the page's tokens when inlined, so a book's ``theme=`` restyles it. Series are numbered (1, 2, 3) and map to the
 theme's categorical colours; ``None`` is the muted colour.
 
 >>> svg = bar_chart([("north", 25, 1), ("south", 4, 2)], title="Open items", unit="items")
@@ -16,7 +18,7 @@ from __future__ import annotations
 from html import escape
 from typing import Optional, Sequence
 
-from bindmark.theme import SERIES, ThemeSpec, resolve_theme
+from bindmark.theme import SERIES, SVG_SCOPE, ThemeSpec, resolve_theme
 
 ARROW_DEFS = (
     '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
@@ -35,10 +37,10 @@ def series_class(series: Optional[int], *, kind: str = "fill") -> str:
 
 
 def svg_open(width: int, height: int, *, title: str, theme: ThemeSpec = None) -> str:
-    """The opening of a themed SVG: root element, style block, and the title as a heading."""
+    """The opening of a themed SVG: root element (class ``bm``), style block, title heading."""
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
-        f'aria-label="{escape(title)}">\n{resolve_theme(theme).svg_style()}\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="{SVG_SCOPE}" viewBox="0 0 {width} {height}" '
+        f'role="img" aria-label="{escape(title)}">\n{resolve_theme(theme).svg_style()}\n'
         f'<text x="0" y="16" class="fg t-head">{escape(title)}</text>'
     )
 

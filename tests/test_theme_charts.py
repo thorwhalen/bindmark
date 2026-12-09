@@ -1,22 +1,30 @@
+# SPDX-License-Identifier: MIT
+import re
+
 import pytest
 
-from bindmark import (
-    Theme,
-    bar_chart,
-    default_theme,
-    resolve_theme,
-    series_class,
-    timeline,
-)
+from bindmark import Theme, bar_chart, chapter_html, timeline
+from bindmark.charts import series_class
+from bindmark.theme import default_theme, load_theme, resolve_theme
 
 
 def test_one_token_set_styles_page_and_svg():
     t = Theme(light={**default_theme().light, "c1": "#123456"})
     assert "--c1: #123456" in t.stylesheet()
-    assert ".c1{fill:#123456}" in t.svg_style()
+    assert ".bm .c1{fill:var(--c1, #123456)}" in t.svg_style()
 
 
-def test_resolve_theme():
+def test_svg_style_scoped_and_respects_data_theme():
+    css = default_theme().svg_style()
+    scopes = re.findall(r"([^}{\s]+(?:\[[^\]]*\])?\)?) \.c1\{", css)
+    assert scopes and all(sc.startswith(".bm") for sc in scopes)  # every rule is scoped
+    assert (
+        '.bm:not([data-theme="light"]) .c1' in css
+        and '.bm[data-theme="dark"] .c1' in css
+    )
+
+
+def test_resolve_theme(tmp_path):
     assert resolve_theme(None) is default_theme()
     t = Theme()
     assert resolve_theme(t) is t
@@ -24,9 +32,25 @@ def test_resolve_theme():
         resolve_theme("no/such.css")
 
 
+def test_tokens_file_restyles_page_and_figures(tmp_path, chapters_dir):
+    (tmp_path / "extra.css").write_text("body { letter-spacing: 0.01em; }")
+    tokens = tmp_path / "theme.yaml"
+    tokens.write_text('light: {c1: "#7a3cff"}\ndark: {c1: "#a98bff"}\ncss: extra.css\n')
+    th = load_theme(tokens)
+    assert th.light["c1"] == "#7a3cff" and th.light["fg"] == default_theme().light["fg"]
+    html = chapter_html(chapters_dir / "01-starter.md", theme=tokens)
+    assert "--c1: #7a3cff" in html and "letter-spacing: 0.01em" in html
+    # the figure was drawn with the default theme; it reads the page's token first
+    assert "fill:var(--c1, #2a78d6)" in html
+    with pytest.raises(ValueError, match="unknown theme keys"):
+        bad = tmp_path / "bad.yaml"
+        bad.write_text("colours: {}\n")
+        load_theme(bad)
+
+
 def test_charts_are_themed_and_labelled():
     svg = bar_chart([("a", 3, 1), ("b", 1, None)], title="T", unit="u")
-    assert svg.startswith("<svg") and svg.endswith("</svg>")
+    assert svg.startswith('<svg xmlns="http://www.w3.org/2000/svg" class="bm"')
     assert 'class="c1"' in svg and 'class="muted"' in svg and "<style>" in svg
     tl = timeline(
         [("2026-02-01", "later", 2), ("2026-01-01", "first", 1)], title="When"

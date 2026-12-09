@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Editions: one source, several readers, chosen by block role.
 
 A block is marked with a pandoc fenced div or a heading attribute, using a closed
@@ -51,6 +52,8 @@ from typing import Mapping, Optional, Union
 
 import yaml
 
+from bindmark.source import Line, iter_lines
+
 ACTIONS = ("include", "exclude", "inline", "collapse", "endnotes")
 FIGURE_ACTIONS = ("show", "describe", "exclude")
 FORMATS = ("html", "markdown")
@@ -66,7 +69,8 @@ class EditionError(ValueError):
 
 
 @lru_cache(maxsize=1)
-def _default_editions_text() -> str:
+def default_editions_text() -> str:
+    """The package's default ``editions.yaml``, as text: a starting point for a project's own."""
     return (
         files("bindmark").joinpath("data", "editions.yaml").read_text(encoding="utf-8")
     )
@@ -107,7 +111,7 @@ def load_editions(editions: EditionsSpec = None) -> dict:
     as YAML.
     """
     if editions is None:
-        cfg = yaml.safe_load(_default_editions_text())
+        cfg = yaml.safe_load(default_editions_text())
     elif isinstance(editions, Mapping):
         cfg = copy.deepcopy(dict(editions))
     else:
@@ -136,15 +140,6 @@ def resolve_actions(edition: str, editions: EditionsSpec = None) -> dict:
 
 
 @dataclass
-class Line:
-    """One source line; ``code`` is true inside a fenced code block."""
-
-    text: str
-    code: bool = False
-    lineno: int = 0
-
-
-@dataclass
 class Block:
     """A fenced div (``kind='div'``) or a heading's section (``kind='section'``)."""
 
@@ -165,7 +160,6 @@ _FENCE_OPEN = re.compile(
     r"^(:{3,})\s*(?:\{(?P<attrs>[^}]*)\}|(?P<cls>[A-Za-z][\w-]*))\s*:*\s*$"
 )
 _FENCE_CLOSE = re.compile(r"^:{3,}\s*$")
-_CODE_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 _HEADING = re.compile(r"^(#{1,6})\s+(.*?)(?:\s*\{(?P<attrs>[^}]*)\})?\s*$")
 _ATTR = re.compile(r"""\.([\w-]+)|#([\w-]+)|([\w-]+)=(?:"([^"]*)"|'([^']*)'|(\S+))""")
 
@@ -266,17 +260,10 @@ def parse_blocks(
     vocab = _Vocab(cfg)
     root = Block(kind="root")
     stack = [root]
-    fence: Optional[tuple[str, int]] = None
-    for no, raw in enumerate(text.splitlines(), 1):
-        if fence:
-            stack[-1].children.append(Line(raw, True, no))
-            if re.match(rf"^ {{0,3}}{re.escape(fence[0])}{{{fence[1]},}}\s*$", raw):
-                fence = None
-            continue
-        cm = _CODE_FENCE.match(raw)
-        if cm:
-            fence = (cm.group(1)[0], len(cm.group(1)))
-            stack[-1].children.append(Line(raw, True, no))
+    for line in iter_lines(text):
+        raw, no = line.text, line.lineno
+        if line.code:
+            stack[-1].children.append(line)
             continue
         if _FENCE_CLOSE.match(raw):
             if len(stack) == 1:
@@ -296,7 +283,7 @@ def parse_blocks(
             stack[-1].children.append(blk)
             stack.append(blk)
             continue
-        stack[-1].children.append(Line(raw, False, no))
+        stack[-1].children.append(line)
     if len(stack) > 1:
         raise EditionError(f"{source}:{stack[-1].lineno}: ':::' block is never closed")
     return _group_sections(root.children, vocab, source)
