@@ -1,0 +1,15 @@
+bindmark.agent
+==============
+
+.. automodule:: bindmark.agent
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      agent_edition
+      build_agent_edition
+      chapter_markdown
+      llms_txt
+   

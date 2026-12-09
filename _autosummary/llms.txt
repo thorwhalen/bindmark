@@ -1,0 +1,23 @@
+# bindmark
+
+> Bind Markdown chapters and SVG figures into a book: themed self-contained HTML, a human and an agent edition from one source, a public cut that fails closed, and a figure-density lint.
+
+
+## Pages in this subsection
+
+- [bindmark](bindmark.html.md): bindmark: bind Markdown chapters and SVG figures into a book.
+- [bindmark.agent](bindmark.agent.html.md): The agent edition: one plain Markdown file per chapter, an &#96;llms.txt&#96; index and an &#96;llms-full.txt&#96;.
+- [bindmark.book](bindmark.book.html.md): Build what a book needs in one call: chapter pages, the assembled book, the agent edition, print.
+- [bindmark.charts](bindmark.charts.html.md): Small SVG chart makers that follow the theme.
+- [bindmark.checks](bindmark.checks.html.md): The figure lint: is the human edition visual enough, and is every figure a complete record?
+- [bindmark.cut](bindmark.cut.html.md): The cut: what may leave the project. Strip private spans, keep public rewordings, fail closed.
+- [bindmark.editions](bindmark.editions.html.md): Editions: one source, several readers, chosen by block role.
+- [bindmark.figures](bindmark.figures.html.md): Figures as records, not only images.
+- [bindmark.render](bindmark.render.html.md): Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.
+- [bindmark.source](bindmark.source.html.md): Read chapters: Markdown files with optional YAML front matter.
+- [bindmark.theme](bindmark.theme.html.md): Themes: one set of colour tokens that styles both the page and every SVG figure.
+- [bindmark.tools](bindmark.tools.html.md): The command surface: plain functions, JSON-ready arguments in, JSON-ready results out.
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.

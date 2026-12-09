@@ -1,0 +1,30 @@
+# bindmark
+
+> Bind Markdown chapters and SVG figures into a book: themed self-contained HTML, a human and an agent edition from one source, a public cut that fails closed, and a figure-density lint.
+
+
+## Pages
+
+- [bindmark](index.html.md): Bind Markdown chapters and SVG figures into a book: themed, self-contained HTML for people, plain Ma...
+- [API reference](api.html.md): | &#96;bindmark&#96;   | bindmark: bind Markdown chapters and SVG figures into a book.   |
+- [bindmark](_autosummary/bindmark.html.md): bindmark: bind Markdown chapters and SVG figures into a book.
+- [bindmark.agent](_autosummary/bindmark.agent.html.md): The agent edition: one plain Markdown file per chapter, an &#96;llms.txt&#96; index and an &#96;bindmark.md&#96;.
+- [bindmark.book](_autosummary/bindmark.book.html.md): Build what a book needs in one call: chapter pages, the assembled book, the agent edition, print.
+- [bindmark.charts](_autosummary/bindmark.charts.html.md): Small SVG chart makers that follow the theme.
+- [bindmark.checks](_autosummary/bindmark.checks.html.md): The figure lint: is the human edition visual enough, and is every figure a complete record?
+- [bindmark.cut](_autosummary/bindmark.cut.html.md): The cut: what may leave the project. Strip private spans, keep public rewordings, fail closed.
+- [bindmark.editions](_autosummary/bindmark.editions.html.md): Editions: one source, several readers, chosen by block role.
+- [bindmark.figures](_autosummary/bindmark.figures.html.md): Figures as records, not only images.
+- [bindmark.render](_autosummary/bindmark.render.html.md): Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.
+- [bindmark.source](_autosummary/bindmark.source.html.md): Read chapters: Markdown files with optional YAML front matter.
+- [bindmark.theme](_autosummary/bindmark.theme.html.md): Themes: one set of colour tokens that styles both the page and every SVG figure.
+- [bindmark.tools](_autosummary/bindmark.tools.html.md): The command surface: plain functions, JSON-ready arguments in, JSON-ready results out.
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-09 10:03 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+
+## Optional
+
+- [bindmark.md](bindmark.md): Complete documentation in a single file.
+
+## Build
+
+- [build_info.json](build_info.json): build provenance (commit, version, tool versions, whether the docs match the package)

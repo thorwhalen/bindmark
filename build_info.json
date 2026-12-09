@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "built_at": "2026-12-09T10:03:40Z",
+  "package": {
+    "name": "bindmark",
+    "version": "0.0.1",
+    "display_name": "bindmark",
+    "source": "pyproject.toml"
+  },
+  "git": {
+    "available": true,
+    "commit": "69aa97e2f4852676790ce56aee75179759969049",
+    "short_commit": "69aa97e",
+    "branch": "main",
+    "tags": [],
+    "dirty": false,
+    "remote_url": "https://github.com/thorwhalen/bindmark",
+    "commit_url": "https://github.com/thorwhalen/bindmark/commit/69aa97e2f4852676790ce56aee75179759969049",
+    "error": null
+  },
+  "ci": {
+    "provider": "github",
+    "repository": "thorwhalen/bindmark",
+    "sha": "69aa97e2f4852676790ce56aee75179759969049",
+    "sha_in_history": true,
+    "ref": "refs/heads/main",
+    "ref_name": "main",
+    "run_id": "48276915025",
+    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/48276915025",
+    "server_url": "https://github.com"
+  },
+  "tools": {
+    "epythet": "0.2.26",
+    "sphinx": "9.1.1",
+    "docutils": "0.22.4",
+    "python": "3.12.16"
+  },
+  "config": {
+    "theme": "auto",
+    "html_theme": "shibuya",
+    "accent": "#005a9c",
+    "mode": "auto",
+    "api_generator": "autosummary",
+    "ignore": [
+      "tests/",
+      "scrap/",
+      "examples/"
+    ],
+    "agent_outputs": true,
+    "aggregates": [
+      "md"
+    ],
+    "ai_artifacts": true,
+    "provenance": true,
+    "docs_dir": "docsrc"
+  },
+  "site": {
+    "modules_documented": 12,
+    "objects_documented": 106
+  },
+  "pypi": {
+    "checked": true,
+    "latest": null,
+    "relation": "unknown",
+    "error": null
+  },
+  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 69aa97e2f4852676790ce56aee75179759969049\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "warnings": [],
+  "alignment": {
+    "aligned": true,
+    "notes": []
+  }
+}

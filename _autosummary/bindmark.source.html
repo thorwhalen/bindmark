@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="blue" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>bindmark.source - bindmark</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="bindmark.theme" href="bindmark.theme.html" /><link rel="prev" title="bindmark.render" href="bindmark.render.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="bindmark.source"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="bindmark.source.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>bindmark</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/thorwhalen/bindmark" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="bindmark.html">bindmark</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="bindmark.agent.html">bindmark.agent</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.book.html">bindmark.book</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.charts.html">bindmark.charts</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.checks.html">bindmark.checks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.cut.html">bindmark.cut</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.editions.html">bindmark.editions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.figures.html">bindmark.figures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.render.html">bindmark.render</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">bindmark.source</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.theme.html">bindmark.theme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.tools.html">bindmark.tools</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#bindmark.source.Chapter"><code class="docutils literal notranslate"><span class="pre">Chapter</span></code></a><ul>
+<li><a class="reference internal" href="#bindmark.source.Chapter.base_dir"><code class="docutils literal notranslate"><span class="pre">Chapter.base_dir</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.Chapter.stem"><code class="docutils literal notranslate"><span class="pre">Chapter.stem</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.Chapter.summary"><code class="docutils literal notranslate"><span class="pre">Chapter.summary</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.Chapter.title"><code class="docutils literal notranslate"><span class="pre">Chapter.title</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.Chapter.visibility"><code class="docutils literal notranslate"><span class="pre">Chapter.visibility</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.Chapter.with_body"><code class="docutils literal notranslate"><span class="pre">Chapter.with_body()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#bindmark.source.Line"><code class="docutils literal notranslate"><span class="pre">Line</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.chapter_paths"><code class="docutils literal notranslate"><span class="pre">chapter_paths()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.iter_lines"><code class="docutils literal notranslate"><span class="pre">iter_lines()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.read_chapter"><code class="docutils literal notranslate"><span class="pre">read_chapter()</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.source.split_front_matter"><code class="docutils literal notranslate"><span class="pre">split_front_matter()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">bindmark</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="bindmark.html"><span itemprop="name">bindmark</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">bindmark.source</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-bindmark.source">
+<span id="bindmark-source"></span><h1>bindmark.source<a class="headerlink" href="#module-bindmark.source" title="Link to this heading">#</a></h1>
+<p>Read chapters: Markdown files with optional YAML front matter.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">meta</span><span class="p">,</span> <span class="n">body</span> <span class="o">=</span> <span class="n">split_front_matter</span><span class="p">(</span><span class="s1">'---</span><span class="se">\n</span><span class="s1">title: "A: b"</span><span class="se">\n</span><span class="s1">visibility: public</span><span class="se">\n</span><span class="s1">---</span><span class="se">\n</span><span class="s1"># Hi</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">meta</span><span class="p">[</span><span class="s1">'title'</span><span class="p">],</span> <span class="n">body</span>
+</span><span data-line="3"><span class="go">('A: b', '# Hi\n')</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">split_front_matter</span><span class="p">(</span><span class="s1">'# No front matter</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+</span><span data-line="5"><span class="go">({}, '# No front matter\n')</span>
+</span><span data-line="6"><span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">line</span><span class="o">.</span><span class="n">code</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">iter_lines</span><span class="p">(</span><span class="s2">"a</span><span class="se">\n</span><span class="s2">```</span><span class="se">\n</span><span class="s2"># not a heading</span><span class="se">\n</span><span class="s2">```</span><span class="se">\n</span><span class="s2">b"</span><span class="p">)]</span>
+</span><span data-line="7"><span class="go">[False, True, True, True, False]</span>
+</span></pre></div>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.source.chapter_paths" title="bindmark.source.chapter_paths"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chapter_paths</span></code></a>(paths)</p></td>
+<td><p>Expand files and folders into an ordered list of chapter files.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.source.iter_lines" title="bindmark.source.iter_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iter_lines</span></code></a>(text)</p></td>
+<td><p>Yield the lines of <code class="docutils literal notranslate"><span class="pre">text</span></code>, marking those that belong to fenced code.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.source.read_chapter" title="bindmark.source.read_chapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_chapter</span></code></a>(path)</p></td>
+<td><p>Read one Markdown file into a <a class="reference internal" href="#bindmark.source.Chapter" title="bindmark.source.Chapter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Chapter</span></code></a>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.source.split_front_matter" title="bindmark.source.split_front_matter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_front_matter</span></code></a>(text)</p></td>
+<td><p>Split <code class="docutils literal notranslate"><span class="pre">text</span></code> into its YAML front matter (a dict) and the Markdown body.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.source.Chapter" title="bindmark.source.Chapter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Chapter</span></code></a>(path[, meta, body])</p></td>
+<td><p>One chapter: where it lives, its front matter, its Markdown body.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.source.Line" title="bindmark.source.Line"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Line</span></code></a>(text[, code, lineno])</p></td>
+<td><p>One Markdown line; <code class="docutils literal notranslate"><span class="pre">code</span></code> is true inside a fenced code block (fences included).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="bindmark.source.Chapter">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">Chapter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">meta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#Chapter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.Chapter" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>One chapter: where it lives, its front matter, its Markdown body.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="bindmark.source.Chapter.base_dir">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">base_dir</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></span><a class="headerlink" href="#bindmark.source.Chapter.base_dir" title="Link to this definition">#</a></dt>
+<dd><p>The folder relative image and link targets are resolved against.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bindmark.source.Chapter.stem">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stem</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#bindmark.source.Chapter.stem" title="Link to this definition">#</a></dt>
+<dd><p>The file name without extension, used for output names and anchors.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bindmark.source.Chapter.summary">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">summary</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#bindmark.source.Chapter.summary" title="Link to this definition">#</a></dt>
+<dd><p>The front-matter <code class="docutils literal notranslate"><span class="pre">summary</span></code>, else empty.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bindmark.source.Chapter.title">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">title</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><a class="headerlink" href="#bindmark.source.Chapter.title" title="Link to this definition">#</a></dt>
+<dd><p>The front-matter title, else the first H1, else the file stem.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="bindmark.source.Chapter.visibility">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">visibility</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#bindmark.source.Chapter.visibility" title="Link to this definition">#</a></dt>
+<dd><p>The front-matter <code class="docutils literal notranslate"><span class="pre">visibility</span></code> (<code class="docutils literal notranslate"><span class="pre">public</span></code>, <code class="docutils literal notranslate"><span class="pre">public-after-scrub</span></code>, <code class="docutils literal notranslate"><span class="pre">private</span></code>), if any.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bindmark.source.Chapter.with_body">
+<span class="sig-name descname"><span class="pre">with_body</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">body</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#Chapter.with_body"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.Chapter.with_body" title="Link to this definition">#</a></dt>
+<dd><p>A copy with another body.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#bindmark.source.Chapter" title="bindmark.source.Chapter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Chapter</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="bindmark.source.Line">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">Line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lineno</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#Line"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.Line" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>One Markdown line; <code class="docutils literal notranslate"><span class="pre">code</span></code> is true inside a fenced code block (fences included).</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.source.chapter_paths">
+<span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">chapter_paths</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#chapter_paths"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.chapter_paths" title="Link to this definition">#</a></dt>
+<dd><p>Expand files and folders into an ordered list of chapter files.</p>
+<p>A folder contributes its <code class="docutils literal notranslate"><span class="pre">*.md</span></code> files (not <code class="docutils literal notranslate"><span class="pre">README.md</span></code>, not names starting with
+<code class="docutils literal notranslate"><span class="pre">_</span></code>), sorted by name; files are kept in the order given.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.source.iter_lines">
+<span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">iter_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#iter_lines"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.iter_lines" title="Link to this definition">#</a></dt>
+<dd><p>Yield the lines of <code class="docutils literal notranslate"><span class="pre">text</span></code>, marking those that belong to fenced code.</p>
+<p>The one place fenced code is recognised, so every filter agrees on what is code.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a>[<a class="reference internal" href="#bindmark.source.Line" title="bindmark.source.Line"><code class="xref py py-class docutils literal notranslate"><span class="pre">Line</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.source.read_chapter">
+<span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">read_chapter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#read_chapter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.read_chapter" title="Link to this definition">#</a></dt>
+<dd><p>Read one Markdown file into a <a class="reference internal" href="#bindmark.source.Chapter" title="bindmark.source.Chapter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Chapter</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#bindmark.source.Chapter" title="bindmark.source.Chapter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Chapter</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="bindmark.source.split_front_matter">
+<span class="sig-prename descclassname"><span class="pre">bindmark.source.</span></span><span class="sig-name descname"><span class="pre">split_front_matter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/source.html#split_front_matter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.source.split_front_matter" title="Link to this definition">#</a></dt>
+<dd><p>Split <code class="docutils literal notranslate"><span class="pre">text</span></code> into its YAML front matter (a dict) and the Markdown body.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="bindmark.render.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">bindmark.render</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="bindmark.theme.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">bindmark.theme</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/thorwhalen/bindmark" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=d45e8c67"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

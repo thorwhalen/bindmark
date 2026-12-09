@@ -1,0 +1,21 @@
+bindmark.charts
+===============
+
+.. automodule:: bindmark.charts
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ARROW_DEFS
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      bar_chart
+      series_class
+      svg_open
+      timeline
+   

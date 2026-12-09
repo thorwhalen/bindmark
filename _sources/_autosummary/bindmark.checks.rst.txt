@@ -1,0 +1,23 @@
+bindmark.checks
+===============
+
+.. automodule:: bindmark.checks
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      count_words
+      foreign_colours
+      format_report
+      lint
+      lint_chapter
+      load_thresholds
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Finding
+   

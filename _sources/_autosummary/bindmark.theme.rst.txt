@@ -1,0 +1,27 @@
+bindmark.theme
+==============
+
+.. automodule:: bindmark.theme
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      SERIES
+      SVG_SCOPE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      default_theme
+      load_theme
+      resolve_theme
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Theme
+   

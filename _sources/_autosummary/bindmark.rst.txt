@@ -1,0 +1,50 @@
+﻿bindmark
+========
+
+.. automodule:: bindmark
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      build
+      lint
+      apply_cut
+      select_edition
+      chapter_html
+      bar_chart
+      timeline
+      default_editions_text
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Finding
+      Theme
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      CutError
+      PrivateFileError
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   agent
+   book
+   charts
+   checks
+   cut
+   editions
+   figures
+   render
+   source
+   theme
+   tools

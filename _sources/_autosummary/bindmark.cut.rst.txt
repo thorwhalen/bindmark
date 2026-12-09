@@ -1,0 +1,28 @@
+bindmark.cut
+============
+
+.. automodule:: bindmark.cut
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      apply_cut
+      assert_no_remnants
+      check_visibility
+      clean_svg
+      cut_chapters
+      cut_spans
+      find_spans
+      load_chapter
+      refuse_markers
+      write_checked
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      CutError
+      PrivateFileError
+   

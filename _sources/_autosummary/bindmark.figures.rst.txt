@@ -1,0 +1,23 @@
+bindmark.figures
+================
+
+.. automodule:: bindmark.figures
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      check_figure_cut
+      complete_figure
+      iter_figures
+      map_figure_lines
+      parse_figure_line
+      registry_for
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Figure
+   

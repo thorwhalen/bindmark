@@ -1,0 +1,13 @@
+bindmark.book
+=============
+
+.. automodule:: bindmark.book
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      build
+      print_html
+   

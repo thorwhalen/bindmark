@@ -1,0 +1,22 @@
+bindmark.source
+===============
+
+.. automodule:: bindmark.source
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      chapter_paths
+      iter_lines
+      read_chapter
+      split_front_matter
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Chapter
+      Line
+   

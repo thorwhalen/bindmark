@@ -1,0 +1,25 @@
+bindmark.render
+===============
+
+.. automodule:: bindmark.render
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      assemble_book
+      book_page
+      build_book
+      build_chapter
+      chapter_fragment
+      chapter_html
+      figure_html
+      page_html
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      FigureError
+   
