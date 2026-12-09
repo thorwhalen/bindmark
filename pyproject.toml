@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bindmark"
-version = "0.0.2"
+version = "0.0.3"
 description = "Bind Markdown chapters and SVG figures into a book: themed self-contained HTML, a human and an agent edition from one source, a public cut that fails closed, and a figure-density lint."
 readme = "README.md"
 requires-python = ">=3.10"
