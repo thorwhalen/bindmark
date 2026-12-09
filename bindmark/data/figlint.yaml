@@ -1,0 +1,28 @@
+# bindmark figure lint: thresholds and levels. Every number here is an estimate to calibrate
+# on real chapters; no study gives a figure density for a book. Override per project.
+
+# Measured on the human-visible words: the human edition without collapsed detail blocks,
+# code, table cells, captions, comments and the reference list.
+figures_per_1000_words: 1.5        # at least, per chapter
+longest_run_words: 900             # at most, with no figure, table, callout or pull quote
+section_words_without_figure: 600  # a section longer than this should have a figure
+first_visual_within_words: 200     # a section's first visual should come within this
+section_level: 2                   # headings at this level or above start a section
+count_only_purposeful: false       # true: count only figures with a 'sees' line
+references_headings: [References, Bibliography]
+
+# Levels: error, warning, note. Warnings never block a build.
+levels:
+  density: warning
+  longest_run: warning
+  section_without_figure: warning
+  first_visual: note
+  figure_missing: error
+  figure_claim: warning
+  figure_description: warning
+  figure_reference: warning
+  figure_sees: note
+  figure_source: note
+  markers: error
+  visibility: warning
+  edition: error

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 60">
+<rect x="4" y="10" width="90" height="36" rx="4" class="box"/>
+<text x="20" y="33" class="fg">mix</text>
+<rect x="114" y="10" width="90" height="36" rx="4" class="box"/>
+<text x="130" y="33" class="fg">rest</text>
+<rect x="224" y="10" width="90" height="36" rx="4" class="box"/>
+<text x="240" y="33" class="fg">bake</text>
+</svg>

@@ -1,0 +1,7 @@
+f01-rise:
+  kind: chart
+  sees: that warmth, not time, decides when the dough is ready
+  claims: [warmth sets the pace]
+f02-steps:
+  kind: diagram
+  description: Three boxes in a row, labelled mix, rest and bake.

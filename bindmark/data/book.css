@@ -1,0 +1,64 @@
+/* bindmark default stylesheet. Written only against var(--token); the :root block with the
+   token values is generated from the theme (bindmark.theme), as is each SVG figure's style block.
+   Layout: one reading column for a phone first; figures and tables scroll inside their own box. */
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+main { max-width: var(--measure); margin: 0 auto; overflow-wrap: break-word; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: 2.1rem; margin: 0.2em 0 0.3em; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; margin-top: 2.2em; padding-top: 0.6em; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.15rem; margin-top: 1.8em; }
+.eyebrow { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--muted); }
+.group-1 { --group: var(--c1); } .group-2 { --group: var(--c2); } .group-3 { --group: var(--c3); }
+.chapter-mark { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 2px; background: var(--group, var(--muted)); margin-right: 0.4em; }
+a { color: var(--c1); text-underline-offset: 2px; }
+code, pre { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 12px 14px; border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 1.2em 0; padding: 0.2em 1em; border-left: 3px solid var(--group, var(--rule)); color: var(--muted); }
+.table-wrap, figure .scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.86rem; line-height: 1.4; margin: 1em 0; font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; border-bottom: 2px solid var(--fg); }
+figure { margin: 1.8em 0; }
+figure svg, figure img { max-width: 100%; height: auto; display: block; }
+figcaption { font-family: var(--font-display); font-size: 0.85rem; color: var(--muted); margin-top: 0.5em; }
+figcaption b, figcaption strong, figcaption .fig-num { color: var(--fg); }
+.fig-num { font-weight: 600; }
+/* Figure classes, the same names as the style block inside each SVG. */
+.fg { fill: var(--fg); } .muted { fill: var(--muted); } .stroke { stroke: var(--fg); } .stroke-muted { stroke: var(--muted); } .rule { stroke: var(--rule); }
+.box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.2; } .bg { fill: var(--bg); }
+.c1 { fill: var(--c1); } .c2 { fill: var(--c2); } .c3 { fill: var(--c3); }
+.s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); }
+/* Layout classes (never filter by edition). */
+.callout { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--group, var(--c1)); border-radius: 4px; padding: 0.8em 1em; margin: 1.4em 0; }
+.callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
+.pullquote { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.35; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--rule); padding: 0.6em 0; margin: 1.6em 0; }
+.margin { font-size: 0.85rem; color: var(--muted); border-left: 2px solid var(--rule); padding-left: 0.8em; margin: 1em 0; }
+@media (min-width: 1100px) { .margin { float: right; clear: right; width: 220px; margin-right: -260px; border-left: 0; padding-left: 0; } }
+/* Edition roles. */
+details.detail { border: 1px solid var(--rule); border-radius: 4px; padding: 0.4em 0.9em; margin: 1.2em 0; background: var(--surface); }
+details.detail > summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; color: var(--muted); }
+details.detail[open] > summary { margin-bottom: 0.4em; }
+.block-title { font-family: var(--font-display); font-weight: 600; }
+.note-ref { font-size: 0.9rem; color: var(--muted); }
+/* Book assembly. */
+.cover { margin-bottom: 2em; } .book-toc ol { padding-left: 1.2em; } .book-toc li { margin: 0.35em 0; }
+hr.chapter-break { border: 0; border-top: 3px solid var(--rule); margin: 3em 0; }
+h2[id$="references"] ~ ol { font-size: 0.85rem; padding-left: 1.6em; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+/* Print: the default PDF route is the browser's print of this page. */
+@page { margin: 18mm 16mm; }
+@media print {
+  :root { --bg: #ffffff; --surface: #ffffff; --fg: #000000; --muted: #333333; --rule: #bbbbbb; --code-bg: #f3f3f3; color-scheme: light; }
+  body { font-size: 11pt; padding: 0; }
+  main { max-width: none; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3 { break-after: avoid; }
+  figure, table, pre, .callout { break-inside: avoid; }
+  .table-wrap, figure .scroll { overflow: visible; }
+  .margin { float: none; width: auto; margin: 1em 0; }
+  section.chapter { break-before: page; }
+  hr.chapter-break { display: none; }
+}

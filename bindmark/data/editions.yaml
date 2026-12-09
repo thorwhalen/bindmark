@@ -1,0 +1,23 @@
+# bindmark editions: what each edition does with each block role.
+# Content says what a block IS (a role); this file says what each edition does with it.
+# Untagged text is in every edition. A class that is in none of the lists below stops the build.
+
+# The closed vocabulary of block roles (filter by edition).
+roles: [detail, agent-only, human-only]
+
+# Layout classes: placement and styling only, never filtered.
+layout: [callout, pullquote, margin]
+
+# Extra styling classes a project allows on blocks and headings (never filtered).
+classes: []
+
+# Actions: include, exclude, inline (include, with its title), collapse (HTML <details>),
+# endnotes (moved to a Notes section at the end of the chapter).
+# figures: show (the image), describe (caption, description and a link, for agents), exclude.
+editions:
+  agent: {detail: inline, agent-only: include, human-only: exclude, figures: describe}
+  human: {detail: collapse, agent-only: exclude, human-only: include, figures: show}
+
+# Named outputs: an edition plus overrides.
+outputs:
+  human-pdf: {edition: human, detail: endnotes}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 122" role="img" aria-label="Hours to double in volume">
+<style>
+.fg{fill:#16202a}.muted{fill:#5a6672}.stroke{stroke:#16202a}.stroke-muted{stroke:#5a6672}.rule{stroke:#d5dce2}.box{fill:#ffffff;stroke:#16202a;stroke-width:1.2}.bg{fill:#f5f7f8}.c1{fill:#2a78d6}.s1{stroke:#2a78d6}.c2{fill:#eb6834}.s2{stroke:#eb6834}.c3{fill:#1baf7a}.s3{stroke:#1baf7a}
+text{font-family:"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;font-size:12px}.t-small{font-size:10.5px}.t-head{font-size:13.5px;font-weight:600}
+@media (prefers-color-scheme:dark){.fg{fill:#e8edf1}.muted{fill:#9aa7b3}.stroke{stroke:#e8edf1}.stroke-muted{stroke:#9aa7b3}.rule{stroke:#2a3642}.box{fill:#161e26;stroke:#e8edf1;stroke-width:1.2}.bg{fill:#0f151b}.c1{fill:#3987e5}.s1{stroke:#3987e5}.c2{fill:#d95926}.s2{stroke:#d95926}.c3{fill:#199e70}.s3{stroke:#199e70}}
+</style>
+<text x="0" y="16" class="fg t-head">Hours to double in volume</text>
+<text x="142" y="47.0" text-anchor="end" class="fg">cold kitchen</text>
+<rect x="150" y="34" width="430" height="18" rx="3" class="c1"/>
+<text x="586" y="47.0" class="muted">14 h</text>
+<text x="142" y="73.0" text-anchor="end" class="fg">warm kitchen</text>
+<rect x="150" y="60" width="184" height="18" rx="3" class="c2"/>
+<text x="340" y="73.0" class="muted">6</text>
+<text x="142" y="99.0" text-anchor="end" class="fg">proofing box</text>
+<rect x="150" y="86" width="123" height="18" rx="3" class="c3"/>
+<text x="279" y="99.0" class="muted">4</text>
+</svg>
