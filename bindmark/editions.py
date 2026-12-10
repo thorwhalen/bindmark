@@ -354,10 +354,14 @@ def _render(nodes: list, actions: dict, fmt: str, notes: list) -> list:
         if action == "collapse" and fmt == "html":
             _blank(out)
             out += [
-                f'<details class="{" ".join(n.classes)}"{_id_attr(n)} markdown="1">',
+                f'<details class="{" ".join(n.classes)}" markdown="1">',
                 f"<summary>{escape(title or 'Details')}</summary>",
                 "",
             ]
+            if n.anchor:
+                # Inside the content, not on <details>: a browser opens a closed
+                # <details> only when a link's target is within it.
+                out += [f"<div{_id_attr(n)}></div>", ""]
             out += _render(children, actions, fmt, notes)
             _blank(out)
             out += ["</details>", ""]

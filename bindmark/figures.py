@@ -15,6 +15,8 @@ A figure is a standalone image line in a chapter::
 >>> fig = parse_figure_line('![**It holds.** One bar per year.](f.svg "Four bars."){sees="no outlier"}')
 >>> fig.id, fig.claim, fig.description, fig.sees
 ('f', 'It holds.', 'Four bars.', 'no outlier')
+>>> parse_figure_line('![**A claim.** Measured [3].](x.svg)').caption
+'**A claim.** Measured [3].'
 >>> parse_figure_line('Just text.') is None
 True
 """
@@ -33,8 +35,13 @@ from bindmark.cut import CutError, refuse_markers
 from bindmark.editions import parse_attrs
 from bindmark.source import iter_lines
 
+# Alternative text: any character but a bracket or backslash, an escape, or a
+# balanced "[...]" (a citation, a link), nested at most twice. The three branches
+# start with different characters, so matching does not backtrack.
+_PLAIN = r"[^\[\]\\]|\\."
+_ALT = rf"(?:{_PLAIN}|\[(?:{_PLAIN}|\[(?:{_PLAIN})*\])*\])*"
 IMAGE_LINE = re.compile(
-    r"""^\s*!\[(?P<alt>(?:[^\]\\]|\\.)*)\]\(\s*(?P<src>[^)\s]+)(?:\s+["'](?P<title>[^"']*)["'])?\s*\)"""
+    rf"""^\s*!\[(?P<alt>{_ALT})\]\(\s*(?P<src>[^)\s]+)(?:\s+["'](?P<title>[^"']*)["'])?\s*\)"""
     r"""\s*(?:\{(?P<attrs>[^}]*)\})?\s*$"""
 )
 _CLAIM = re.compile(r"^\s*\*\*(.+?)\*\*")
