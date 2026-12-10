@@ -1,4 +1,4 @@
-> built 2026-12-09 10:54 UTC from 5dcc058 (main) · bindmark 0.0.3. Details: build_info.json
+> built 2026-12-10 05:54 UTC from 86e7db4 (main) · bindmark 0.0.4. Details: build_info.json
 
 # index.html.md
 
@@ -59,7 +59,7 @@ Layout classes (`callout`, `pullquote`, `margin`) place and style; they never fi
 
 A folder of chapters is read in order: chapters with a numeric `order` in their front matter first, by that number, then the rest in natural name order (`ch2` before `ch10`). Files passed one by one keep the order given (`bindmark.chapter_paths` does the expansion).
 
-A link to a part the edition leaves out (an `agent-only` section, in the human edition) is dropped and its text kept, so the page carries no dead link; `lint` reports it as `dangling_anchor`. A collapsed `detail` section keeps its heading’s id, so links to it still land.
+A link to a part the edition leaves out (an `agent-only` section, in the human edition) is dropped and its text kept, so the page carries no dead link; `lint` reports it as `dangling_anchor`. A collapsed `detail` section keeps its heading’s id, so a link to it lands there and opens it (Chrome 97, Firefox 139, Safari 26.2 or later).
 
 A figure is a record: its id is the file stem (or `{#id}`), the caption’s first bold sentence is its claim and alt text, the image title is the description agents read, and `sees="..."` says what it lets the reader see without working it out. An optional `figures.yaml` beside the images adds or overrides these fields by id. A source file with the same stem (`f01.py`, `f01.dot`, …) counts as the figure’s source.
 
@@ -837,6 +837,8 @@ A figure is a standalone image line in a chapter:
 >>> fig = parse_figure_line('![**It holds.** One bar per year.](f.svg "Four bars."){sees="no outlier"}')
 >>> fig.id, fig.claim, fig.description, fig.sees
 ('f', 'It holds.', 'Four bars.', 'no outlier')
+>>> parse_figure_line('![**A claim.** Measured [3].](x.svg)').caption
+'**A claim.** Measured [3].'
 >>> parse_figure_line('Just text.') is None
 True
 ```
@@ -1611,16 +1613,18 @@ Warnings never block a build. –thresholds is a YAML file overriding the defaul
 
 # About this build
 
-This documentation was built on **2026-12-09 10:54 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93"><code>5dcc058</code></a> on branch <code>main</code>, for **bindmark 0.0.3** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 05:54 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2"><code>86e7db4</code></a> on branch <code>main</code>, for **bindmark 0.0.4** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.4) is behind the latest release on PyPI (0.0.5): `pip install bindmark` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93"><code>5dcc058cc5e7a7da110567ea4a279f56d8adae93</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2"><code>86e7db4cce07eccd7c19de8f58ae95b28f3abec2</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -1631,9 +1635,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/bindmark</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48285652932">48285652932</a>  |
+| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48482926491">48482926491</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>5dcc058cc5e7a7da110567ea4a279f56d8adae93</code> (in the history of the built commit) |
+| Event commit | <code>86e7db4cce07eccd7c19de8f58ae95b28f3abec2</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -1658,13 +1662,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/bindmark/0.0.3/">0.0.3</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/bindmark/0.0.5/">0.0.5</a>, newer than the documented version (0.0.4).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 5dcc058cc5e7a7da110567ea4a279f56d8adae93
+git checkout 86e7db4cce07eccd7c19de8f58ae95b28f3abec2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

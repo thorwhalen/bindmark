@@ -162,8 +162,10 @@ data-aria-dark="Switch to auto color mode">
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span> <span class="o">=</span> <span class="n">parse_figure_line</span><span class="p">(</span><span class="s1">'![**It holds.** One bar per year.](f.svg "Four bars."){sees="no outlier"}'</span><span class="p">)</span>
 </span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">fig</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">fig</span><span class="o">.</span><span class="n">claim</span><span class="p">,</span> <span class="n">fig</span><span class="o">.</span><span class="n">description</span><span class="p">,</span> <span class="n">fig</span><span class="o">.</span><span class="n">sees</span>
 </span><span data-line="3"><span class="go">('f', 'It holds.', 'Four bars.', 'no outlier')</span>
-</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">parse_figure_line</span><span class="p">(</span><span class="s1">'Just text.'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span data-line="5"><span class="go">True</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">parse_figure_line</span><span class="p">(</span><span class="s1">'![**A claim.** Measured [3].](x.svg)'</span><span class="p">)</span><span class="o">.</span><span class="n">caption</span>
+</span><span data-line="5"><span class="go">'**A claim.** Measured [3].'</span>
+</span><span data-line="6"><span class="gp">&gt;&gt;&gt; </span><span class="n">parse_figure_line</span><span class="p">(</span><span class="s1">'Just text.'</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span data-line="7"><span class="go">True</span>
 </span></pre></div>
 </div>
 <p class="rubric">Functions</p>
@@ -350,7 +352,7 @@ several lines), or <code class="docutils literal notranslate"><span class="pre">
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=47de8214"></script>
+      <script src="../_static/documentation_options.js?v=8c5712d9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

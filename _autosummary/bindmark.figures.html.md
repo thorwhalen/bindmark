@@ -19,6 +19,8 @@ A figure is a standalone image line in a chapter:
 >>> fig = parse_figure_line('![**It holds.** One bar per year.](f.svg "Four bars."){sees="no outlier"}')
 >>> fig.id, fig.claim, fig.description, fig.sees
 ('f', 'It holds.', 'Four bars.', 'no outlier')
+>>> parse_figure_line('![**A claim.** Measured [3].](x.svg)').caption
+'**A claim.** Measured [3].'
 >>> parse_figure_line('Just text.') is None
 True
 ```

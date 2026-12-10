@@ -55,7 +55,7 @@ Layout classes (`callout`, `pullquote`, `margin`) place and style; they never fi
 
 A folder of chapters is read in order: chapters with a numeric `order` in their front matter first, by that number, then the rest in natural name order (`ch2` before `ch10`). Files passed one by one keep the order given (`bindmark.chapter_paths` does the expansion).
 
-A link to a part the edition leaves out (an `agent-only` section, in the human edition) is dropped and its text kept, so the page carries no dead link; `lint` reports it as `dangling_anchor`. A collapsed `detail` section keeps its heading’s id, so links to it still land.
+A link to a part the edition leaves out (an `agent-only` section, in the human edition) is dropped and its text kept, so the page carries no dead link; `lint` reports it as `dangling_anchor`. A collapsed `detail` section keeps its heading’s id, so a link to it lands there and opens it (Chrome 97, Firefox 139, Safari 26.2 or later).
 
 A figure is a record: its id is the file stem (or `{#id}`), the caption’s first bold sentence is its claim and alt text, the image title is the description agents read, and `sees="..."` says what it lets the reader see without working it out. An optional `figures.yaml` beside the images adds or overrides these fields by id. A source file with the same stem (`f01.py`, `f01.dot`, …) counts as the figure’s source.
 

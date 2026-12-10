@@ -179,7 +179,7 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p>A folder of chapters is read in order: chapters with a numeric <code class="docutils literal notranslate"><span class="pre">order</span></code> in their front matter first, by that number, then the rest in natural name order (<code class="docutils literal notranslate"><span class="pre">ch2</span></code> before <code class="docutils literal notranslate"><span class="pre">ch10</span></code>). Files passed one by one keep the order given (<code class="docutils literal notranslate"><span class="pre">bindmark.chapter_paths</span></code> does the expansion).</p>
-<p>A link to a part the edition leaves out (an <code class="docutils literal notranslate"><span class="pre">agent-only</span></code> section, in the human edition) is dropped and its text kept, so the page carries no dead link; <code class="docutils literal notranslate"><span class="pre">lint</span></code> reports it as <code class="docutils literal notranslate"><span class="pre">dangling_anchor</span></code>. A collapsed <code class="docutils literal notranslate"><span class="pre">detail</span></code> section keeps its heading’s id, so links to it still land.</p>
+<p>A link to a part the edition leaves out (an <code class="docutils literal notranslate"><span class="pre">agent-only</span></code> section, in the human edition) is dropped and its text kept, so the page carries no dead link; <code class="docutils literal notranslate"><span class="pre">lint</span></code> reports it as <code class="docutils literal notranslate"><span class="pre">dangling_anchor</span></code>. A collapsed <code class="docutils literal notranslate"><span class="pre">detail</span></code> section keeps its heading’s id, so a link to it lands there and opens it (Chrome 97, Firefox 139, Safari 26.2 or later).</p>
 <p>A figure is a record: its id is the file stem (or <code class="docutils literal notranslate"><span class="pre">{#id}</span></code>), the caption’s first bold sentence is its claim and alt text, the image title is the description agents read, and <code class="docutils literal notranslate"><span class="pre">sees=&quot;...&quot;</span></code> says what it lets the reader see without working it out. An optional <code class="docutils literal notranslate"><span class="pre">figures.yaml</span></code> beside the images adds or overrides these fields by id. A source file with the same stem (<code class="docutils literal notranslate"><span class="pre">f01.py</span></code>, <code class="docutils literal notranslate"><span class="pre">f01.dot</span></code>, …) counts as the figure’s source.</p>
 </section>
 <section id="output-layout">
@@ -289,7 +289,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-09 10:54 UTC from <a href="https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93">5dcc058</a> (main) · bindmark 0.0.3 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-10 05:54 UTC from <a href="https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2">86e7db4</a> (main) · bindmark 0.0.4 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -324,7 +324,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=47de8214"></script>
+      <script src="_static/documentation_options.js?v=8c5712d9"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-09T10:54:17Z",
+  "built_at": "2026-12-10T05:54:24Z",
   "package": {
     "name": "bindmark",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "display_name": "bindmark",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "5dcc058cc5e7a7da110567ea4a279f56d8adae93",
-    "short_commit": "5dcc058",
+    "commit": "86e7db4cce07eccd7c19de8f58ae95b28f3abec2",
+    "short_commit": "86e7db4",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/bindmark",
-    "commit_url": "https://github.com/thorwhalen/bindmark/commit/5dcc058cc5e7a7da110567ea4a279f56d8adae93",
+    "commit_url": "https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/bindmark",
-    "sha": "5dcc058cc5e7a7da110567ea4a279f56d8adae93",
+    "sha": "86e7db4cce07eccd7c19de8f58ae95b28f3abec2",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48285652932",
-    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/48285652932",
+    "run_id": "48482926491",
+    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/48482926491",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.3",
-    "relation": "same",
+    "latest": "0.0.5",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 5dcc058cc5e7a7da110567ea4a279f56d8adae93\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 86e7db4cce07eccd7c19de8f58ae95b28f3abec2\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.4) is behind the latest release on PyPI (0.0.5): `pip install bindmark` gives newer code than these docs describe."
+    ]
   }
 }

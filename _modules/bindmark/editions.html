@@ -506,82 +506,86 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="354">        <span class="k">if</span> <span class="n">action</span> <span class="o">==</span> <span class="s2">"collapse"</span> <span class="ow">and</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"html"</span><span class="p">:</span>
 </span><span data-line="355">            <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
 </span><span data-line="356">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span>
-</span><span data-line="357">                <span class="sa">f</span><span class="s1">'&lt;details class="</span><span class="si">{</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">classes</span><span class="p">)</span><span class="si">}</span><span class="s1">"</span><span class="si">{</span><span class="n">_id_attr</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s1"> markdown="1"&gt;'</span><span class="p">,</span>
+</span><span data-line="357">                <span class="sa">f</span><span class="s1">'&lt;details class="</span><span class="si">{</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">classes</span><span class="p">)</span><span class="si">}</span><span class="s1">" markdown="1"&gt;'</span><span class="p">,</span>
 </span><span data-line="358">                <span class="sa">f</span><span class="s2">"&lt;summary&gt;</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">title</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'Details'</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;/summary&gt;"</span><span class="p">,</span>
 </span><span data-line="359">                <span class="s2">""</span><span class="p">,</span>
 </span><span data-line="360">            <span class="p">]</span>
-</span><span data-line="361">            <span class="n">out</span> <span class="o">+=</span> <span class="n">_render</span><span class="p">(</span><span class="n">children</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
-</span><span data-line="362">            <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span data-line="363">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"&lt;/details&gt;"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
-</span><span data-line="364">            <span class="k">continue</span>
-</span><span data-line="365">        <span class="n">inner</span> <span class="o">=</span> <span class="n">_render</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">children</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
-</span><span data-line="366">        <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"section"</span><span class="p">:</span>
-</span><span data-line="367">            <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
-</span><span data-line="368">        <span class="k">elif</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"html"</span><span class="p">:</span>
-</span><span data-line="369">            <span class="n">tag</span> <span class="o">=</span> <span class="s2">"aside"</span> <span class="k">if</span> <span class="s2">"margin"</span> <span class="ow">in</span> <span class="n">n</span><span class="o">.</span><span class="n">classes</span> <span class="k">else</span> <span class="s2">"div"</span>
-</span><span data-line="370">            <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span data-line="371">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span>
-</span><span data-line="372">                <span class="sa">f</span><span class="s1">'&lt;</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s1"> class="</span><span class="si">{</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">classes</span><span class="p">)</span><span class="si">}</span><span class="s1">"</span><span class="si">{</span><span class="n">_id_attr</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s1"> markdown="1"&gt;'</span><span class="p">,</span>
-</span><span data-line="373">                <span class="s2">""</span><span class="p">,</span>
-</span><span data-line="374">            <span class="p">]</span>
-</span><span data-line="375">            <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
-</span><span data-line="376">                <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s1">'&lt;p class="block-title"&gt;</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">title</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/p&gt;'</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
-</span><span data-line="377">            <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
-</span><span data-line="378">            <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span data-line="379">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"&lt;/</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">&gt;"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
-</span><span data-line="380">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="381">            <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
-</span><span data-line="382">                <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span data-line="383">                <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">**"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
-</span><span data-line="384">            <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
-</span><span data-line="385">    <span class="k">return</span> <span class="n">out</span>
-</span><span data-line="386">
-</span><span data-line="387">
-</span><span data-line="388"><span class="k">def</span><span class="w"> </span><span class="nf">_notes_section</span><span class="p">(</span><span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-</span><span data-line="389">    <span class="k">if</span> <span class="ow">not</span> <span class="n">notes</span><span class="p">:</span>
-</span><span data-line="390">        <span class="k">return</span> <span class="p">[]</span>
-</span><span data-line="391">    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"## Notes {#notes}"</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"html"</span> <span class="k">else</span> <span class="s2">"## Notes"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
-</span><span data-line="392">    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">inner</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">:</span>
-</span><span data-line="393">        <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"### </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2"> </span><span class="se">{{</span><span class="s2">#note-</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"html"</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"### </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
-</span><span data-line="394">        <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
-</span><span data-line="395">        <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span data-line="396">    <span class="k">return</span> <span class="n">out</span>
-</span><span data-line="397">
-</span><span data-line="398">
+</span><span data-line="361">            <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">anchor</span><span class="p">:</span>
+</span><span data-line="362">                <span class="c1"># Inside the content, not on &lt;details&gt;: a browser opens a closed</span>
+</span><span data-line="363">                <span class="c1"># &lt;details&gt; only when a link's target is within it.</span>
+</span><span data-line="364">                <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"&lt;div</span><span class="si">{</span><span class="n">_id_attr</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s2">&gt;&lt;/div&gt;"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span data-line="365">            <span class="n">out</span> <span class="o">+=</span> <span class="n">_render</span><span class="p">(</span><span class="n">children</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
+</span><span data-line="366">            <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="367">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"&lt;/details&gt;"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span data-line="368">            <span class="k">continue</span>
+</span><span data-line="369">        <span class="n">inner</span> <span class="o">=</span> <span class="n">_render</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">children</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
+</span><span data-line="370">        <span class="k">if</span> <span class="n">n</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="s2">"section"</span><span class="p">:</span>
+</span><span data-line="371">            <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
+</span><span data-line="372">        <span class="k">elif</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"html"</span><span class="p">:</span>
+</span><span data-line="373">            <span class="n">tag</span> <span class="o">=</span> <span class="s2">"aside"</span> <span class="k">if</span> <span class="s2">"margin"</span> <span class="ow">in</span> <span class="n">n</span><span class="o">.</span><span class="n">classes</span> <span class="k">else</span> <span class="s2">"div"</span>
+</span><span data-line="374">            <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="375">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span>
+</span><span data-line="376">                <span class="sa">f</span><span class="s1">'&lt;</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s1"> class="</span><span class="si">{</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">classes</span><span class="p">)</span><span class="si">}</span><span class="s1">"</span><span class="si">{</span><span class="n">_id_attr</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="si">}</span><span class="s1"> markdown="1"&gt;'</span><span class="p">,</span>
+</span><span data-line="377">                <span class="s2">""</span><span class="p">,</span>
+</span><span data-line="378">            <span class="p">]</span>
+</span><span data-line="379">            <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
+</span><span data-line="380">                <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s1">'&lt;p class="block-title"&gt;</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">title</span><span class="p">)</span><span class="si">}</span><span class="s1">&lt;/p&gt;'</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span data-line="381">            <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
+</span><span data-line="382">            <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="383">            <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"&lt;/</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">&gt;"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span data-line="384">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="385">            <span class="k">if</span> <span class="n">title</span><span class="p">:</span>
+</span><span data-line="386">                <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="387">                <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">**"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span data-line="388">            <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
+</span><span data-line="389">    <span class="k">return</span> <span class="n">out</span>
+</span><span data-line="390">
+</span><span data-line="391">
+</span><span data-line="392"><span class="k">def</span><span class="w"> </span><span class="nf">_notes_section</span><span class="p">(</span><span class="n">notes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span data-line="393">    <span class="k">if</span> <span class="ow">not</span> <span class="n">notes</span><span class="p">:</span>
+</span><span data-line="394">        <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="395">    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"## Notes {#notes}"</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"html"</span> <span class="k">else</span> <span class="s2">"## Notes"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span data-line="396">    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">inner</span> <span class="ow">in</span> <span class="n">notes</span><span class="p">:</span>
+</span><span data-line="397">        <span class="n">out</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"### </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2"> </span><span class="se">{{</span><span class="s2">#note-</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">fmt</span> <span class="o">==</span> <span class="s2">"html"</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"### </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">t</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span>
+</span><span data-line="398">        <span class="n">out</span> <span class="o">+=</span> <span class="n">inner</span>
+</span><span data-line="399">        <span class="n">_blank</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="400">    <span class="k">return</span> <span class="n">out</span>
+</span><span data-line="401">
+</span><span data-line="402">
 <div class="viewcode-block" id="render_blocks">
 <a class="viewcode-back" href="../../_autosummary/bindmark.editions.html#bindmark.render_blocks">[docs]</a>
-</span><span data-line="399"><span class="k">def</span><span class="w"> </span><span class="nf">render_blocks</span><span class="p">(</span><span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"html"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="400"><span class="w">    </span><span class="sd">"""Render parsed blocks to Markdown for an edition's ``actions``.</span>
-</span><span data-line="401">
-</span><span data-line="402"><span class="sd">    ``fmt='html'`` writes Markdown meant for the HTML build (``&lt;details&gt;`` and wrapper</span>
-</span><span data-line="403"><span class="sd">    divs with ``markdown="1"``); ``fmt='markdown'`` writes plain Markdown (no wrappers,</span>
-</span><span data-line="404"><span class="sd">    collapse means inline).</span>
-</span><span data-line="405"><span class="sd">    """</span>
-</span><span data-line="406">    <span class="k">if</span> <span class="n">fmt</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">FORMATS</span><span class="p">:</span>
-</span><span data-line="407">        <span class="k">raise</span> <span class="n">EditionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown format </span><span class="si">{</span><span class="n">fmt</span><span class="si">!r}</span><span class="s2"> (known: </span><span class="si">{</span><span class="n">FORMATS</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
-</span><span data-line="408">    <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="409">    <span class="n">lines</span> <span class="o">=</span> <span class="n">_render</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
-</span><span data-line="410">    <span class="n">lines</span> <span class="o">+=</span> <span class="n">_notes_section</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="n">fmt</span><span class="p">)</span>
-</span><span data-line="411">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span></div>
+</span><span data-line="403"><span class="k">def</span><span class="w"> </span><span class="nf">render_blocks</span><span class="p">(</span><span class="n">nodes</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">actions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">fmt</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"html"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="404"><span class="w">    </span><span class="sd">"""Render parsed blocks to Markdown for an edition's ``actions``.</span>
+</span><span data-line="405">
+</span><span data-line="406"><span class="sd">    ``fmt='html'`` writes Markdown meant for the HTML build (``&lt;details&gt;`` and wrapper</span>
+</span><span data-line="407"><span class="sd">    divs with ``markdown="1"``); ``fmt='markdown'`` writes plain Markdown (no wrappers,</span>
+</span><span data-line="408"><span class="sd">    collapse means inline).</span>
+</span><span data-line="409"><span class="sd">    """</span>
+</span><span data-line="410">    <span class="k">if</span> <span class="n">fmt</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">FORMATS</span><span class="p">:</span>
+</span><span data-line="411">        <span class="k">raise</span> <span class="n">EditionError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unknown format </span><span class="si">{</span><span class="n">fmt</span><span class="si">!r}</span><span class="s2"> (known: </span><span class="si">{</span><span class="n">FORMATS</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+</span><span data-line="412">    <span class="n">notes</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="413">    <span class="n">lines</span> <span class="o">=</span> <span class="n">_render</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="p">,</span> <span class="n">notes</span><span class="p">)</span>
+</span><span data-line="414">    <span class="n">lines</span> <span class="o">+=</span> <span class="n">_notes_section</span><span class="p">(</span><span class="n">notes</span><span class="p">,</span> <span class="n">fmt</span><span class="p">)</span>
+</span><span data-line="415">    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span></div>
 
-</span><span data-line="412">
-</span><span data-line="413">
+</span><span data-line="416">
+</span><span data-line="417">
 <div class="viewcode-block" id="select_edition">
 <a class="viewcode-back" href="../../_autosummary/bindmark.editions.html#bindmark.select_edition">[docs]</a>
-</span><span data-line="414"><span class="k">def</span><span class="w"> </span><span class="nf">select_edition</span><span class="p">(</span>
-</span><span data-line="415">    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="416">    <span class="n">edition</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"human"</span><span class="p">,</span>
-</span><span data-line="417">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="418">    <span class="n">editions</span><span class="p">:</span> <span class="n">EditionsSpec</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="419">    <span class="n">fmt</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"html"</span><span class="p">,</span>
-</span><span data-line="420">    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"&lt;text&gt;"</span><span class="p">,</span>
-</span><span data-line="421"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="422"><span class="w">    </span><span class="sd">"""Return the Markdown of ``text`` as ``edition`` (an edition or a named output) sees it."""</span>
-</span><span data-line="423">    <span class="n">cfg</span> <span class="o">=</span> <span class="n">load_editions</span><span class="p">(</span><span class="n">editions</span><span class="p">)</span>
-</span><span data-line="424">    <span class="n">actions</span> <span class="o">=</span> <span class="n">resolve_actions</span><span class="p">(</span><span class="n">edition</span><span class="p">,</span> <span class="n">cfg</span><span class="p">)</span>
-</span><span data-line="425">    <span class="k">return</span> <span class="n">render_blocks</span><span class="p">(</span>
-</span><span data-line="426">        <span class="n">parse_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">editions</span><span class="o">=</span><span class="n">cfg</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">),</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="n">fmt</span>
-</span><span data-line="427">    <span class="p">)</span></div>
+</span><span data-line="418"><span class="k">def</span><span class="w"> </span><span class="nf">select_edition</span><span class="p">(</span>
+</span><span data-line="419">    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="420">    <span class="n">edition</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"human"</span><span class="p">,</span>
+</span><span data-line="421">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="422">    <span class="n">editions</span><span class="p">:</span> <span class="n">EditionsSpec</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="423">    <span class="n">fmt</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"html"</span><span class="p">,</span>
+</span><span data-line="424">    <span class="n">source</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"&lt;text&gt;"</span><span class="p">,</span>
+</span><span data-line="425"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="426"><span class="w">    </span><span class="sd">"""Return the Markdown of ``text`` as ``edition`` (an edition or a named output) sees it."""</span>
+</span><span data-line="427">    <span class="n">cfg</span> <span class="o">=</span> <span class="n">load_editions</span><span class="p">(</span><span class="n">editions</span><span class="p">)</span>
+</span><span data-line="428">    <span class="n">actions</span> <span class="o">=</span> <span class="n">resolve_actions</span><span class="p">(</span><span class="n">edition</span><span class="p">,</span> <span class="n">cfg</span><span class="p">)</span>
+</span><span data-line="429">    <span class="k">return</span> <span class="n">render_blocks</span><span class="p">(</span>
+</span><span data-line="430">        <span class="n">parse_blocks</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">editions</span><span class="o">=</span><span class="n">cfg</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span><span class="p">),</span> <span class="n">actions</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="n">fmt</span>
+</span><span data-line="431">    <span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -610,7 +614,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=47de8214"></script>
+      <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
