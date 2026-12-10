@@ -1,8 +1,13 @@
 # SPDX-License-Identifier: MIT
 """Gaps found on a first project: chapter order, anchors of left-out parts, theme CSS, colour lint."""
 
+import re
+
+import pytest
+
 from bindmark import Theme, chapter_html, chapter_paths, lint
 from bindmark.checks import foreign_colours, lint_chapter
+from bindmark.figures import parse_figure_line
 from bindmark.render import assemble_book
 from bindmark.theme import _default_css, load_theme
 
@@ -60,7 +65,11 @@ Step one.
 
 def test_detail_section_keeps_its_anchor(tmp_path):
     html = chapter_html(_write(tmp_path, "c.md", LINKS))
-    assert '<details class="detail" id="how-it-was-run"' in html
+    # inside the collapsed content, so a browser opens the section on arrival
+    assert re.search(
+        r'<details class="detail">\s*<summary>[^<]*</summary>\s*<div id="how-it-was-run"></div>',
+        html,
+    )
     assert '<a href="#how-it-was-run">how it was run</a>' in html
 
 
@@ -142,3 +151,18 @@ def test_colour_lint_ignores_text_content(tmp_path):
 def test_colour_lint_reads_style_blocks():
     svg = "<svg><style>.a{fill:#ff0000}</style><text>#00ff00</text></svg>"
     assert foreign_colours(svg, set()) == ["#ff0000"]
+
+
+@pytest.mark.parametrize(
+    "caption",
+    ["**A claim.** Measured [3].", "See [the run](#r) [1, 2]", "Nested [see [3]]."],
+)
+def test_caption_with_brackets_is_still_a_figure(caption):
+    assert parse_figure_line(f"![{caption}](x.svg)").caption == caption
+
+
+@pytest.mark.parametrize(
+    "line", ["![a](x.svg) and ![b](y.svg)", "![a ] b](x.svg)", "![a [ b](x.svg)"]
+)
+def test_unbalanced_or_two_images_are_not_a_figure(line):
+    assert parse_figure_line(line) is None

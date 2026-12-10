@@ -24,7 +24,7 @@ Options considered: two source files per chapter (they drift), attributes in the
 - Filter rules: a block with no role is included; a role maps to `include`, `exclude`, `inline`, `collapse` or `endnotes`; a class outside the vocabulary stops the build.
 - A role on a heading applies to its section, up to the next heading of the same or a higher level.
 
-- A collapsed or end-noted section keeps the id its heading would have had (on the `<details>`, or on a marker where the section stood), so links to it still land.
+- A collapsed or end-noted section keeps the id its heading would have had (on a marker inside the `<details>` content, or where the section stood), so links to it still land. Inside the content, a browser opens the closed section on arrival with no script (Chrome 97, Firefox 139, Safari 26.2); an older browser leaves it closed and may not scroll to it.
 - A link to a part an edition leaves out is dropped and its text kept, and the lint reports it (`dangling_anchor`). Pointing it at the other edition was considered and rejected: a page is shared on its own, where a relative link to another edition's file is dead too.
 
 Reopen if authors keep needing a role the vocabulary lacks (add it to the vocabulary and the mapping; the content model does not change).
