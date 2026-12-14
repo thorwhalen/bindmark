@@ -15,6 +15,8 @@ True
 
 from __future__ import annotations
 
+import math
+import numbers
 from html import escape
 from typing import Optional, Sequence
 
@@ -31,8 +33,8 @@ def series_class(series: Optional[int], *, kind: str = "fill") -> str:
     """The class for a series number: ``c1``.. for fills, ``s1``.. for strokes, ``muted`` for ``None``."""
     if series is None:
         return "muted" if kind == "fill" else "stroke-muted"
-    if not 1 <= int(series) <= len(SERIES):
-        raise ValueError(f"series must be 1..{len(SERIES)} or None, not {series!r}")
+    if isinstance(series, bool) or not isinstance(series, numbers.Integral) or not 1 <= series <= len(SERIES):
+        raise ValueError(f"series must be a whole number 1..{len(SERIES)} or None, not {series!r}")
     return f"{'c' if kind == 'fill' else 's'}{int(series)}"
 
 
@@ -42,6 +44,33 @@ def svg_open(width: int, height: int, *, title: str, theme: ThemeSpec = None) ->
         f'<svg xmlns="http://www.w3.org/2000/svg" class="{SVG_SCOPE}" viewBox="0 0 {width} {height}" '
         f'role="img" aria-label="{escape(title)}">\n{resolve_theme(theme).svg_style()}\n'
         f'<text x="0" y="16" class="fg t-head">{escape(title)}</text>'
+    )
+
+
+def _references(reference) -> list[tuple]:
+    """``reference`` as a list of ``(value, label)``: one pair or a list of pairs, checked."""
+    if reference is None:
+        return []
+    try:
+        pairs = [reference] if _is_pair(reference) else list(reference)
+    except TypeError:
+        pairs = [None]
+    if not all(_is_pair(p) for p in pairs):
+        raise ValueError(
+            f"reference must be (value, label) or a list of them, with a finite value "
+            f"of 0 or more, not {reference!r}"
+        )
+    return [(p[0], p[1]) for p in pairs]
+
+
+def _is_pair(x) -> bool:
+    return (
+        isinstance(x, (tuple, list))
+        and len(x) == 2
+        and isinstance(x[0], numbers.Real)
+        and not isinstance(x[0], bool)
+        and math.isfinite(x[0])
+        and x[0] >= 0
     )
 
 
@@ -55,13 +84,34 @@ def bar_chart(
     bar_h: int = 18,
     gap: int = 8,
     label_w: int = 150,
+    reference: Optional[Sequence] = None,
 ) -> str:
-    """Horizontal bars on one linear scale from 0: ``rows`` are ``(label, value, series)``."""
-    vmax = max((v for _, v, _ in rows), default=0) or 1
+    """Horizontal bars on one linear scale from 0: ``rows`` are ``(label, value, series)``.
+
+    ``reference`` draws a limit (a budget, a target) as a labelled vertical rule across the
+    plot, never as a bar: one ``(value, label)`` or a list of them. The scale grows to include it.
+
+    >>> svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"))
+    >>> "budget" in svg and "<line" in svg
+    True
+    """
+    references = _references(reference)
+    vmax = max([v for _, v, _ in rows] + [v for v, _ in references], default=0) or 1
     plot_w = width - label_w - 60
-    top = 34
+    top = 46 if references else 34
     h = top + len(rows) * (bar_h + gap) + 10
     out = [svg_open(width, h, title=title, theme=theme)]
+    for value, text in references:
+        x = label_w + round(value / vmax * plot_w)
+        anchor = "end" if value / vmax > 0.8 else "middle"  # a long label stays on the canvas
+        out.append(
+            f'<line x1="{x}" y1="{top - 6}" x2="{x}" y2="{h - 6}" class="stroke-muted" '
+            f'stroke-width="1.5" stroke-dasharray="4 3"/>'
+        )
+        out.append(
+            f'<text x="{x}" y="{top - 10}" text-anchor="{anchor}" class="muted t-small">'
+            f"{escape(str(text))} {value:g}</text>"
+        )
     for i, (label, v, series) in enumerate(rows):
         y = top + i * (bar_h + gap)
         w = max(2, round(v / vmax * plot_w))

@@ -21,7 +21,7 @@ bindmark.build("chapters/", title="My book", cut="public")
 - **A public cut that fails closed.** Private passages sit between `<!-- private:begin -->` and `<!-- private:end -->`; a public rewording between `<!-- public:begin -->` and `<!-- public:end -->`. An unbalanced, nested or unknown marker stops the build; a file marked `visibility: private` is never built publicly; a file with no `visibility` is refused by the public cut; markers in front matter or `figures.yaml` are refused; inlined SVGs are cut too and lose their comments, metadata and scripts; web images are refused; every file written is scanned for marker remnants.
 - **An agent edition.** One Markdown file per chapter, starting with its summary, figures described in words with a link to the image, plus `llms.txt` and `llms-full.txt`.
 - **A figure lint.** Figures per 1000 human-visible words, the longest stretch without a visual, sections without a figure, and whether each figure is a complete record. Thresholds are data and every one is an estimate; warnings never block a build.
-- **Chart helpers.** `bar_chart` and `timeline` return SVG that carries the theme's style block, so a figure looks right alone and inlined.
+- **Chart helpers.** `bar_chart` and `timeline` return SVG that carries the theme's style block, so a figure looks right alone and inlined. `bar_chart(..., reference=(value, label))` draws a limit (a budget, a target) as a dashed rule, never as a bar.
 
 ## Writing chapters
 
@@ -142,7 +142,7 @@ bindmark.apply_cut(text, cut="public", *, visibility=None, source="<text>") -> s
 bindmark.select_edition(text, edition="human", *, editions=None, fmt="html", source="<text>") -> str
 bindmark.chapter_html(chapter, *, edition="human", cut="full", theme=None, editions=None, stems=()) -> str
 bindmark.chapter_paths(paths) -> list[Path]   # files and folders, in reading order
-bindmark.bar_chart(rows, *, title, unit="", theme=None, ...) -> str
+bindmark.bar_chart(rows, *, title, unit="", theme=None, reference=None, ...) -> str
 bindmark.timeline(events, *, title, theme=None, ...) -> str
 bindmark.default_editions_text() -> str
 bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError

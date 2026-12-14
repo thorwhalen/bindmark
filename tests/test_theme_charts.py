@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: MIT
 import re
 
+import re
+import xml.etree.ElementTree as ET
+
 import pytest
 
 from bindmark import Theme, bar_chart, chapter_html, timeline
+from bindmark.charts import series_class
 from bindmark.charts import series_class
 from bindmark.theme import default_theme, load_theme, resolve_theme
 
@@ -62,3 +66,53 @@ def test_series_class():
     assert series_class(2) == "c2" and series_class(2, kind="stroke") == "s2"
     with pytest.raises(ValueError):
         series_class(9)
+
+
+def _bar_widths(svg):
+    return [int(w) for w in re.findall(r'<rect [^>]*width="(\d+)"', svg)]
+
+
+def test_bar_chart_reference_is_a_rule_not_a_bar():
+    rows = [("Rules", 0.1, 1), ("Model A", 139, 1)]
+    plain = bar_chart(rows, title="T")
+    svg = bar_chart(rows, title="T", reference=(330, "budget"))
+    assert svg.count("<rect") == plain.count("<rect") == 2
+    assert "<line" in svg and "budget 330" in svg
+    # the scale grows to include the limit: the longest bar is shorter than without it
+    assert _bar_widths(svg)[1] < _bar_widths(plain)[1]
+    # a reference at the maximum sits at the end of the plot (width 640, label_w 150, margin 60)
+    top = bar_chart(rows, title="T", reference=(330, "budget"))
+    assert 'x1="580"' in top and 'text-anchor="end"' in top
+
+
+def test_bar_chart_reference_label_is_escaped():
+    svg = bar_chart([("a", 3, 1)], title="T", reference=(2, "<b>&"))
+    ET.fromstring(svg)
+    assert "&lt;b&gt;&amp;" in svg
+
+
+def test_series_accepts_any_integral():
+    class Whole(int):  # stands in for numpy's ints, which register as numbers.Integral
+        pass
+
+    assert series_class(Whole(2)) == "c2"
+    assert series_class(2, kind="stroke") == "s2"
+
+
+def test_bar_chart_several_references():
+    svg = bar_chart([("a", 3, 1)], title="T", reference=[(2, "low"), (9, "high")])
+    assert svg.count("<line") == 2 and "low 2" in svg and "high 9" in svg
+
+
+@pytest.mark.parametrize(
+    "bad", ["x", 5, (1,), [(1, "a"), "b"], (True, "a"), (float("nan"), "a"), (float("inf"), "a"), (-5, "neg")]
+)
+def test_bar_chart_bad_reference_is_named(bad):
+    with pytest.raises(ValueError, match="reference must be"):
+        bar_chart([("a", 3, 1)], title="T", reference=bad)
+
+
+@pytest.mark.parametrize("bad", ["2", 2.5, 0, 99, True])
+def test_bad_series_names_the_range_and_the_value(bad):
+    with pytest.raises(ValueError, match=r"series must be a whole number 1\.\.\d+ or None, not "):
+        bar_chart([("a", 3, bad)], title="T")
