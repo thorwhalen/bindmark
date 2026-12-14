@@ -33,8 +33,14 @@ def series_class(series: Optional[int], *, kind: str = "fill") -> str:
     """The class for a series number: ``c1``.. for fills, ``s1``.. for strokes, ``muted`` for ``None``."""
     if series is None:
         return "muted" if kind == "fill" else "stroke-muted"
-    if isinstance(series, bool) or not isinstance(series, numbers.Integral) or not 1 <= series <= len(SERIES):
-        raise ValueError(f"series must be a whole number 1..{len(SERIES)} or None, not {series!r}")
+    if (
+        isinstance(series, bool)
+        or not isinstance(series, numbers.Integral)
+        or not 1 <= series <= len(SERIES)
+    ):
+        raise ValueError(
+            f"series must be a whole number 1..{len(SERIES)} or None, not {series!r}"
+        )
     return f"{'c' if kind == 'fill' else 's'}{int(series)}"
 
 
@@ -103,7 +109,9 @@ def bar_chart(
     out = [svg_open(width, h, title=title, theme=theme)]
     for value, text in references:
         x = label_w + round(value / vmax * plot_w)
-        anchor = "end" if value / vmax > 0.8 else "middle"  # a long label stays on the canvas
+        anchor = (
+            "end" if value / vmax > 0.8 else "middle"
+        )  # a long label stays on the canvas
         out.append(
             f'<line x1="{x}" y1="{top - 6}" x2="{x}" y2="{h - 6}" class="stroke-muted" '
             f'stroke-width="1.5" stroke-dasharray="4 3"/>'
