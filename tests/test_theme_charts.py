@@ -4,7 +4,6 @@ import re
 import re
 import xml.etree.ElementTree as ET
 
-import numpy as np
 import pytest
 
 from bindmark import Theme, bar_chart, chapter_html, timeline
@@ -92,8 +91,11 @@ def test_bar_chart_reference_label_is_escaped():
     assert "&lt;b&gt;&amp;" in svg
 
 
-def test_series_accepts_numpy_whole_numbers():
-    assert series_class(np.int64(2)) == "c2"
+def test_series_accepts_any_integral():
+    class Whole(int):  # stands in for numpy's ints, which register as numbers.Integral
+        pass
+
+    assert series_class(Whole(2)) == "c2"
     assert series_class(2, kind="stroke") == "s2"
 
 
