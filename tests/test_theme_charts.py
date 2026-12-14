@@ -1,9 +1,14 @@
 # SPDX-License-Identifier: MIT
 import re
 
+import re
+import xml.etree.ElementTree as ET
+
+import numpy as np
 import pytest
 
 from bindmark import Theme, bar_chart, chapter_html, timeline
+from bindmark.charts import series_class
 from bindmark.charts import series_class
 from bindmark.theme import default_theme, load_theme, resolve_theme
 
@@ -64,6 +69,10 @@ def test_series_class():
         series_class(9)
 
 
+def _bar_widths(svg):
+    return [int(w) for w in re.findall(r'<rect [^>]*width="(\d+)"', svg)]
+
+
 def test_bar_chart_reference_is_a_rule_not_a_bar():
     rows = [("Rules", 0.1, 1), ("Model A", 139, 1)]
     plain = bar_chart(rows, title="T")
@@ -71,7 +80,21 @@ def test_bar_chart_reference_is_a_rule_not_a_bar():
     assert svg.count("<rect") == plain.count("<rect") == 2
     assert "<line" in svg and "budget 330" in svg
     # the scale grows to include the limit: the longest bar is shorter than without it
-    assert svg != plain
+    assert _bar_widths(svg)[1] < _bar_widths(plain)[1]
+    # a reference at the maximum sits at the end of the plot (width 640, label_w 150, margin 60)
+    top = bar_chart(rows, title="T", reference=(330, "budget"))
+    assert 'x1="580"' in top and 'text-anchor="end"' in top
+
+
+def test_bar_chart_reference_label_is_escaped():
+    svg = bar_chart([("a", 3, 1)], title="T", reference=(2, "<b>&"))
+    ET.fromstring(svg)
+    assert "&lt;b&gt;&amp;" in svg
+
+
+def test_series_accepts_numpy_whole_numbers():
+    assert series_class(np.int64(2)) == "c2"
+    assert series_class(2, kind="stroke") == "s2"
 
 
 def test_bar_chart_several_references():
@@ -79,7 +102,9 @@ def test_bar_chart_several_references():
     assert svg.count("<line") == 2 and "low 2" in svg and "high 9" in svg
 
 
-@pytest.mark.parametrize("bad", ["x", (1,), [(1, "a"), "b"], (True, "a")])
+@pytest.mark.parametrize(
+    "bad", ["x", 5, (1,), [(1, "a"), "b"], (True, "a"), (float("nan"), "a"), (float("inf"), "a"), (-5, "neg")]
+)
 def test_bar_chart_bad_reference_is_named(bad):
     with pytest.raises(ValueError, match="reference must be"):
         bar_chart([("a", 3, 1)], title="T", reference=bad)
