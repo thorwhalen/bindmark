@@ -125,9 +125,18 @@ Return `text` as the given cut sees it (see the module docstring for the rules).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.bar_chart(rows, , title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150)
+### bindmark.bar_chart(rows, , title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150, reference=None)
 
 Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.
+
+`reference` draws a limit (a budget, a target) as a labelled vertical rule across the
+plot, never as a bar: one `(value, label)` or a list of them. The scale grows to include it.
+
+```pycon
+>>> svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"))
+>>> "budget" in svg and "<line" in svg
+True
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

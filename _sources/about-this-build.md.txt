@@ -5,19 +5,17 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-10 05:54 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2"><code>86e7db4</code></a> on branch <code>main</code>, for **bindmark 0.0.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 15:34 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/06450e656e38996a92f18ae936f9acb88f16f86e"><code>06450e6</code></a> on branch <code>main</code>, for **bindmark 0.0.5** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.4) is behind the latest release on PyPI (0.0.5): `pip install bindmark` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2"><code>86e7db4cce07eccd7c19de8f58ae95b28f3abec2</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/bindmark/commit/06450e656e38996a92f18ae936f9acb88f16f86e"><code>06450e656e38996a92f18ae936f9acb88f16f86e</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,9 +26,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/bindmark</code> |
-| Run | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48482926491">48482926491</a> |
+| Run | <a href="https://github.com/thorwhalen/bindmark/actions/runs/49323093978">49323093978</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>86e7db4cce07eccd7c19de8f58ae95b28f3abec2</code> (in the history of the built commit) |
+| Event commit | <code>06450e656e38996a92f18ae936f9acb88f16f86e</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +53,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/bindmark/0.0.5/">0.0.5</a>, newer than the documented version (0.0.4).
+Latest release: <a href="https://pypi.org/project/bindmark/0.0.5/">0.0.5</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 86e7db4cce07eccd7c19de8f58ae95b28f3abec2
+git checkout 06450e656e38996a92f18ae936f9acb88f16f86e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

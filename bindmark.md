@@ -1,4 +1,4 @@
-> built 2026-12-10 05:54 UTC from 86e7db4 (main) · bindmark 0.0.4. Details: build_info.json
+> built 2026-12-14 15:34 UTC from 06450e6 (main) · bindmark 0.0.5. Details: build_info.json
 
 # index.html.md
 
@@ -27,7 +27,7 @@ bindmark.build("chapters/", title="My book", cut="public")
 - **A public cut that fails closed.** Private passages sit between `<!-- private:begin -->` and `<!-- private:end -->`; a public rewording between `<!-- public:begin -->` and `<!-- public:end -->`. An unbalanced, nested or unknown marker stops the build; a file marked `visibility: private` is never built publicly; a file with no `visibility` is refused by the public cut; markers in front matter or `figures.yaml` are refused; inlined SVGs are cut too and lose their comments, metadata and scripts; web images are refused; every file written is scanned for marker remnants.
 - **An agent edition.** One Markdown file per chapter, starting with its summary, figures described in words with a link to the image, plus `llms.txt` and `llms-full.txt`.
 - **A figure lint.** Figures per 1000 human-visible words, the longest stretch without a visual, sections without a figure, and whether each figure is a complete record. Thresholds are data and every one is an estimate; warnings never block a build.
-- **Chart helpers.** `bar_chart` and `timeline` return SVG that carries the theme’s style block, so a figure looks right alone and inlined.
+- **Chart helpers.** `bar_chart` and `timeline` return SVG that carries the theme’s style block, so a figure looks right alone and inlined. `bar_chart(..., reference=(value, label))` draws a limit (a budget, a target) as a dashed rule, never as a bar.
 
 ## Writing chapters
 
@@ -148,7 +148,7 @@ bindmark.apply_cut(text, cut="public", *, visibility=None, source="<text>") -> s
 bindmark.select_edition(text, edition="human", *, editions=None, fmt="html", source="<text>") -> str
 bindmark.chapter_html(chapter, *, edition="human", cut="full", theme=None, editions=None, stems=()) -> str
 bindmark.chapter_paths(paths) -> list[Path]   # files and folders, in reading order
-bindmark.bar_chart(rows, *, title, unit="", theme=None, ...) -> str
+bindmark.bar_chart(rows, *, title, unit="", theme=None, reference=None, ...) -> str
 bindmark.timeline(events, *, title, theme=None, ...) -> str
 bindmark.default_editions_text() -> str
 bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError
@@ -311,9 +311,18 @@ True
 
 An arrowhead marker for diagram lines (`marker-end="url(#arrow)"`).
 
-### bindmark.charts.bar_chart(rows, , title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150)
+### bindmark.charts.bar_chart(rows, , title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150, reference=None)
 
 Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.
+
+`reference` draws a limit (a budget, a target) as a labelled vertical rule across the
+plot, never as a bar: one `(value, label)` or a list of them. The scale grows to include it.
+
+```pycon
+>>> svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"))
+>>> "budget" in svg and "<line" in svg
+True
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -1060,9 +1069,18 @@ Return `text` as the given cut sees it (see the module docstring for the rules).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.bar_chart(rows, , title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150)
+### bindmark.bar_chart(rows, , title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150, reference=None)
 
 Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.
+
+`reference` draws a limit (a budget, a target) as a labelled vertical rule across the
+plot, never as a bar: one `(value, label)` or a list of them. The scale grows to include it.
+
+```pycon
+>>> svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"))
+>>> "budget" in svg and "<line" in svg
+True
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -1613,18 +1631,16 @@ Warnings never block a build. –thresholds is a YAML file overriding the defaul
 
 # About this build
 
-This documentation was built on **2026-12-10 05:54 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2"><code>86e7db4</code></a> on branch <code>main</code>, for **bindmark 0.0.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 15:34 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/06450e656e38996a92f18ae936f9acb88f16f86e"><code>06450e6</code></a> on branch <code>main</code>, for **bindmark 0.0.5** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.4) is behind the latest release on PyPI (0.0.5): `pip install bindmark` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/86e7db4cce07eccd7c19de8f58ae95b28f3abec2"><code>86e7db4cce07eccd7c19de8f58ae95b28f3abec2</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/06450e656e38996a92f18ae936f9acb88f16f86e"><code>06450e656e38996a92f18ae936f9acb88f16f86e</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -1635,9 +1651,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/bindmark</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/48482926491">48482926491</a>  |
+| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/49323093978">49323093978</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>86e7db4cce07eccd7c19de8f58ae95b28f3abec2</code> (in the history of the built commit) |
+| Event commit | <code>06450e656e38996a92f18ae936f9acb88f16f86e</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -1662,13 +1678,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/bindmark/0.0.5/">0.0.5</a>, newer than the documented version (0.0.4).
+Latest release: <a href="https://pypi.org/project/bindmark/0.0.5/">0.0.5</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 86e7db4cce07eccd7c19de8f58ae95b28f3abec2
+git checkout 06450e656e38996a92f18ae936f9acb88f16f86e
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
