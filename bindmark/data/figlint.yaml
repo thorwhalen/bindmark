@@ -11,8 +11,15 @@ first_visual_within_words: 200     # a section's first visual should come within
 section_level: 2                   # headings at this level or above start a section
 count_only_purposeful: false       # true: count only figures with a 'sees' line
 references_headings: [References, Bibliography]
+# Page-level measures, off in the book profile (see figlint-report.yaml for values that bite).
+min_visible_words: 0               # a chapter with fewer visible words is not judged on word-based checks
+tables_and_diagrams_are_figures: false  # true: a table or a mermaid/graphviz fence counts as a figure
+lead_words_max: 45                 # the opening paragraph, at most
+visible_words_max: 600             # words on show (outside folds), at most
+page_first_visual_within_words: 250  # the page's first visual should come within this
+links_per_100_words_min: 0.7       # at least, per 100 visible words
 
-# Severity per check: error, warning, note. Warnings never block a build. The figure
+# Severity per check: error, warning, note, or off (the check does not run). Warnings never block a build. The figure
 # record checks (claim, description, reference) start as warnings on purpose, so a
 # manuscript that predates the conventions lints cleanly; raise them chapter by chapter.
 severity:
@@ -31,3 +38,7 @@ severity:
   visibility: warning
   edition: error
   dangling_anchor: warning        # an in-page link the human edition cannot reach
+  lead: off                       # the opening paragraph is too long (the report profile turns it on)
+  words_on_show: off              # too many words outside folds
+  page_first_visual: off          # no visual early enough on the page
+  links: off                      # too few links

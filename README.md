@@ -137,7 +137,7 @@ Not built in this version, and documented as later replacements: Pandoc with a L
 bindmark.build(paths, *, out_dir=None, title=None, subtitle="", summary="", cut="full",
                outputs=("chapters", "book", "agent", "print"), theme=None, editions=None,
                renderer=None) -> dict
-bindmark.lint(paths, *, thresholds=None, editions=None, theme=None) -> dict
+bindmark.lint(paths, *, thresholds=None, editions=None, theme=None, profile=None) -> dict
 bindmark.apply_cut(text, cut="public", *, visibility=None, source="<text>") -> str
 bindmark.select_edition(text, edition="human", *, editions=None, fmt="html", source="<text>") -> str
 bindmark.chapter_html(chapter, *, edition="human", cut="full", theme=None, editions=None, stems=()) -> str
@@ -148,7 +148,7 @@ bindmark.default_editions_text() -> str
 bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError
 ```
 
-`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
+`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A severity of `off` mutes a check. **`--profile report`** (`profile="report"`, thresholds in `bindmark/data/figlint-report.yaml`) measures an ordinary report or page instead of a book chapter: `<details>` blocks are folded away and counted (`folds`), tables and mermaid/graphviz fences count as figures, the book checks (`visibility`, `edition`, `dangling_anchor`) are off, and it also reports `lead_words` (the opening paragraph), `words_on_show`, `first_visual_at` and `links_per_100_words`, with thresholds, on pages of at least 250 visible words. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
 
 Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, ...) are importable from their modules.
 

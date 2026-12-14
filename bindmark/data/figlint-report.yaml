@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# bindmark figure lint, "report" profile: laid over figlint.yaml for an ordinary report or
+# page that is meant to read at a glance, not a book chapter. Every number is an estimate.
+# Select it with `bindmark lint --profile report FILE`.
+
+min_visible_words: 250             # a shorter page is not judged on the word-based checks
+tables_and_diagrams_are_figures: true
+lead_words_max: 45                 # the opening paragraph
+page_first_visual_within_words: 250
+longest_run_words: 400             # at most, with no visual
+visible_words_max: 600             # words on show outside folds
+links_per_100_words_min: 0.7
+
+severity:
+  # A page has no front matter, no edition roles and no private spans.
+  visibility: off
+  edition: off
+  dangling_anchor: off
+  # The reading measures start as warnings.
+  lead: warning
+  words_on_show: warning
+  page_first_visual: warning
+  links: warning
+  # A page is one section: the per-section checks add nothing to the page checks.
+  section_without_figure: off
+  first_visual: off

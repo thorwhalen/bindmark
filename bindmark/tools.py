@@ -64,15 +64,21 @@ def lint(
     thresholds: Optional[str] = None,
     editions: Optional[str] = None,
     theme: Optional[str] = None,
+    profile: Optional[str] = None,
     as_json: bool = False,
 ):
     """Lint chapters: figure density on the human-visible words, figure records, markers, roles.
 
     Warnings never block a build. --thresholds is a YAML file overriding the defaults;
-    --theme the tokens figures may use. --as-json prints the report (ok, counts, chapters, findings).
+    --theme the tokens figures may use. --profile report measures an ordinary report or page
+    (folds, tables and diagrams as visuals, opening paragraph, links, no book checks); the
+    default is book. --as-json prints the report (ok, counts, chapters, findings).
     """
     report = _lint(
-        list(paths) or ["."], thresholds=thresholds, editions=editions, theme=theme
+        list(paths) or ["."], thresholds=thresholds,
+        editions=editions,
+        theme=theme,
+        profile=profile,
     )
     return report if as_json else format_report(report)
 

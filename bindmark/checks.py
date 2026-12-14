@@ -5,7 +5,12 @@ Counts are taken on the **human-visible words** of a chapter: the human edition'
 without collapsed ``detail`` blocks, code, table cells, captions, comments and the
 reference list. The checks and their severities (``error``, ``warning``, ``note``) come
 from a thresholds mapping (``data/figlint.yaml`` by default); every number in it is an
-estimate to calibrate on real chapters. Warnings never block a build.
+estimate to calibrate on real chapters. Warnings never block a build. A severity of
+``off`` mutes a check. A **profile** is a set of thresholds laid over the defaults:
+``book`` (the defaults) for chapters, ``report`` (``data/figlint-report.yaml``) for an
+ordinary report or page, which has no front matter or edition roles, counts tables and
+diagram fences as visuals, folds ``<details>`` away, and also measures the opening
+paragraph (``lead_words``), the words on show, the links and the first visual.
 
 The lint also reports, without raising, what would stop a build: broken cut markers,
 an unknown block class, a missing figure file; and an in-page link the human edition
@@ -64,10 +69,16 @@ from bindmark.source import PathLike, chapter_paths, iter_lines, read_chapter
 from bindmark.theme import ThemeSpec, resolve_theme
 
 SEVERITIES = ("error", "warning", "note")
+MUTED = "off"  # a severity that switches a check off
+PROFILES = ("book", "report")
+_DIAGRAM_FENCES = {"mermaid", "dot", "graphviz", "plantuml", "d2"}
 VISUAL_LAYOUT = ("callout", "pullquote", "margin")
 ThresholdsSpec = Union[Mapping, str, Path, None]
 
 _WORD = re.compile(r"[^\W_][\w'’-]*")
+_FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+_LINK = re.compile(r"(?<!!)\[[^\]]*\]\([^)]+\)")
+_HTML_LINK = re.compile(r"<a\s[^>]*href=", re.I)
 
 
 @lru_cache(maxsize=1)
@@ -77,9 +88,44 @@ def _default_thresholds_text() -> str:
     )
 
 
-def load_thresholds(thresholds: ThresholdsSpec = None) -> dict:
-    """The lint thresholds: package defaults, updated by a mapping or a YAML file (``severity`` merges)."""
-    cfg = yaml.safe_load(_default_thresholds_text())
+def _merge_thresholds(cfg: dict, extra: dict) -> dict:
+    """``cfg`` updated by ``extra``; the ``severity`` tables merge, and every severity is checked."""
+    extra = dict(extra)
+    severity = {**cfg["severity"], **(extra.pop("severity", None) or {})}
+    # YAML 1.1 reads a bare ``off`` as False: that is the muted severity
+    severity = {k: MUTED if v is False else v for k, v in severity.items()}
+    bad = {k: v for k, v in severity.items() if v not in (*SEVERITIES, MUTED)}
+    if bad:
+        raise ValueError(
+            f"unknown lint severities {bad} (known: {(*SEVERITIES, MUTED)})"
+        )
+    cfg.update(extra)
+    cfg["severity"] = severity
+    return cfg
+
+
+def load_thresholds(
+    thresholds: ThresholdsSpec = None, *, profile: Optional[str] = None
+) -> dict:
+    """The lint thresholds: package defaults, a profile, then a mapping or a YAML file (``severity`` merges).
+
+    ``profile`` is ``None`` or ``"book"`` (the defaults) or ``"report"``.
+
+    >>> load_thresholds(profile="report")["severity"]["visibility"]
+    'off'
+    >>> load_thresholds()["severity"]["visibility"]
+    'warning'
+    """
+    if profile not in (None, *PROFILES):
+        raise ValueError(f"unknown lint profile {profile!r} (known: {PROFILES})")
+    cfg = _merge_thresholds({"severity": {}}, yaml.safe_load(_default_thresholds_text()))
+    if profile and profile != "book":
+        text = (
+            files("bindmark")
+            .joinpath("data", f"figlint-{profile}.yaml")
+            .read_text(encoding="utf-8")
+        )
+        cfg = _merge_thresholds(cfg, yaml.safe_load(text))
     if thresholds is None:
         return cfg
     extra = (
@@ -87,13 +133,7 @@ def load_thresholds(thresholds: ThresholdsSpec = None) -> dict:
         if isinstance(thresholds, Mapping)
         else yaml.safe_load(Path(thresholds).read_text(encoding="utf-8")) or {}
     )
-    severity = {**cfg["severity"], **(extra.pop("severity", None) or {})}
-    bad = {k: v for k, v in severity.items() if v not in SEVERITIES}
-    if bad:
-        raise ValueError(f"unknown lint severities {bad} (known: {SEVERITIES})")
-    cfg.update(extra)
-    cfg["severity"] = severity
-    return cfg
+    return _merge_thresholds(cfg, extra)
 
 
 @dataclass
@@ -201,6 +241,12 @@ class _Walk:
         self.actions, self.cfg = actions, cfg
         self.refs = {h.lower() for h in cfg["references_headings"]}
         self.words = self.figures = self.run = 0
+        self.links = self.folds = 0
+        self.fold_depth = 0
+        self.fence = None  # (char, length, is_diagram) while inside a fenced block
+        self.lead = None  # words of the opening paragraph, once it has started
+        self.lead_open = False
+        self.first_visual_at = None  # visible words before the first visual of the page
         self.longest = (0, "(intro)")
         self.section = "(intro)"
         self.sections = {"(intro)": {"words": 0, "figures": 0, "first_visual": None}}
@@ -209,6 +255,8 @@ class _Walk:
 
     def _visual(self) -> None:
         self.run = 0
+        if self.first_visual_at is None:
+            self.first_visual_at = self.words
         sec = self.sections[self.section]
         if sec["first_visual"] is None:
             sec["first_visual"] = sec["words"]
@@ -220,6 +268,7 @@ class _Walk:
             if isinstance(n, Block):
                 action = self.actions.get(n.role, "include") if n.role else "include"
                 if action in ("exclude", "collapse", "endnotes"):
+                    self.folds += action == "collapse"
                     continue
                 layout = any(c in VISUAL_LAYOUT for c in n.classes)
                 if layout:
@@ -230,13 +279,45 @@ class _Walk:
                 continue
             self.line(n)
 
+    def _fence(self, n) -> bool:
+        """Track fenced code; true for a line inside one. A diagram fence counts as a visual."""
+        if self.fence:
+            ch, size, _ = self.fence
+            if re.match(rf"^ {{0,3}}{re.escape(ch)}{{{size},}}\s*$", n.text):
+                self.fence = None
+            return True
+        m = _FENCE_OPEN.match(n.text)
+        if not m:
+            return False
+        kind = m.group(2).split()[0].lower() if m.group(2).strip() else ""
+        diagram = kind in _DIAGRAM_FENCES
+        self.fence = (m.group(1)[0], len(m.group(1)), diagram)
+        if diagram and self.cfg.get("tables_and_diagrams_are_figures"):
+            self.figures += 1
+            self.sections[self.section]["figures"] += 1
+            self._visual()
+        return True
+
+    def _fold(self, text: str) -> bool:
+        """Track ``<details>`` blocks: true for a line that is folded away or opens one."""
+        opens = len(re.findall(r"<details\b", text, re.I))
+        closes = len(re.findall(r"</details\s*>", text, re.I))
+        inside = self.fold_depth > 0 or opens > 0
+        self.folds += opens
+        self.fold_depth = max(0, self.fold_depth + opens - closes)
+        return inside
+
     def line(self, n) -> None:
         if n.code:
+            self._fence(n)
             return
         text = n.text.strip()
+        if self._fold(n.text):
+            return
         h = heading_of(n)
         if h:
             self.in_table = False
+            self.lead_open = False
             if h[1].strip().lower() in self.refs:
                 self.stopped = True
             elif h[0] <= self.cfg["section_level"]:
@@ -247,6 +328,7 @@ class _Walk:
             return
         fig = parse_figure_line(n.text)
         if fig:
+            self.lead_open = False
             if not self.cfg["count_only_purposeful"] or fig.sees:
                 self.figures += 1
                 self.sections[self.section]["figures"] += 1
@@ -255,12 +337,24 @@ class _Walk:
         if text.startswith("|"):
             if not self.in_table:
                 self._visual()
+                if self.cfg.get("tables_and_diagrams_are_figures"):
+                    self.figures += 1
+                    self.sections[self.section]["figures"] += 1
             self.in_table = True
+            self.lead_open = False
             return
         self.in_table = False
         if text.startswith("<!--"):
             return
         w = count_words(text)
+        self.links += len(_LINK.findall(n.text)) + len(_HTML_LINK.findall(n.text))
+        if text and w and self.lead is None:
+            self.lead, self.lead_open = 0, True
+        if self.lead_open:
+            if text:
+                self.lead += w
+            else:
+                self.lead_open = False
         self.words += w
         self.run += w
         self.sections[self.section]["words"] += w
@@ -274,12 +368,14 @@ def lint_chapter(
     thresholds: ThresholdsSpec = None,
     editions: EditionsSpec = None,
     theme: ThemeSpec = None,
+    profile: Optional[str] = None,
 ) -> dict:
     """Lint one chapter; return ``{'path', 'stats', 'findings'}`` as plain data.
 
-    ``theme`` gives the token colours a figure may use (the figure colour check).
+    ``theme`` gives the token colours a figure may use (the figure colour check);
+    ``profile`` is ``"book"`` (default) or ``"report"``: see the module docstring.
     """
-    cfg = load_thresholds(thresholds)
+    cfg = load_thresholds(thresholds, profile=profile)
     severity = cfg["severity"]
     colours = resolve_theme(theme).colours()
     ch = read_chapter(path)
@@ -289,9 +385,9 @@ def lint_chapter(
     def add(
         code: str, message: str, *, kind: str = "", line=None, section=None
     ) -> None:
-        findings.append(
-            Finding(code, severity[kind or code], src, line, message, section)
-        )
+        level = severity[kind or code]
+        if level != MUTED:
+            findings.append(Finding(code, level, src, line, message, section))
 
     # What would stop a build: the cut and the edition vocabulary.
     try:
@@ -387,20 +483,55 @@ def lint_chapter(
     w = _Walk(resolve_actions("human", cfg_ed), cfg)
     w.walk(nodes)
     per_k = 1000 * w.figures / w.words if w.words else None
-    if per_k is not None and per_k < cfg["figures_per_1000_words"]:
+    links_per_100 = 100 * w.links / w.words if w.words else None
+    measured = w.words >= cfg["min_visible_words"]  # a short page is not judged on density
+    if measured and per_k is not None and per_k < cfg["figures_per_1000_words"]:
         add(
             "density",
             f"{per_k:.2f} figures per 1000 visible words (target at least {cfg['figures_per_1000_words']}); "
             f"{w.figures} figures in {w.words} words",
         )
-    if w.longest[0] > cfg["longest_run_words"]:
+    if measured and w.longest[0] > cfg["longest_run_words"]:
         add(
             "longest_run",
             f"{w.longest[0]} visible words with no figure, table, callout or pull quote "
             f"(at most {cfg['longest_run_words']})",
             section=w.longest[1],
         )
+    if measured and w.lead is not None and w.lead > cfg["lead_words_max"]:
+        add(
+            "lead",
+            f"the opening paragraph is {w.lead} words (at most {cfg['lead_words_max']})",
+        )
+    if measured and w.words > cfg["visible_words_max"]:
+        add(
+            "words_on_show",
+            f"{w.words} words on show, {w.folds} folded blocks "
+            f"(at most {cfg['visible_words_max']} on show; fold the detail)",
+        )
+    lim_page = cfg["page_first_visual_within_words"]
+    if measured and w.words > lim_page and (
+        w.first_visual_at is None or w.first_visual_at > lim_page
+    ):
+        where = (
+            "no visual"
+            if w.first_visual_at is None
+            else f"first visual after {w.first_visual_at} words"
+        )
+        add("page_first_visual", f"{where} (within {lim_page} suggested)")
+    if (
+        measured
+        and links_per_100 is not None
+        and links_per_100 < cfg["links_per_100_words_min"]
+    ):
+        add(
+            "links",
+            f"{links_per_100:.2f} links per 100 visible words "
+            f"(at least {cfg['links_per_100_words_min']})",
+        )
     for name, s in w.sections.items():
+        if not measured:
+            break
         if s["figures"] == 0 and s["words"] > cfg["section_words_without_figure"]:
             add(
                 "section_without_figure",
@@ -424,6 +555,11 @@ def lint_chapter(
         "longest_run_words": w.longest[0],
         "longest_run_section": w.longest[1],
         "sections": len(w.sections),
+        "lead_words": w.lead,
+        "first_visual_at": w.first_visual_at,
+        "folds": w.folds,
+        "links": w.links,
+        "links_per_100_words": None if links_per_100 is None else round(links_per_100, 2),
     }
     return {"path": src, "stats": stats, "findings": [f.to_dict() for f in findings]}
 
@@ -434,13 +570,17 @@ def lint(
     thresholds: ThresholdsSpec = None,
     editions: EditionsSpec = None,
     theme: ThemeSpec = None,
+    profile: Optional[str] = None,
 ) -> dict:
     """Lint chapters (files or folders); return the report described in the module docstring.
 
-    ``ok`` is false when any finding has severity ``error``.
+    ``ok`` is false when any finding has severity ``error``. ``profile="report"`` measures
+    an ordinary report or page rather than a book chapter.
     """
     chapters = [
-        lint_chapter(p, thresholds=thresholds, editions=editions, theme=theme)
+        lint_chapter(
+            p, thresholds=thresholds, editions=editions, theme=theme, profile=profile
+        )
         for p in chapter_paths(paths)
     ]
     findings = [f for c in chapters for f in c["findings"]]
