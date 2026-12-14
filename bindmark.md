@@ -1,4 +1,4 @@
-> built 2026-12-14 15:34 UTC from 06450e6 (main) · bindmark 0.0.5. Details: build_info.json
+> built 2026-12-14 15:43 UTC from 5a5580a (main) · bindmark 0.0.6. Details: build_info.json
 
 # index.html.md
 
@@ -143,7 +143,7 @@ Not built in this version, and documented as later replacements: Pandoc with a L
 bindmark.build(paths, *, out_dir=None, title=None, subtitle="", summary="", cut="full",
                outputs=("chapters", "book", "agent", "print"), theme=None, editions=None,
                renderer=None) -> dict
-bindmark.lint(paths, *, thresholds=None, editions=None, theme=None) -> dict
+bindmark.lint(paths, *, thresholds=None, editions=None, theme=None, profile=None) -> dict
 bindmark.apply_cut(text, cut="public", *, visibility=None, source="<text>") -> str
 bindmark.select_edition(text, edition="human", *, editions=None, fmt="html", source="<text>") -> str
 bindmark.chapter_html(chapter, *, edition="human", cut="full", theme=None, editions=None, stems=()) -> str
@@ -154,7 +154,7 @@ bindmark.default_editions_text() -> str
 bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError
 ```
 
-`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
+`lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A severity of `off` mutes a check. **`--profile report`** (`profile="report"`, thresholds in `bindmark/data/figlint-report.yaml`) measures an ordinary report or page instead of a book chapter: `<details>` blocks are folded away and counted (`folds`; the book profile does not fold them), tables and mermaid/graphviz fences count as figures, the book checks `visibility` and `dangling_anchor` are off, and it also reports `lead_words` (the opening paragraph), `first_visual_at` and `links_per_100_words` in `stats` (and the `words_on_show` check), with thresholds, on pages of at least 250 visible words. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
 
 Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, …) are importable from their modules.
 
@@ -359,7 +359,12 @@ Counts are taken on the **human-visible words** of a chapter: the human edition�
 without collapsed `detail` blocks, code, table cells, captions, comments and the
 reference list. The checks and their severities (`error`, `warning`, `note`) come
 from a thresholds mapping (`data/figlint.yaml` by default); every number in it is an
-estimate to calibrate on real chapters. Warnings never block a build.
+estimate to calibrate on real chapters. Warnings never block a build. A severity of
+`off` mutes a check. A **profile** is a set of thresholds laid over the defaults:
+`book` (the defaults) for chapters, `report` (`data/figlint-report.yaml`) for an
+ordinary report or page, which has no front matter or edition roles, counts tables and
+diagram fences as visuals, folds `<details>` away, and also measures the opening
+paragraph (`lead_words`), the words on show, the links and the first visual.
 
 The lint also reports, without raising, what would stop a build: broken cut markers,
 an unknown block class, a missing figure file; and an in-page link the human edition
@@ -388,14 +393,14 @@ conventions must lint without a wall of errors, and a project raises them to
 
 ### Functions
 
-| [`colour_values`](_autosummary/bindmark.checks.html.md#bindmark.checks.colour_values)(svg)                             | The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.                                        |
-|-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| [`count_words`](_autosummary/bindmark.checks.html.md#bindmark.checks.count_words)(text)                              | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
-| [`foreign_colours`](_autosummary/bindmark.checks.html.md#bindmark.checks.foreign_colours)(svg, allowed)                  | Colours written in an SVG that are not theme token values (hex and `rgb()`).                                                    |
-| [`format_report`](_autosummary/bindmark.checks.html.md#bindmark.checks.format_report)(report)                          | A short text rendering of a [`lint()`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint) report, one line per finding, then a table. |
-| [`lint`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint)(paths, \*[, thresholds, editions, theme]) | Lint chapters (files or folders); return the report described in the module docstring.                                          |
-| [`lint_chapter`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint_chapter)(path, \*[, thresholds, ...])      | Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.                                                         |
-| [`load_thresholds`](_autosummary/bindmark.checks.html.md#bindmark.checks.load_thresholds)([thresholds])                  | The lint thresholds: package defaults, updated by a mapping or a YAML file (`severity` merges).                                 |
+| [`colour_values`](_autosummary/bindmark.checks.html.md#bindmark.checks.colour_values)(svg)                           | The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.                                        |
+|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`count_words`](_autosummary/bindmark.checks.html.md#bindmark.checks.count_words)(text)                            | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
+| [`foreign_colours`](_autosummary/bindmark.checks.html.md#bindmark.checks.foreign_colours)(svg, allowed)                | Colours written in an SVG that are not theme token values (hex and `rgb()`).                                                    |
+| [`format_report`](_autosummary/bindmark.checks.html.md#bindmark.checks.format_report)(report)                        | A short text rendering of a [`lint()`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint) report, one line per finding, then a table. |
+| [`lint`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint)(paths, \*[, thresholds, editions, ...]) | Lint chapters (files or folders); return the report described in the module docstring.                                          |
+| [`lint_chapter`](_autosummary/bindmark.checks.html.md#bindmark.checks.lint_chapter)(path, \*[, thresholds, ...])    | Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.                                                         |
+| [`load_thresholds`](_autosummary/bindmark.checks.html.md#bindmark.checks.load_thresholds)([thresholds, profile])       | The lint thresholds: package defaults, a profile, then a mapping or a YAML file (`severity` merges).                            |
 
 ### Classes
 
@@ -462,27 +467,38 @@ A short text rendering of a [`lint()`](_autosummary/bindmark.checks.html.md#bind
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.checks.lint(paths, , thresholds=None, editions=None, theme=None)
+### bindmark.checks.lint(paths, , thresholds=None, editions=None, theme=None, profile=None)
 
 Lint chapters (files or folders); return the report described in the module docstring.
 
-`ok` is false when any finding has severity `error`.
+`ok` is false when any finding has severity `error`. `profile="report"` measures
+an ordinary report or page rather than a book chapter.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.checks.lint_chapter(path, , thresholds=None, editions=None, theme=None)
+### bindmark.checks.lint_chapter(path, , thresholds=None, editions=None, theme=None, profile=None)
 
 Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.
 
-`theme` gives the token colours a figure may use (the figure colour check).
+`theme` gives the token colours a figure may use (the figure colour check);
+`profile` is `"book"` (default) or `"report"`: see the module docstring.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.checks.load_thresholds(thresholds=None)
+### bindmark.checks.load_thresholds(thresholds=None, , profile=None)
 
-The lint thresholds: package defaults, updated by a mapping or a YAML file (`severity` merges).
+The lint thresholds: package defaults, a profile, then a mapping or a YAML file (`severity` merges).
+
+`profile` is `None` or `"book"` (the defaults) or `"report"`.
+
+```pycon
+>>> load_thresholds(profile="report")["severity"]["visibility"]
+'off'
+>>> load_thresholds()["severity"]["visibility"]
+'warning'
+```
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -964,7 +980,7 @@ The names below are the consumer API; everything else is importable from its mod
 
 | [`build`](_autosummary/bindmark.html.md#bindmark.build)(paths, \*[, out_dir, title, subtitle, ...])   | Build the requested `outputs` of a book into `out_dir` (see the module docstring).     |
 |------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| [`lint`](_autosummary/bindmark.html.md#bindmark.lint)(paths, \*[, thresholds, editions, theme])      | Lint chapters (files or folders); return the report described in the module docstring. |
+| [`lint`](_autosummary/bindmark.html.md#bindmark.lint)(paths, \*[, thresholds, editions, ...])        | Lint chapters (files or folders); return the report described in the module docstring. |
 | [`apply_cut`](_autosummary/bindmark.html.md#bindmark.apply_cut)(text[, cut, visibility, source])          | Return `text` as the given cut sees it (see the module docstring for the rules).       |
 | [`select_edition`](_autosummary/bindmark.html.md#bindmark.select_edition)(text[, edition, editions, ...])      | Return the Markdown of `text` as `edition` (an edition or a named output) sees it.     |
 | [`chapter_html`](_autosummary/bindmark.html.md#bindmark.chapter_html)(chapter, \*[, edition, cut, ...])      | One chapter as a full HTML page.                                                       |
@@ -1124,11 +1140,12 @@ The package’s default `editions.yaml`, as text: a starting point for a project
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.lint(paths, , thresholds=None, editions=None, theme=None)
+### bindmark.lint(paths, , thresholds=None, editions=None, theme=None, profile=None)
 
 Lint chapters (files or folders); return the report described in the module docstring.
 
-`ok` is false when any finding has severity `error`.
+`ok` is false when any finding has severity `error`. `profile="report"` measures
+an ordinary report or page rather than a book chapter.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -1617,12 +1634,14 @@ Print (or write to –out) one chapter as the given cut sees it: front matter ke
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.tools.lint(\*paths, thresholds=None, editions=None, theme=None, as_json=False)
+### bindmark.tools.lint(\*paths, thresholds=None, editions=None, theme=None, profile=None, as_json=False)
 
 Lint chapters: figure density on the human-visible words, figure records, markers, roles.
 
 Warnings never block a build. –thresholds is a YAML file overriding the defaults;
-–theme the tokens figures may use. –as-json prints the report (ok, counts, chapters, findings).
+–theme the tokens figures may use. –profile report measures an ordinary report or page
+(folds, tables and diagrams as visuals, opening paragraph, links, no book checks); the
+default is book. –as-json prints the report (ok, counts, chapters, findings).
 
 
 # about-this-build.html.md
@@ -1631,7 +1650,7 @@ Warnings never block a build. –thresholds is a YAML file overriding the defaul
 
 # About this build
 
-This documentation was built on **2026-12-14 15:34 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/06450e656e38996a92f18ae936f9acb88f16f86e"><code>06450e6</code></a> on branch <code>main</code>, for **bindmark 0.0.5** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 15:43 UTC** from commit <a href="https://github.com/thorwhalen/bindmark/commit/5a5580a440d23162bb1c10e4b869f8d3a7d1770f"><code>5a5580a</code></a> on branch <code>main</code>, for **bindmark 0.0.6** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1640,7 +1659,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                            |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/06450e656e38996a92f18ae936f9acb88f16f86e"><code>06450e656e38996a92f18ae936f9acb88f16f86e</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/bindmark/commit/5a5580a440d23162bb1c10e4b869f8d3a7d1770f"><code>5a5580a440d23162bb1c10e4b869f8d3a7d1770f</code></a> |
 | Branch              | <code>main</code>                                                                                                                                          |
 | Tags at this commit | none                                                                                                                                                       |
 | Working tree        | clean                                                                                                                                                      |
@@ -1651,9 +1670,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/bindmark</code>                                                           |
-| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/49323093978">49323093978</a>  |
+| Run          | <a href="https://github.com/thorwhalen/bindmark/actions/runs/49325040707">49325040707</a>  |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>06450e656e38996a92f18ae936f9acb88f16f86e</code> (in the history of the built commit) |
+| Event commit | <code>5a5580a440d23162bb1c10e4b869f8d3a7d1770f</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -1678,13 +1697,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/bindmark/0.0.5/">0.0.5</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/bindmark/0.0.6/">0.0.6</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 06450e656e38996a92f18ae936f9acb88f16f86e
+git checkout 5a5580a440d23162bb1c10e4b869f8d3a7d1770f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

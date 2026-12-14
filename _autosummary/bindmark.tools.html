@@ -183,10 +183,12 @@ CSS file; –editions an editions.yaml. Output goes to build/&lt;cut&gt;/&lt;edi
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bindmark.tools.lint">
-<span class="sig-prename descclassname"><span class="pre">bindmark.tools.</span></span><span class="sig-name descname"><span class="pre">lint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">paths</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_json</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/tools.html#lint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.tools.lint" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bindmark.tools.</span></span><span class="sig-name descname"><span class="pre">lint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">paths</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">profile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_json</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/tools.html#lint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.tools.lint" title="Link to this definition">#</a></dt>
 <dd><p>Lint chapters: figure density on the human-visible words, figure records, markers, roles.</p>
 <p>Warnings never block a build. –thresholds is a YAML file overriding the defaults;
-–theme the tokens figures may use. –as-json prints the report (ok, counts, chapters, findings).</p>
+–theme the tokens figures may use. –profile report measures an ordinary report or page
+(folds, tables and diagrams as visuals, opening paragraph, links, no book checks); the
+default is book. –as-json prints the report (ok, counts, chapters, findings).</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -225,7 +227,7 @@ CSS file; –editions an editions.yaml. Output goes to build/&lt;cut&gt;/&lt;edi
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=282f96c0"></script>
+      <script src="../_static/documentation_options.js?v=1fd71caa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -6,7 +6,12 @@ Counts are taken on the **human-visible words** of a chapter: the human editionâ
 without collapsed `detail` blocks, code, table cells, captions, comments and the
 reference list. The checks and their severities (`error`, `warning`, `note`) come
 from a thresholds mapping (`data/figlint.yaml` by default); every number in it is an
-estimate to calibrate on real chapters. Warnings never block a build.
+estimate to calibrate on real chapters. Warnings never block a build. A severity of
+`off` mutes a check. A **profile** is a set of thresholds laid over the defaults:
+`book` (the defaults) for chapters, `report` (`data/figlint-report.yaml`) for an
+ordinary report or page, which has no front matter or edition roles, counts tables and
+diagram fences as visuals, folds `<details>` away, and also measures the opening
+paragraph (`lead_words`), the words on show, the links and the first visual.
 
 The lint also reports, without raising, what would stop a build: broken cut markers,
 an unknown block class, a missing figure file; and an in-page link the human edition
@@ -35,14 +40,14 @@ conventions must lint without a wall of errors, and a project raises them to
 
 ### Functions
 
-| [`colour_values`](#bindmark.checks.colour_values)(svg)                             | The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.                                        |
-|-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| [`count_words`](#bindmark.checks.count_words)(text)                              | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
-| [`foreign_colours`](#bindmark.checks.foreign_colours)(svg, allowed)                  | Colours written in an SVG that are not theme token values (hex and `rgb()`).                                                    |
-| [`format_report`](#bindmark.checks.format_report)(report)                          | A short text rendering of a [`lint()`](#bindmark.checks.lint) report, one line per finding, then a table. |
-| [`lint`](#bindmark.checks.lint)(paths, \*[, thresholds, editions, theme]) | Lint chapters (files or folders); return the report described in the module docstring.                                          |
-| [`lint_chapter`](#bindmark.checks.lint_chapter)(path, \*[, thresholds, ...])      | Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.                                                         |
-| [`load_thresholds`](#bindmark.checks.load_thresholds)([thresholds])                  | The lint thresholds: package defaults, updated by a mapping or a YAML file (`severity` merges).                                 |
+| [`colour_values`](#bindmark.checks.colour_values)(svg)                           | The places an SVG states a colour: colour attributes, `style` attributes, `<style>` CSS.                                        |
+|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`count_words`](#bindmark.checks.count_words)(text)                            | Words of prose in a Markdown line, ignoring link targets and HTML tags.                                                         |
+| [`foreign_colours`](#bindmark.checks.foreign_colours)(svg, allowed)                | Colours written in an SVG that are not theme token values (hex and `rgb()`).                                                    |
+| [`format_report`](#bindmark.checks.format_report)(report)                        | A short text rendering of a [`lint()`](#bindmark.checks.lint) report, one line per finding, then a table. |
+| [`lint`](#bindmark.checks.lint)(paths, \*[, thresholds, editions, ...]) | Lint chapters (files or folders); return the report described in the module docstring.                                          |
+| [`lint_chapter`](#bindmark.checks.lint_chapter)(path, \*[, thresholds, ...])    | Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.                                                         |
+| [`load_thresholds`](#bindmark.checks.load_thresholds)([thresholds, profile])       | The lint thresholds: package defaults, a profile, then a mapping or a YAML file (`severity` merges).                            |
 
 ### Classes
 
@@ -109,27 +114,38 @@ A short text rendering of a [`lint()`](#bindmark.checks.lint) report, one line p
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.checks.lint(paths, , thresholds=None, editions=None, theme=None)
+### bindmark.checks.lint(paths, , thresholds=None, editions=None, theme=None, profile=None)
 
 Lint chapters (files or folders); return the report described in the module docstring.
 
-`ok` is false when any finding has severity `error`.
+`ok` is false when any finding has severity `error`. `profile="report"` measures
+an ordinary report or page rather than a book chapter.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.checks.lint_chapter(path, , thresholds=None, editions=None, theme=None)
+### bindmark.checks.lint_chapter(path, , thresholds=None, editions=None, theme=None, profile=None)
 
 Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.
 
-`theme` gives the token colours a figure may use (the figure colour check).
+`theme` gives the token colours a figure may use (the figure colour check);
+`profile` is `"book"` (default) or `"report"`: see the module docstring.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.checks.load_thresholds(thresholds=None)
+### bindmark.checks.load_thresholds(thresholds=None, , profile=None)
 
-The lint thresholds: package defaults, updated by a mapping or a YAML file (`severity` merges).
+The lint thresholds: package defaults, a profile, then a mapping or a YAML file (`severity` merges).
+
+`profile` is `None` or `"book"` (the defaults) or `"report"`.
+
+```pycon
+>>> load_thresholds(profile="report")["severity"]["visibility"]
+'off'
+>>> load_thresholds()["severity"]["visibility"]
+'warning'
+```
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)

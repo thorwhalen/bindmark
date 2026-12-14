@@ -163,7 +163,7 @@ lint that measures how visual the human edition is.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.build" title="bindmark.build"><code class="xref py py-obj docutils literal notranslate"><span class="pre">build</span></code></a>(paths, *[, out_dir, title, subtitle, ...])</p></td>
 <td><p>Build the requested <code class="docutils literal notranslate"><span class="pre">outputs</span></code> of a book into <code class="docutils literal notranslate"><span class="pre">out_dir</span></code> (see the module docstring).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.lint" title="bindmark.lint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint</span></code></a>(paths, *[, thresholds, editions, theme])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.lint" title="bindmark.lint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lint</span></code></a>(paths, *[, thresholds, editions, ...])</p></td>
 <td><p>Lint chapters (files or folders); return the report described in the module docstring.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.apply_cut" title="bindmark.apply_cut"><code class="xref py py-obj docutils literal notranslate"><span class="pre">apply_cut</span></code></a>(text[, cut, visibility, source])</p></td>
@@ -404,9 +404,10 @@ name order); files are kept in the order given.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="bindmark.lint">
-<span class="sig-prename descclassname"><span class="pre">bindmark.</span></span><span class="sig-name descname"><span class="pre">lint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/checks.html#lint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.lint" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bindmark.</span></span><span class="sig-name descname"><span class="pre">lint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">thresholds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">editions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">profile</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/checks.html#lint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.lint" title="Link to this definition">#</a></dt>
 <dd><p>Lint chapters (files or folders); return the report described in the module docstring.</p>
-<p><code class="docutils literal notranslate"><span class="pre">ok</span></code> is false when any finding has severity <code class="docutils literal notranslate"><span class="pre">error</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">ok</span></code> is false when any finding has severity <code class="docutils literal notranslate"><span class="pre">error</span></code>. <code class="docutils literal notranslate"><span class="pre">profile=&quot;report&quot;</span></code> measures
+an ordinary report or page rather than a book chapter.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -518,7 +519,7 @@ name order); files are kept in the order given.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=282f96c0"></script>
+      <script src="../_static/documentation_options.js?v=1fd71caa"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

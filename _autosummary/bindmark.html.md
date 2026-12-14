@@ -20,7 +20,7 @@ The names below are the consumer API; everything else is importable from its mod
 
 | [`build`](#bindmark.build)(paths, \*[, out_dir, title, subtitle, ...])   | Build the requested `outputs` of a book into `out_dir` (see the module docstring).     |
 |------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| [`lint`](#bindmark.lint)(paths, \*[, thresholds, editions, theme])      | Lint chapters (files or folders); return the report described in the module docstring. |
+| [`lint`](#bindmark.lint)(paths, \*[, thresholds, editions, ...])        | Lint chapters (files or folders); return the report described in the module docstring. |
 | [`apply_cut`](#bindmark.apply_cut)(text[, cut, visibility, source])          | Return `text` as the given cut sees it (see the module docstring for the rules).       |
 | [`select_edition`](#bindmark.select_edition)(text[, edition, editions, ...])      | Return the Markdown of `text` as `edition` (an edition or a named output) sees it.     |
 | [`chapter_html`](#bindmark.chapter_html)(chapter, \*[, edition, cut, ...])      | One chapter as a full HTML page.                                                       |
@@ -180,11 +180,12 @@ The package’s default `editions.yaml`, as text: a starting point for a project
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.lint(paths, , thresholds=None, editions=None, theme=None)
+### bindmark.lint(paths, , thresholds=None, editions=None, theme=None, profile=None)
 
 Lint chapters (files or folders); return the report described in the module docstring.
 
-`ok` is false when any finding has severity `error`.
+`ok` is false when any finding has severity `error`. `profile="report"` measures
+an ordinary report or page rather than a book chapter.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)

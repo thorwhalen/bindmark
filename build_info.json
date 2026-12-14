@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-14T15:34:14Z",
+  "built_at": "2026-12-14T15:43:20Z",
   "package": {
     "name": "bindmark",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "display_name": "bindmark",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "06450e656e38996a92f18ae936f9acb88f16f86e",
-    "short_commit": "06450e6",
+    "commit": "5a5580a440d23162bb1c10e4b869f8d3a7d1770f",
+    "short_commit": "5a5580a",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/bindmark",
-    "commit_url": "https://github.com/thorwhalen/bindmark/commit/06450e656e38996a92f18ae936f9acb88f16f86e",
+    "commit_url": "https://github.com/thorwhalen/bindmark/commit/5a5580a440d23162bb1c10e4b869f8d3a7d1770f",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/bindmark",
-    "sha": "06450e656e38996a92f18ae936f9acb88f16f86e",
+    "sha": "5a5580a440d23162bb1c10e4b869f8d3a7d1770f",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "49323093978",
-    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/49323093978",
+    "run_id": "49325040707",
+    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/49325040707",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.5",
+    "latest": "0.0.6",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 06450e656e38996a92f18ae936f9acb88f16f86e\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 5a5580a440d23162bb1c10e4b869f8d3a7d1770f\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

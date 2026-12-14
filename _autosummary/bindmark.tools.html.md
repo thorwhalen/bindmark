@@ -31,9 +31,11 @@ Print (or write to –out) one chapter as the given cut sees it: front matter ke
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.tools.lint(\*paths, thresholds=None, editions=None, theme=None, as_json=False)
+### bindmark.tools.lint(\*paths, thresholds=None, editions=None, theme=None, profile=None, as_json=False)
 
 Lint chapters: figure density on the human-visible words, figure records, markers, roles.
 
 Warnings never block a build. –thresholds is a YAML file overriding the defaults;
-–theme the tokens figures may use. –as-json prints the report (ok, counts, chapters, findings).
+–theme the tokens figures may use. –profile report measures an ordinary report or page
+(folds, tables and diagrams as visuals, opening paragraph, links, no book checks); the
+default is book. –as-json prints the report (ok, counts, chapters, findings).
