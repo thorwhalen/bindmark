@@ -75,7 +75,8 @@ def lint(
     default is book. --as-json prints the report (ok, counts, chapters, findings).
     """
     report = _lint(
-        list(paths) or ["."], thresholds=thresholds,
+        list(paths) or ["."],
+        thresholds=thresholds,
         editions=editions,
         theme=theme,
         profile=profile,

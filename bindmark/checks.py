@@ -71,11 +71,15 @@ from bindmark.theme import ThemeSpec, resolve_theme
 SEVERITIES = ("error", "warning", "note")
 MUTED = "off"  # a severity that switches a check off
 PROFILES = ("book", "report")
-_DIAGRAM_FENCES = {"mermaid", "dot", "graphviz", "plantuml", "d2"}
 VISUAL_LAYOUT = ("callout", "pullquote", "margin")
 ThresholdsSpec = Union[Mapping, str, Path, None]
 
 _WORD = re.compile(r"[^\W_][\w'’-]*")
+_INLINE_CODE = re.compile(r"(`+)(?:(?!\1).)+\1")
+_REF_LINK = re.compile(r"(?<!!)\[[^\]]+\]\[[^\]]*\]")
+_AUTOLINK = re.compile(r"<https?://[^>\s]+>|(?<![(<\"'=\w])https?://[^\s)>\"']+")
+_LINK_DEFINITION = re.compile(r"^ {0,3}\[[^\]]+\]:\s*\S+")
+_BLOCK_START = re.compile(r"^(?:[-*+>]\s|\d+[.)]\s)")
 _FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 _LINK = re.compile(r"(?<!!)\[[^\]]*\]\([^)]+\)")
 _HTML_LINK = re.compile(r"<a\s[^>]*href=", re.I)
@@ -93,7 +97,10 @@ def _merge_thresholds(cfg: dict, extra: dict) -> dict:
     extra = dict(extra)
     severity = {**cfg["severity"], **(extra.pop("severity", None) or {})}
     # YAML 1.1 reads a bare ``off`` as False: that is the muted severity
-    severity = {k: MUTED if v is False else v for k, v in severity.items()}
+    severity = {
+        k: MUTED if v is False else v.lower() if isinstance(v, str) else v
+        for k, v in severity.items()
+    }
     bad = {k: v for k, v in severity.items() if v not in (*SEVERITIES, MUTED)}
     if bad:
         raise ValueError(
@@ -118,7 +125,9 @@ def load_thresholds(
     """
     if profile not in (None, *PROFILES):
         raise ValueError(f"unknown lint profile {profile!r} (known: {PROFILES})")
-    cfg = _merge_thresholds({"severity": {}}, yaml.safe_load(_default_thresholds_text()))
+    cfg = _merge_thresholds(
+        {"severity": {}}, yaml.safe_load(_default_thresholds_text())
+    )
     if profile and profile != "book":
         text = (
             files("bindmark")
@@ -242,6 +251,7 @@ class _Walk:
         self.refs = {h.lower() for h in cfg["references_headings"]}
         self.words = self.figures = self.run = 0
         self.links = self.folds = 0
+        self.diagram_fences = {f.lower() for f in cfg["diagram_fences"]}
         self.fold_depth = 0
         self.fence = None  # (char, length, is_diagram) while inside a fenced block
         self.lead = None  # words of the opening paragraph, once it has started
@@ -289,17 +299,27 @@ class _Walk:
         m = _FENCE_OPEN.match(n.text)
         if not m:
             return False
-        kind = m.group(2).split()[0].lower() if m.group(2).strip() else ""
-        diagram = kind in _DIAGRAM_FENCES
+        kind = re.match(r"\s*\{?([\w-]+)", m.group(2))
+        diagram = bool(kind) and kind.group(1).lower() in self.diagram_fences
         self.fence = (m.group(1)[0], len(m.group(1)), diagram)
-        if diagram and self.cfg.get("tables_and_diagrams_are_figures"):
+        if (
+            diagram
+            and self.fold_depth == 0
+            and self.cfg.get("tables_and_diagrams_are_figures")
+        ):
             self.figures += 1
             self.sections[self.section]["figures"] += 1
             self._visual()
         return True
 
     def _fold(self, text: str) -> bool:
-        """Track ``<details>`` blocks: true for a line that is folded away or opens one."""
+        """Track ``<details>`` blocks: true for a line that is folded away or opens one.
+
+        Only when the profile folds (``fold_details``); a tag inside inline code is prose.
+        """
+        if not self.cfg.get("fold_details"):
+            return False
+        text = _INLINE_CODE.sub("", text)
         opens = len(re.findall(r"<details\b", text, re.I))
         closes = len(re.findall(r"</details\s*>", text, re.I))
         inside = self.fold_depth > 0 or opens > 0
@@ -310,9 +330,11 @@ class _Walk:
     def line(self, n) -> None:
         if n.code:
             self._fence(n)
+            self.lead_open = False
             return
         text = n.text.strip()
         if self._fold(n.text):
+            self.lead_open = False
             return
         h = heading_of(n)
         if h:
@@ -346,8 +368,16 @@ class _Walk:
         self.in_table = False
         if text.startswith("<!--"):
             return
+        if _LINK_DEFINITION.match(n.text):  # a reference definition is not prose
+            return
         w = count_words(text)
-        self.links += len(_LINK.findall(n.text)) + len(_HTML_LINK.findall(n.text))
+        self.links += sum(
+            len(r.findall(n.text)) for r in (_LINK, _REF_LINK, _AUTOLINK, _HTML_LINK)
+        )
+        if _BLOCK_START.match(text):  # a list or a quote is not the opening paragraph
+            self.lead_open = False
+            if self.lead is None:
+                self.lead = 0  # nothing precedes it: no lead to measure
         if text and w and self.lead is None:
             self.lead, self.lead_open = 0, True
         if self.lead_open:
@@ -484,7 +514,14 @@ def lint_chapter(
     w.walk(nodes)
     per_k = 1000 * w.figures / w.words if w.words else None
     links_per_100 = 100 * w.links / w.words if w.words else None
-    measured = w.words >= cfg["min_visible_words"]  # a short page is not judged on density
+    if w.fold_depth:
+        add(
+            "fold_unclosed",
+            "a <details> block is never closed; the rest of the page is folded",
+        )
+    measured = (
+        w.words >= cfg["min_visible_words"]
+    )  # a short page is not judged on density
     if measured and per_k is not None and per_k < cfg["figures_per_1000_words"]:
         add(
             "density",
@@ -510,8 +547,10 @@ def lint_chapter(
             f"(at most {cfg['visible_words_max']} on show; fold the detail)",
         )
     lim_page = cfg["page_first_visual_within_words"]
-    if measured and w.words > lim_page and (
-        w.first_visual_at is None or w.first_visual_at > lim_page
+    if (
+        measured
+        and w.words > lim_page
+        and (w.first_visual_at is None or w.first_visual_at > lim_page)
     ):
         where = (
             "no visual"
@@ -559,7 +598,9 @@ def lint_chapter(
         "first_visual_at": w.first_visual_at,
         "folds": w.folds,
         "links": w.links,
-        "links_per_100_words": None if links_per_100 is None else round(links_per_100, 2),
+        "links_per_100_words": (
+            None if links_per_100 is None else round(links_per_100, 2)
+        ),
     }
     return {"path": src, "stats": stats, "findings": [f.to_dict() for f in findings]}
 

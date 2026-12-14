@@ -4,6 +4,7 @@
 # Select it with `bindmark lint --profile report FILE`.
 
 min_visible_words: 250             # a shorter page is not judged on the word-based checks
+fold_details: true
 tables_and_diagrams_are_figures: true
 lead_words_max: 45                 # the opening paragraph
 page_first_visual_within_words: 250
@@ -14,7 +15,7 @@ links_per_100_words_min: 0.7
 severity:
   # A page has no front matter, no edition roles and no private spans.
   visibility: off
-  edition: off
+  # edition stays on: a page the edition vocabulary cannot read is not measured, and says so
   dangling_anchor: off
   # The reading measures start as warnings.
   lead: warning
