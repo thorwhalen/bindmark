@@ -94,6 +94,7 @@ SERIES = ("c1", "c2", "c3", "c4", "c5", "c6")
 """Token names of the categorical colours; figures use classes ``c1``.. (fill) and ``s1``.. (stroke)."""
 
 SVG_SCOPE = "bm"
+"""The class on a figure's root ``<svg>`` that scopes its style block."""
 #: Tokens every figure rule may read (the series colours come on top, as the theme has them).
 SVG_TOKENS = ("bg", "surface", "fg", "muted", "rule")
 #: A figure's fixed rules, in ``svgtype``'s form (``"$name"`` reads a token).
@@ -108,7 +109,6 @@ SVG_RULES = {
     ".box": {"fill": "$surface", "stroke": "$fg", "stroke-width": "1.2"},
     ".bg": {"fill": "$bg"},
 }
-"""The class on a figure's root ``<svg>`` that scopes its style block."""
 
 
 @lru_cache(maxsize=1)

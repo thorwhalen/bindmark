@@ -291,19 +291,21 @@ def _applied(css, *, os_dark, forced):
 
     ``forced`` is None, ``"light"`` or ``"dark"`` (``data-theme`` on the figure's root).
     """
-    applied = {}
+    applied, names = {}, {}
     for in_media, sel, body in _rules(css):
         if not sel.startswith(".bm"):
             continue
-        if in_media and not (os_dark and forced != "light"):
+        if in_media and not (os_dark and ':not([data-theme="light"])' in sel and forced != "light"):
             continue
         if '[data-theme="dark"]' in sel and forced != "dark":
             continue
         cls = sel.split(" ")[-1]
         for prop, value in re.findall(r"([\w-]+):([^;]+)", body):
-            m = re.match(r"var\(--[\w-]+, (#[0-9a-fA-F]+)\)", value)
+            m = re.match(r"var\(--([\w-]+), (#[0-9a-fA-F]+)\)", value)
             if m:
-                applied[(cls, prop)] = m.group(1)
+                applied[(cls, prop)] = m.group(2)
+                names[(cls, prop)] = m.group(1)
+    assert all(names[(f".c{n}", "fill")] == f"c{n}" for n in range(1, 7))  # the right token
     return applied
 
 
