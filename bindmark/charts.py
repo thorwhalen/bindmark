@@ -92,13 +92,17 @@ def _legend(legend, *, y: int, width: int) -> tuple:
     if not legend:
         return [], 0
     if not isinstance(legend, Mapping):
-        raise TypeError(f"legend must be a mapping of series number to label, not {type(legend).__name__}")
+        raise TypeError(
+            f"legend must be a mapping of series number to label, not {type(legend).__name__}"
+        )
     parts, x, row = [], LEGEND_X0, 0
     for series, label in legend.items():
         cls = series_class(series)
         text = str(label)
         room = (width - LEGEND_X0 - LEGEND_SWATCH - 6) / LEGEND_CHAR_W
-        if len(text) > room:  # a label wider than the figure is cut, not drawn off the canvas
+        if (
+            len(text) > room
+        ):  # a label wider than the figure is cut, not drawn off the canvas
             text = text[: max(1, int(room) - 1)] + "…"
         item_w = LEGEND_SWATCH + 6 + round(len(text) * LEGEND_CHAR_W) + LEGEND_GAP
         if x > LEGEND_X0 and x + item_w > width:
