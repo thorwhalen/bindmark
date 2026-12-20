@@ -26,7 +26,7 @@ The names below are the consumer API; everything else is importable from its mod
 | [`chapter_html`](#bindmark.chapter_html)(chapter, \*[, edition, cut, ...])      | One chapter as a full HTML page.                                                       |
 | [`chapter_paths`](#bindmark.chapter_paths)(paths)                                | Expand files and folders into an ordered list of chapter files.                        |
 | [`bar_chart`](#bindmark.bar_chart)(rows, \*, title[, unit, theme, ...])      | Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.       |
-| [`timeline`](#bindmark.timeline)(events, \*, title[, theme, width, row_h])  | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
+| [`timeline`](#bindmark.timeline)(events, \*, title[, theme, width, ...])    | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
 | [`default_editions_text`](#bindmark.default_editions_text)()                             | The package's default `editions.yaml`, as text: a starting point for a project's own.  |
 
 ### Classes
@@ -204,9 +204,17 @@ Return the Markdown of `text` as `edition` (an edition or a named output) sees i
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.timeline(events, `*`, title, theme=None, width=640, row_h=30)
+### bindmark.timeline(events, `*`, title, theme=None, width=640, row_h=30, legend=None)
 
 A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date.
+
+`legend` names series, as in [`bar_chart()`](#bindmark.bar_chart), in a row of swatches under the list.
+
+```pycon
+>>> svg = timeline([("2026-01", "start", 1), ("2026-03", "ship", 2)], title="t", legend={1: "plan", 2: "release"})
+>>> "plan" in svg and "release" in svg
+True
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

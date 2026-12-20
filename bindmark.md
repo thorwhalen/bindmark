@@ -1,4 +1,4 @@
-> built 2026-12-20 09:06 UTC from ecb2b2e (main) · bindmark 0.0.7. Details: build_info.json
+> built 2026-12-20 22:13 UTC from 6dd7727 (main) · bindmark 0.0.8. Details: build_info.json
 
 # index.html.md
 
@@ -199,7 +199,7 @@ The names below are the consumer API; everything else is importable from its mod
 | [`chapter_html`](_autosummary/bindmark.html.md#bindmark.chapter_html)(chapter, \*[, edition, cut, ...])      | One chapter as a full HTML page.                                                       |
 | [`chapter_paths`](_autosummary/bindmark.html.md#bindmark.chapter_paths)(paths)                                | Expand files and folders into an ordered list of chapter files.                        |
 | [`bar_chart`](_autosummary/bindmark.html.md#bindmark.bar_chart)(rows, \*, title[, unit, theme, ...])      | Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.       |
-| [`timeline`](_autosummary/bindmark.html.md#bindmark.timeline)(events, \*, title[, theme, width, row_h])  | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
+| [`timeline`](_autosummary/bindmark.html.md#bindmark.timeline)(events, \*, title[, theme, width, ...])    | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
 | [`default_editions_text`](_autosummary/bindmark.html.md#bindmark.default_editions_text)()                             | The package's default `editions.yaml`, as text: a starting point for a project's own.  |
 
 ### Classes
@@ -377,9 +377,17 @@ Return the Markdown of `text` as `edition` (an edition or a named output) sees i
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.timeline(events, `*`, title, theme=None, width=640, row_h=30)
+### bindmark.timeline(events, `*`, title, theme=None, width=640, row_h=30, legend=None)
 
 A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date.
+
+`legend` names series, as in [`bar_chart()`](_autosummary/bindmark.html.md#bindmark.bar_chart), in a row of swatches under the list.
+
+```pycon
+>>> svg = timeline([("2026-01", "start", 1), ("2026-03", "ship", 2)], title="t", legend={1: "plan", 2: "release"})
+>>> "plan" in svg and "release" in svg
+True
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -536,11 +544,11 @@ True
 
 ### Functions
 
-| [`bar_chart`](_autosummary/bindmark.charts.html.md#bindmark.charts.bar_chart)(rows, \*, title[, unit, theme, ...])     | Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.       |
-|-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| [`series_class`](_autosummary/bindmark.charts.html.md#bindmark.charts.series_class)(series, \*[, kind])                   | The class for a series number: `c1`.                                                   |
-| [`svg_open`](_autosummary/bindmark.charts.html.md#bindmark.charts.svg_open)(width, height, \*, title[, theme])        | The opening of a themed SVG: root element (class `bm`), style block, title heading.    |
-| [`timeline`](_autosummary/bindmark.charts.html.md#bindmark.charts.timeline)(events, \*, title[, theme, width, row_h]) | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
+| [`bar_chart`](_autosummary/bindmark.charts.html.md#bindmark.charts.bar_chart)(rows, \*, title[, unit, theme, ...])   | Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.       |
+|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| [`series_class`](_autosummary/bindmark.charts.html.md#bindmark.charts.series_class)(series, \*[, kind])                 | The class for a series number: `c1`.                                                   |
+| [`svg_open`](_autosummary/bindmark.charts.html.md#bindmark.charts.svg_open)(width, height, \*, title[, theme])      | The opening of a themed SVG: root element (class `bm`), style block, title heading.    |
+| [`timeline`](_autosummary/bindmark.charts.html.md#bindmark.charts.timeline)(events, \*, title[, theme, width, ...]) | A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date. |
 
 ### bindmark.charts.ARROW_DEFS *= '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fg"/></marker></defs>'*
 
@@ -583,9 +591,17 @@ The opening of a themed SVG: root element (class `bm`), style block, title headi
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.charts.timeline(events, `*`, title, theme=None, width=640, row_h=30)
+### bindmark.charts.timeline(events, `*`, title, theme=None, width=640, row_h=30, legend=None)
 
 A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date.
+
+`legend` names series, as in [`bar_chart()`](_autosummary/bindmark.charts.html.md#bindmark.charts.bar_chart), in a row of swatches under the list.
+
+```pycon
+>>> svg = timeline([("2026-01", "start", 1), ("2026-03", "ship", 2)], title="t", legend={1: "plan", 2: "release"})
+>>> "plan" in svg and "release" in svg
+True
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -1666,18 +1682,18 @@ default is book. –as-json prints the report (ok, counts, chapters, findings).
 
 # About this build
 
-This documentation was built on **2026-12-20 09:06 UTC** from commit ecb2b2e on branch main, for **bindmark 0.0.7** (from pyproject.toml).
+This documentation was built on **2026-12-20 22:13 UTC** from commit 6dd7727 on branch main, for **bindmark 0.0.8** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install bindmark` gives newer code than these docs describe.
+- The documented version (0.0.8) is behind the latest release on PyPI (0.0.9): `pip install bindmark` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | ecb2b2eddbdf7beae8999e6414368207d19589ff |
+| Commit              | 6dd7727501f723aee3df2ae3633adc0e8a461772 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1688,9 +1704,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/bindmark                                                           |
-| Run          | 50605319945                                                                   |
+| Run          | 50686832422                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | ecb2b2eddbdf7beae8999e6414368207d19589ff (in the history of the built commit) |
+| Event commit | 6dd7727501f723aee3df2ae3633adc0e8a461772 (in the history of the built commit) |
 
 ## Tools
 
@@ -1715,13 +1731,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.8, newer than the documented version (0.0.7).
+Latest release: 0.0.9, newer than the documented version (0.0.8).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout ecb2b2eddbdf7beae8999e6414368207d19589ff
+git checkout 6dd7727501f723aee3df2ae3633adc0e8a461772
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
