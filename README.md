@@ -106,8 +106,8 @@ bindmark cut chapters/ch1.md -c full -o x.md # or the full cut, to a file
 A tokens file:
 
 ```yaml
-light: {c1: "#7a3cff"}
-dark:  {c1: "#a98bff"}
+light: {c1: "#0b6e4f"}
+dark:  {c1: "#4fd1a1"}
 fonts: {body: "Georgia, serif"}
 css: my-book.css        # optional, written against var(--token); added after the default
 replace_css: false      # true: my-book.css replaces the default stylesheet

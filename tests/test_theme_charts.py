@@ -155,3 +155,63 @@ def test_a_legend_for_an_unknown_series_is_refused():
     with pytest.raises(ValueError, match=r"series must be a whole number"):
         bar_chart([("a", 1, 1)], title="t", legend={9: "nope"})
     assert bar_chart([("a", 1, 1)], title="t", legend={}) == bar_chart([("a", 1, 1)], title="t")
+
+
+def _lab(hexcolour):
+    c = [int(hexcolour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return _lab_of_linear([x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c])
+
+
+def _lab_of_linear(lin):
+    m = ((0.4124, 0.3576, 0.1805), (0.2126, 0.7152, 0.0722), (0.0193, 0.1192, 0.9505))
+    white = (0.95047, 1.0, 1.08883)
+    f = []
+    for row, w in zip(m, white):
+        t = sum(a * b for a, b in zip(row, lin)) / w
+        f.append(t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116)
+    return (116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2]))
+
+
+def _seen_by(hexcolour, matrix):
+    c = [int(hexcolour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    out = [max(0.0, min(1.0, sum(a * b for a, b in zip(row, lin)))) for row in matrix]
+    return _lab_of_linear(out)
+
+
+_DEUTERANOPIA = ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881))
+_PROTANOPIA = ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998))
+MIN_SERIES_DISTANCE = 12  # Lab distance below which two series are hard to tell apart
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA], ids=["normal", "deut", "prot"])
+def test_the_six_series_colours_stay_apart_for_colour_blind_readers(mode, matrix):
+    import itertools
+
+    tokens = getattr(default_theme(), mode)
+    seen = [(_lab(tokens[f"c{n}"]) if matrix is None else _seen_by(tokens[f"c{n}"], matrix)) for n in range(1, 7)]
+    for a, b in itertools.combinations(range(6), 2):
+        d = sum((x - y) ** 2 for x, y in zip(seen[a], seen[b])) ** 0.5
+        assert d >= MIN_SERIES_DISTANCE, (mode, f"c{a + 1}", f"c{b + 1}", round(d, 1))
+
+
+def test_a_theme_that_defines_only_three_series_still_styles_six():
+    t = Theme(light={k: v for k, v in default_theme().light.items() if k not in ("c4", "c5", "c6")},
+              dark={k: v for k, v in default_theme().dark.items() if k not in ("c4", "c5", "c6")})
+    css = t.svg_style()
+    assert all(f".c{n}{{fill:var(--c{n}, #" in css for n in range(1, 7))
+
+
+def test_the_reference_line_stops_above_the_legend():
+    svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"), legend={1: "x", 2: "y"}, width=300)
+    y2 = int(re.search(r'<line [^>]*y2="(\d+)"', svg).group(1))
+    legend_top = min(int(y) for y in re.findall(r'<rect x="\d+" y="(\d+)" width="10" height="10"', svg))
+    assert y2 < legend_top
+
+
+def test_a_label_wider_than_the_figure_is_cut_and_a_non_mapping_legend_refused():
+    svg = bar_chart([("a", 1, 1)], title="t", legend={1: "x" * 200}, width=300)
+    assert "…" in svg and "x" * 100 not in svg
+    with pytest.raises(TypeError, match="mapping"):
+        bar_chart([("a", 1, 1)], title="t", legend=[(1, "x")])
