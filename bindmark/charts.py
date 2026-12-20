@@ -52,6 +52,17 @@ def _label_width(text: str) -> float:
     return units * LEGEND_CHAR_W
 
 
+def _cut_to(text: str, room: float) -> str:
+    """``text`` cut (left to right, once) to end in "…" within ``room`` px; just "…" if nothing fits."""
+    kept, used = [], _label_width("…")
+    for ch in text:
+        used += _label_width(ch)
+        if used > room:
+            break
+        kept.append(ch)
+    return "".join(kept) + "…"
+
+
 def series_class(series: Optional[int], *, kind: str = "fill") -> str:
     """The class for a series number: ``c1``.. for fills, ``s1``.. for strokes, ``muted`` for ``None``."""
     if series is None:
@@ -117,9 +128,7 @@ def _legend(legend, *, y: int, width: int) -> tuple:
         text = str(label)
         room = width - LEGEND_X0 - LEGEND_SWATCH - 6
         if _label_width(text) > room:  # wider than the figure: cut, not drawn off the canvas
-            while len(text) > 1 and _label_width(text + "…") > room:
-                text = text[:-1]
-            text += "…"
+            text = _cut_to(text, room)
         item_w = LEGEND_SWATCH + 6 + round(_label_width(text)) + LEGEND_GAP
         if x > LEGEND_X0 and x + item_w > width:
             x, row = LEGEND_X0, row + 1
@@ -225,9 +234,10 @@ def timeline(
     key_parts, key_h = _legend(legend, y=top + len(events) * row_h + 4, width=width)
     h = top + len(events) * row_h + 6 + key_h
     rail_x = 92
+    rail_end = top + len(events) * row_h - 2  # the rail stops above the legend
     out = [
         svg_open(width, h, title=title, theme=theme),
-        f'<line x1="{rail_x}" y1="{top - 4}" x2="{rail_x}" y2="{h - 8}" class="stroke-muted" stroke-width="1.5"/>',
+        f'<line x1="{rail_x}" y1="{top - 4}" x2="{rail_x}" y2="{rail_end}" class="stroke-muted" stroke-width="1.5"/>',
     ]
     for i, (date, label, series) in enumerate(events):
         y = top + i * row_h + 10

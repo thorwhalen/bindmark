@@ -182,6 +182,7 @@ def _seen_by(hexcolour, matrix):
 _DEUTERANOPIA = ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881))
 _TRITANOPIA = ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900))
 _PROTANOPIA = ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998))
+MIN_STATUS_DISTANCE = 12  # series 4-6 from the text and status colours (a yellow cannot be both clear of amber and 3:1 on white)
 MIN_SERIES_DISTANCE = 12  # Lab distance below which two series are hard to tell apart
 
 
@@ -231,6 +232,9 @@ def test_the_timeline_takes_a_legend_that_sits_inside_the_canvas():
     assert "plan" in svg and "tension" in svg and 'class="c4"' in svg
     assert all(int(y) + 10 <= height for y in re.findall(r'<rect x="\d+" y="(\d+)" width="10"', svg))
     assert "<rect" not in timeline([("2026-01", "a", 1)], title="t")  # no legend, none drawn
+    rail_end = int(re.search(r'<line [^>]*y2="(\d+)"', svg).group(1))
+    legend_top = min(int(y) for y in re.findall(r'<rect x="\d+" y="(\d+)" width="10"', svg))
+    assert rail_end < legend_top  # the rail does not run through the labels
 
 
 def test_wide_and_capital_labels_are_measured_wider_than_latin_lowercase():
@@ -250,4 +254,15 @@ def test_the_light_series_four_to_six_stay_clear_of_the_text_and_status_colours(
         assert 35 <= _lab(tokens[f"c{n}"])[0] <= 65, f"c{n} is not mid lightness"
         for other in ("fg", "warn", "bad", "good"):
             d = sum((x - y) ** 2 for x, y in zip(seen(tokens[f"c{n}"]), seen(tokens[other]))) ** 0.5
-            assert d >= MIN_SERIES_DISTANCE, (f"c{n}", other, round(d, 1))
+            assert d >= MIN_STATUS_DISTANCE, (f"c{n}", other, round(d, 1))
+
+
+def test_a_legend_label_is_cut_in_linear_time_and_never_wider_than_the_room():
+    import time
+
+    from bindmark.charts import _cut_to, _label_width
+
+    t = time.monotonic()
+    assert _cut_to("x" * 200_000, 100).endswith("…")
+    assert time.monotonic() - t < 2
+    assert _cut_to("日本語", 10) == "…" and _label_width(_cut_to("日本語の凡例", 60)) <= 60
