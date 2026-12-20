@@ -127,7 +127,9 @@ def _legend(legend, *, y: int, width: int) -> tuple:
         cls = series_class(series)
         text = str(label)
         room = width - LEGEND_X0 - LEGEND_SWATCH - 6
-        if _label_width(text) > room:  # wider than the figure: cut, not drawn off the canvas
+        if (
+            _label_width(text) > room
+        ):  # wider than the figure: cut, not drawn off the canvas
             text = _cut_to(text, room)
         item_w = LEGEND_SWATCH + 6 + round(_label_width(text)) + LEGEND_GAP
         if x > LEGEND_X0 and x + item_w > width:
