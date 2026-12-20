@@ -11,6 +11,7 @@ h2 { font-size: 1.45rem; margin-top: 2.2em; padding-top: 0.6em; border-top: 1px 
 h3 { font-size: 1.15rem; margin-top: 1.8em; }
 .eyebrow { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; color: var(--muted); }
 .group-1 { --group: var(--c1); } .group-2 { --group: var(--c2); } .group-3 { --group: var(--c3); }
+.group-4 { --group: var(--c4); } .group-5 { --group: var(--c5); } .group-6 { --group: var(--c6); }
 .chapter-mark { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 2px; background: var(--group, var(--muted)); margin-right: 0.4em; }
 a { color: var(--c1); text-underline-offset: 2px; }
 code, pre { font-family: var(--font-mono); font-size: 0.86em; }
