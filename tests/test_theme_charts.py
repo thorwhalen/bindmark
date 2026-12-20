@@ -116,3 +116,110 @@ def test_bar_chart_bad_reference_is_named(bad):
 def test_bad_series_names_the_range_and_the_value(bad):
     with pytest.raises(ValueError, match=r"series must be a whole number 1\.\.\d+ or None, not "):
         bar_chart([("a", 3, bad)], title="T")
+
+
+def test_a_bar_chart_takes_six_series_and_refuses_a_seventh():
+    rows = [(f"r{n}", n, n) for n in range(1, 7)]
+    svg = bar_chart(rows, title="six")
+    assert all(f'class="c{n}"' in svg for n in range(1, 7))
+    for n in range(4, 7):  # every series has a colour in both themes' styles
+        assert f".c{n}{{fill:var(--c{n}, #" in default_theme().svg_style()
+    with pytest.raises(ValueError, match=r"1\.\.6"):
+        bar_chart([("x", 1, 7)], title="seven")
+
+
+def test_a_legend_names_the_series_under_the_bars():
+    legend = {1: "chord tone", 2: "tension", 4: "avoid & <outside>"}
+    svg = bar_chart([("a", 3, 1)], title="t", legend=legend)
+    ET.fromstring(svg.replace("&nbsp;", " "))  # still well-formed (labels escaped)
+    assert "avoid &amp; &lt;outside&gt;" in svg
+    swatches = re.findall(r'<rect x="\d+" y="(\d+)" width="10" height="10" rx="2" class="(c\d)"/>', svg)
+    assert [c for _, c in swatches] == ["c1", "c2", "c4"]
+    bar_y = float(re.search(r'<rect x="150" y="(\d+)"', svg).group(1))
+    assert all(int(y) > bar_y for y, _ in swatches)  # beneath the bars
+    no_legend = bar_chart([("a", 3, 1)], title="t")
+    height = lambda x: int(re.search(r'viewBox="0 0 \d+ (\d+)"', x).group(1))  # noqa: E731
+    assert height(svg) > height(no_legend)
+
+
+def test_a_long_legend_wraps_onto_more_rows_inside_the_width():
+    legend = {n: f"a fairly long label {n}" for n in range(1, 7)}
+    svg = bar_chart([("a", 3, 1)], title="t", legend=legend, width=400)
+    rows = set(re.findall(r'<rect x="\d+" y="(\d+)" width="10" height="10"', svg))
+    assert len(rows) >= 2
+    xs = [int(x) for x in re.findall(r'<rect x="(\d+)" y="\d+" width="10" height="10"', svg)]
+    assert max(xs) < 400
+
+
+def test_a_legend_for_an_unknown_series_is_refused():
+    with pytest.raises(ValueError, match=r"series must be a whole number"):
+        bar_chart([("a", 1, 1)], title="t", legend={9: "nope"})
+    assert bar_chart([("a", 1, 1)], title="t", legend={}) == bar_chart([("a", 1, 1)], title="t")
+
+
+def _lab(hexcolour):
+    c = [int(hexcolour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return _lab_of_linear([x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c])
+
+
+def _lab_of_linear(lin):
+    m = ((0.4124, 0.3576, 0.1805), (0.2126, 0.7152, 0.0722), (0.0193, 0.1192, 0.9505))
+    white = (0.95047, 1.0, 1.08883)
+    f = []
+    for row, w in zip(m, white):
+        t = sum(a * b for a, b in zip(row, lin)) / w
+        f.append(t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116)
+    return (116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2]))
+
+
+def _seen_by(hexcolour, matrix):
+    c = [int(hexcolour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    out = [max(0.0, min(1.0, sum(a * b for a, b in zip(row, lin)))) for row in matrix]
+    return _lab_of_linear(out)
+
+
+_DEUTERANOPIA = ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881))
+_TRITANOPIA = ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900))
+_PROTANOPIA = ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998))
+MIN_SERIES_DISTANCE = 12  # Lab distance below which two series are hard to tell apart
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA, _TRITANOPIA], ids=["normal", "deut", "prot", "trit"])
+def test_the_six_series_colours_stay_apart_for_colour_blind_readers(mode, matrix):
+    import itertools
+
+    tokens = getattr(default_theme(), mode)
+    seen = [(_lab(tokens[f"c{n}"]) if matrix is None else _seen_by(tokens[f"c{n}"], matrix)) for n in range(1, 7)]
+    for a, b in itertools.combinations(range(6), 2):
+        d = sum((x - y) ** 2 for x, y in zip(seen[a], seen[b])) ** 0.5
+        assert d >= MIN_SERIES_DISTANCE, (mode, f"c{a + 1}", f"c{b + 1}", round(d, 1))
+
+
+def test_a_theme_that_defines_only_three_series_still_styles_six():
+    from bindmark.checks import foreign_colours
+    from bindmark.theme import DARK_TOKENS, LIGHT_TOKENS
+
+    three = {k: v for k, v in LIGHT_TOKENS.items() if k not in ("c4", "c5", "c6")}
+    t = Theme(light={**three, "c1": "#123456"}, dark={**DARK_TOKENS, "c1": "#654321"})
+    assert t.light["c4"] == LIGHT_TOKENS["c4"] and t.dark["c6"] == DARK_TOKENS["c6"]
+    assert t.light["c1"] == "#123456" and t.dark["c1"] == "#654321"  # the theme's own tokens win
+    assert all(f".c{n}{{fill:var(--c{n}, #" in t.svg_style() for n in range(1, 7))
+    assert all(f"--c{n}: #" in t.root_css() for n in range(1, 7))  # the page defines them too
+    svg = bar_chart([("a", 1, 1), ("b", 2, 4), ("c", 3, 6)], title="t", theme=t, legend={4: "x"})
+    assert foreign_colours(svg, t.colours()) == []  # the figure colour lint agrees
+
+
+def test_the_reference_line_stops_above_the_legend():
+    svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"), legend={1: "x", 2: "y"}, width=300)
+    y2 = int(re.search(r'<line [^>]*y2="(\d+)"', svg).group(1))
+    legend_top = min(int(y) for y in re.findall(r'<rect x="\d+" y="(\d+)" width="10" height="10"', svg))
+    assert y2 < legend_top
+
+
+def test_a_label_wider_than_the_figure_is_cut_and_a_non_mapping_legend_refused():
+    svg = bar_chart([("a", 1, 1)], title="t", legend={1: "x" * 200}, width=300)
+    assert "…" in svg and "x" * 100 not in svg
+    with pytest.raises(TypeError, match="mapping"):
+        bar_chart([("a", 1, 1)], title="t", legend=[(1, "x")])

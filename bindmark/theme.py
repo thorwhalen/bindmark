@@ -51,6 +51,9 @@ LIGHT_TOKENS = MappingProxyType(
         "c1": "#2a78d6",
         "c2": "#eb6834",
         "c3": "#1baf7a",
+        "c4": "#4a2a8a",
+        "c5": "#7a5c00",
+        "c6": "#b0125a",
         "good": "#1f7a3a",
         "warn": "#9a6400",
         "bad": "#b42318",
@@ -68,6 +71,9 @@ DARK_TOKENS = MappingProxyType(
         "c1": "#3987e5",
         "c2": "#d95926",
         "c3": "#199e70",
+        "c4": "#c0a8ff",
+        "c5": "#f0dc7a",
+        "c6": "#ff7ab0",
         "good": "#4cc26f",
         "warn": "#e0a84a",
         "bad": "#f07067",
@@ -82,7 +88,7 @@ FONTS = MappingProxyType(
     }
 )
 
-SERIES = ("c1", "c2", "c3")
+SERIES = ("c1", "c2", "c3", "c4", "c5", "c6")
 """Token names of the categorical colours; figures use classes ``c1``.. (fill) and ``s1``.. (stroke)."""
 
 SVG_SCOPE = "bm"
@@ -111,6 +117,14 @@ class Theme:
     head: str = ""
     measure: str = "68ch"
     replace_css: bool = False
+
+    def __post_init__(self):
+        """A theme written for three series still has six: the missing series tokens come from the defaults."""
+        for name, defaults in (("light", LIGHT_TOKENS), ("dark", DARK_TOKENS)):
+            tokens = dict(getattr(self, name))
+            object.__setattr__(
+                self, name, {**{k: defaults[k] for k in SERIES}, **tokens}
+            )
 
     def _vars(self, tokens: Mapping[str, str]) -> str:
         return " ".join(f"--{k}: {v};" for k, v in tokens.items())
@@ -184,7 +198,7 @@ class Theme:
 
 @lru_cache(maxsize=1)
 def default_theme() -> Theme:
-    """The built-in theme: cool neutrals, three validated categorical colours, a phone-first column."""
+    """The built-in theme: cool neutrals, six categorical colours (checked for colour blindness), a phone-first column."""
     return Theme()
 
 

@@ -5,7 +5,7 @@ Every function returns an SVG string with a viewBox, ``role="img"`` and an
 ``aria-label``, direct labels (identity never by colour alone), one axis, and the
 theme's style block, scoped under the root class ``bm`` and written as
 ``var(--token, #hex)``: the file themes itself in light and dark when opened alone, and
-takes the page's tokens when inlined, so a book's ``theme=`` restyles it. Series are numbered (1, 2, 3) and map to the
+takes the page's tokens when inlined, so a book's ``theme=`` restyles it. Series are numbered (1..6) and map to the
 theme's categorical colours; ``None`` is the muted colour.
 
 >>> svg = bar_chart([("north", 25, 1), ("south", 4, 2)], title="Open items", unit="items")
@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 import numbers
 from html import escape
-from typing import Optional, Sequence
+from typing import Mapping, Optional, Sequence
 
 from bindmark.theme import SERIES, SVG_SCOPE, ThemeSpec, resolve_theme
 
@@ -27,6 +27,13 @@ ARROW_DEFS = (
     'markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fg"/></marker></defs>'
 )
 """An arrowhead marker for diagram lines (``marker-end="url(#arrow)"``)."""
+
+
+LEGEND_X0 = 8
+LEGEND_SWATCH = 10
+LEGEND_ROW_H = 18
+LEGEND_CHAR_W = 6.2  # an estimate of the label font's average width, in px
+LEGEND_GAP = 16
 
 
 def series_class(series: Optional[int], *, kind: str = "fill") -> str:
@@ -80,6 +87,33 @@ def _is_pair(x) -> bool:
     )
 
 
+def _legend(legend, *, y: int, width: int) -> tuple:
+    """``(svg parts, height)`` of a row of swatches and labels, wrapped to ``width``."""
+    if not legend:
+        return [], 0
+    if not isinstance(legend, Mapping):
+        raise TypeError(f"legend must be a mapping of series number to label, not {type(legend).__name__}")
+    parts, x, row = [], LEGEND_X0, 0
+    for series, label in legend.items():
+        cls = series_class(series)
+        text = str(label)
+        room = (width - LEGEND_X0 - LEGEND_SWATCH - 6) / LEGEND_CHAR_W
+        if len(text) > room:  # a label wider than the figure is cut, not drawn off the canvas
+            text = text[: max(1, int(room) - 1)] + "…"
+        item_w = LEGEND_SWATCH + 6 + round(len(text) * LEGEND_CHAR_W) + LEGEND_GAP
+        if x > LEGEND_X0 and x + item_w > width:
+            x, row = LEGEND_X0, row + 1
+        top = y + row * LEGEND_ROW_H
+        parts.append(
+            f'<rect x="{x}" y="{top}" width="{LEGEND_SWATCH}" height="{LEGEND_SWATCH}" rx="2" class="{cls}"/>'
+        )
+        parts.append(
+            f'<text x="{x + LEGEND_SWATCH + 6}" y="{top + LEGEND_SWATCH - 1}" class="muted t-small">{escape(text)}</text>'
+        )
+        x += item_w
+    return parts, (row + 1) * LEGEND_ROW_H + 4
+
+
 def bar_chart(
     rows: Sequence[tuple],
     *,
@@ -91,8 +125,13 @@ def bar_chart(
     gap: int = 8,
     label_w: int = 150,
     reference: Optional[Sequence] = None,
+    legend: Optional[Mapping[int, str]] = None,
 ) -> str:
     """Horizontal bars on one linear scale from 0: ``rows`` are ``(label, value, series)``.
+
+    ``series`` is a whole number 1..6 (one colour each) or ``None`` (muted). ``legend`` names
+    series, ``{1: "chord tone", 2: "tension"}``, in a row of swatches under the bars, so a
+    class is never carried by colour alone.
 
     ``reference`` draws a limit (a budget, a target) as a labelled vertical rule across the
     plot, never as a bar: one ``(value, label)`` or a list of them. The scale grows to include it.
@@ -100,12 +139,17 @@ def bar_chart(
     >>> svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"))
     >>> "budget" in svg and "<line" in svg
     True
+    >>> svg = bar_chart([("a", 3, 4), ("b", 2, 6)], title="t", legend={4: "tension", 6: "outside"})
+    >>> 'class="c4"' in svg and "tension" in svg and "outside" in svg
+    True
     """
     references = _references(reference)
     vmax = max([v for _, v, _ in rows] + [v for v, _ in references], default=0) or 1
     plot_w = width - label_w - 60
     top = 46 if references else 34
-    h = top + len(rows) * (bar_h + gap) + 10
+    bars_h = top + len(rows) * (bar_h + gap)
+    key_parts, key_h = _legend(legend, y=bars_h + 6, width=width)
+    h = bars_h + 10 + key_h
     out = [svg_open(width, h, title=title, theme=theme)]
     for value, text in references:
         x = label_w + round(value / vmax * plot_w)
@@ -113,7 +157,7 @@ def bar_chart(
             "end" if value / vmax > 0.8 else "middle"
         )  # a long label stays on the canvas
         out.append(
-            f'<line x1="{x}" y1="{top - 6}" x2="{x}" y2="{h - 6}" class="stroke-muted" '
+            f'<line x1="{x}" y1="{top - 6}" x2="{x}" y2="{max(top - 6, bars_h - max(gap, 0) + 2)}" class="stroke-muted" '
             f'stroke-width="1.5" stroke-dasharray="4 3"/>'
         )
         out.append(
@@ -134,6 +178,7 @@ def bar_chart(
         out.append(
             f'<text x="{label_w + w + 6}" y="{ty}" class="muted">{v}{suffix}</text>'
         )
+    out += key_parts
     out.append("</svg>")
     return "\n".join(out)
 
