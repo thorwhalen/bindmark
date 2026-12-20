@@ -118,6 +118,14 @@ class Theme:
     measure: str = "68ch"
     replace_css: bool = False
 
+    def __post_init__(self):
+        """A theme written for three series still has six: the missing series tokens come from the defaults."""
+        for name, defaults in (("light", LIGHT_TOKENS), ("dark", DARK_TOKENS)):
+            tokens = dict(getattr(self, name))
+            missing = {k: defaults[k] for k in SERIES if k not in tokens}
+            if missing:
+                object.__setattr__(self, name, {**tokens, **missing})
+
     def _vars(self, tokens: Mapping[str, str]) -> str:
         return " ".join(f"--{k}: {v};" for k, v in tokens.items())
 
@@ -150,9 +158,9 @@ class Theme:
         Each rule reads ``var(--token, #hex)``, so a page's tokens win over the fallback.
         """
 
-        def rules(s: str, t: Mapping[str, str], fallback: Mapping[str, str]) -> str:
+        def rules(s: str, t: Mapping[str, str]) -> str:
             def v(name: str) -> str:
-                return f"var(--{name}, {t.get(name, fallback.get(name))})"
+                return f"var(--{name}, {t[name]})"
 
             out = [
                 f"{s}.fg{{fill:{v('fg')}}}{s}.muted{{fill:{v('muted')}}}",
@@ -160,7 +168,7 @@ class Theme:
                 f"{s}.box{{fill:{v('surface')};stroke:{v('fg')};stroke-width:1.2}}{s}.bg{{fill:{v('bg')}}}",
             ]
             for name in SERIES:
-                if name in t or name in fallback:
+                if name in t:
                     n = name[1:]
                     out.append(
                         f"{s}.c{n}{{fill:{v(name)}}}{s}.s{n}{{stroke:{v(name)}}}"
@@ -175,11 +183,11 @@ class Theme:
             "<style>\n"
             f"{base}text{{font-family:{font};font-size:12px}}"
             f"{base}.t-small{{font-size:10.5px}}{base}.t-head{{font-size:13.5px;font-weight:600}}\n"
-            + rules(base, self.light, LIGHT_TOKENS)
+            + rules(base, self.light)
             + "\n@media (prefers-color-scheme:dark){"
-            + rules(dark_pref, self.dark, DARK_TOKENS)
+            + rules(dark_pref, self.dark)
             + "}\n"
-            + rules(dark_set, self.dark, DARK_TOKENS)
+            + rules(dark_set, self.dark)
             + "\n</style>"
         )
 

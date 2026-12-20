@@ -180,12 +180,13 @@ def _seen_by(hexcolour, matrix):
 
 
 _DEUTERANOPIA = ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881))
+_TRITANOPIA = ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900))
 _PROTANOPIA = ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998))
 MIN_SERIES_DISTANCE = 12  # Lab distance below which two series are hard to tell apart
 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
-@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA], ids=["normal", "deut", "prot"])
+@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA, _TRITANOPIA], ids=["normal", "deut", "prot", "trit"])
 def test_the_six_series_colours_stay_apart_for_colour_blind_readers(mode, matrix):
     import itertools
 
@@ -199,8 +200,10 @@ def test_the_six_series_colours_stay_apart_for_colour_blind_readers(mode, matrix
 def test_a_theme_that_defines_only_three_series_still_styles_six():
     t = Theme(light={k: v for k, v in default_theme().light.items() if k not in ("c4", "c5", "c6")},
               dark={k: v for k, v in default_theme().dark.items() if k not in ("c4", "c5", "c6")})
-    css = t.svg_style()
-    assert all(f".c{n}{{fill:var(--c{n}, #" in css for n in range(1, 7))
+    assert all(f".c{n}{{fill:var(--c{n}, #" in t.svg_style() for n in range(1, 7))
+    assert all(f"--c{n}: #" in t.root_css() for n in range(1, 7))  # the page defines them too
+    assert t.colours() >= default_theme().colours() - {v.lower() for k, v in default_theme().light.items() if k not in t.light}
+    assert t.light["c1"] == default_theme().light["c1"] and {"c4", "c5", "c6"} <= set(t.dark)
 
 
 def test_the_reference_line_stops_above_the_legend():

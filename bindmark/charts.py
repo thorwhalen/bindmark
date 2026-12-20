@@ -157,7 +157,7 @@ def bar_chart(
             "end" if value / vmax > 0.8 else "middle"
         )  # a long label stays on the canvas
         out.append(
-            f'<line x1="{x}" y1="{top - 6}" x2="{x}" y2="{bars_h - 6}" class="stroke-muted" '
+            f'<line x1="{x}" y1="{top - 6}" x2="{x}" y2="{bars_h - max(gap, 0) + 2}" class="stroke-muted" '
             f'stroke-width="1.5" stroke-dasharray="4 3"/>'
         )
         out.append(
