@@ -116,3 +116,42 @@ def test_bar_chart_bad_reference_is_named(bad):
 def test_bad_series_names_the_range_and_the_value(bad):
     with pytest.raises(ValueError, match=r"series must be a whole number 1\.\.\d+ or None, not "):
         bar_chart([("a", 3, bad)], title="T")
+
+
+def test_a_bar_chart_takes_six_series_and_refuses_a_seventh():
+    rows = [(f"r{n}", n, n) for n in range(1, 7)]
+    svg = bar_chart(rows, title="six")
+    assert all(f'class="c{n}"' in svg for n in range(1, 7))
+    for n in range(4, 7):  # every series has a colour in both themes' styles
+        assert f".c{n}{{fill:var(--c{n}, #" in default_theme().svg_style()
+    with pytest.raises(ValueError, match=r"1\.\.6"):
+        bar_chart([("x", 1, 7)], title="seven")
+
+
+def test_a_legend_names_the_series_under_the_bars():
+    legend = {1: "chord tone", 2: "tension", 4: "avoid & <outside>"}
+    svg = bar_chart([("a", 3, 1)], title="t", legend=legend)
+    ET.fromstring(svg.replace("&nbsp;", " "))  # still well-formed (labels escaped)
+    assert "avoid &amp; &lt;outside&gt;" in svg
+    swatches = re.findall(r'<rect x="\d+" y="(\d+)" width="10" height="10" rx="2" class="(c\d)"/>', svg)
+    assert [c for _, c in swatches] == ["c1", "c2", "c4"]
+    bar_y = float(re.search(r'<rect x="150" y="(\d+)"', svg).group(1))
+    assert all(int(y) > bar_y for y, _ in swatches)  # beneath the bars
+    no_legend = bar_chart([("a", 3, 1)], title="t")
+    height = lambda x: int(re.search(r'viewBox="0 0 \d+ (\d+)"', x).group(1))  # noqa: E731
+    assert height(svg) > height(no_legend)
+
+
+def test_a_long_legend_wraps_onto_more_rows_inside_the_width():
+    legend = {n: f"a fairly long label {n}" for n in range(1, 7)}
+    svg = bar_chart([("a", 3, 1)], title="t", legend=legend, width=400)
+    rows = set(re.findall(r'<rect x="\d+" y="(\d+)" width="10" height="10"', svg))
+    assert len(rows) >= 2
+    xs = [int(x) for x in re.findall(r'<rect x="(\d+)" y="\d+" width="10" height="10"', svg)]
+    assert max(xs) < 400
+
+
+def test_a_legend_for_an_unknown_series_is_refused():
+    with pytest.raises(ValueError, match=r"series must be a whole number"):
+        bar_chart([("a", 1, 1)], title="t", legend={9: "nope"})
+    assert bar_chart([("a", 1, 1)], title="t", legend={}) == bar_chart([("a", 1, 1)], title="t")

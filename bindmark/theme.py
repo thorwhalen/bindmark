@@ -51,6 +51,9 @@ LIGHT_TOKENS = MappingProxyType(
         "c1": "#2a78d6",
         "c2": "#eb6834",
         "c3": "#1baf7a",
+        "c4": "#8a5cd6",
+        "c5": "#c8920a",
+        "c6": "#d6457f",
         "good": "#1f7a3a",
         "warn": "#9a6400",
         "bad": "#b42318",
@@ -68,6 +71,9 @@ DARK_TOKENS = MappingProxyType(
         "c1": "#3987e5",
         "c2": "#d95926",
         "c3": "#199e70",
+        "c4": "#a07be8",
+        "c5": "#d9a62e",
+        "c6": "#e8639a",
         "good": "#4cc26f",
         "warn": "#e0a84a",
         "bad": "#f07067",
@@ -82,7 +88,7 @@ FONTS = MappingProxyType(
     }
 )
 
-SERIES = ("c1", "c2", "c3")
+SERIES = ("c1", "c2", "c3", "c4", "c5", "c6")
 """Token names of the categorical colours; figures use classes ``c1``.. (fill) and ``s1``.. (stroke)."""
 
 SVG_SCOPE = "bm"
