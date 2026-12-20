@@ -223,3 +223,31 @@ def test_a_label_wider_than_the_figure_is_cut_and_a_non_mapping_legend_refused()
     assert "…" in svg and "x" * 100 not in svg
     with pytest.raises(TypeError, match="mapping"):
         bar_chart([("a", 1, 1)], title="t", legend=[(1, "x")])
+
+
+def test_the_timeline_takes_a_legend_that_sits_inside_the_canvas():
+    svg = timeline([("2026-01", "a", 1), ("2026-02", "b", 4)], title="t", legend={1: "plan", 4: "tension"})
+    height = int(re.search(r'viewBox="0 0 \d+ (\d+)"', svg).group(1))
+    assert "plan" in svg and "tension" in svg and 'class="c4"' in svg
+    assert all(int(y) + 10 <= height for y in re.findall(r'<rect x="\d+" y="(\d+)" width="10"', svg))
+    assert "<rect" not in timeline([("2026-01", "a", 1)], title="t")  # no legend, none drawn
+
+
+def test_wide_and_capital_labels_are_measured_wider_than_latin_lowercase():
+    from bindmark.charts import _label_width
+
+    assert _label_width("日本語") == 6 * _label_width("a") and _label_width("ABC") > _label_width("abc")
+    svg = bar_chart([("a", 1, 1)], title="t", legend={1: "日本語の凡例" * 10}, width=300)
+    shown = re.search(r'class="muted t-small">([^<]*)<', svg).group(1)
+    assert shown.endswith("…") and _label_width(shown) <= 300 - 8 - 10 - 6  # fits, where len() would have let 40 through
+
+
+@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA, _TRITANOPIA], ids=["normal", "deut", "prot", "trit"])
+def test_the_light_series_four_to_six_stay_clear_of_the_text_and_status_colours(matrix):
+    tokens = default_theme().light
+    seen = lambda h: _lab(h) if matrix is None else _seen_by(h, matrix)  # noqa: E731
+    for n in (4, 5, 6):
+        assert 35 <= _lab(tokens[f"c{n}"])[0] <= 65, f"c{n} is not mid lightness"
+        for other in ("fg", "warn", "bad", "good"):
+            d = sum((x - y) ** 2 for x, y in zip(seen(tokens[f"c{n}"]), seen(tokens[other]))) ** 0.5
+            assert d >= MIN_SERIES_DISTANCE, (f"c{n}", other, round(d, 1))

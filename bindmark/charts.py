@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import math
 import numbers
+import unicodedata
 from html import escape
 from typing import Mapping, Optional, Sequence
 
@@ -34,6 +35,21 @@ LEGEND_SWATCH = 10
 LEGEND_ROW_H = 18
 LEGEND_CHAR_W = 6.2  # an estimate of the label font's average width, in px
 LEGEND_GAP = 16
+LEGEND_WIDE_FACTOR = 2.0  # East Asian wide and fullwidth characters
+LEGEND_CAPITAL_FACTOR = 1.25  # capitals run wider than the average letter
+
+
+def _label_width(text: str) -> float:
+    """An estimate of ``text``'s width in px: wide (CJK) characters count double, capitals a quarter more."""
+    units = 0.0
+    for ch in text:
+        if unicodedata.east_asian_width(ch) in ("W", "F"):
+            units += LEGEND_WIDE_FACTOR
+        elif ch.isupper():
+            units += LEGEND_CAPITAL_FACTOR
+        else:
+            units += 1
+    return units * LEGEND_CHAR_W
 
 
 def series_class(series: Optional[int], *, kind: str = "fill") -> str:
@@ -99,12 +115,12 @@ def _legend(legend, *, y: int, width: int) -> tuple:
     for series, label in legend.items():
         cls = series_class(series)
         text = str(label)
-        room = (width - LEGEND_X0 - LEGEND_SWATCH - 6) / LEGEND_CHAR_W
-        if (
-            len(text) > room
-        ):  # a label wider than the figure is cut, not drawn off the canvas
-            text = text[: max(1, int(room) - 1)] + "…"
-        item_w = LEGEND_SWATCH + 6 + round(len(text) * LEGEND_CHAR_W) + LEGEND_GAP
+        room = width - LEGEND_X0 - LEGEND_SWATCH - 6
+        if _label_width(text) > room:  # wider than the figure: cut, not drawn off the canvas
+            while len(text) > 1 and _label_width(text + "…") > room:
+                text = text[:-1]
+            text += "…"
+        item_w = LEGEND_SWATCH + 6 + round(_label_width(text)) + LEGEND_GAP
         if x > LEGEND_X0 and x + item_w > width:
             x, row = LEGEND_X0, row + 1
         top = y + row * LEGEND_ROW_H
@@ -194,11 +210,20 @@ def timeline(
     theme: ThemeSpec = None,
     width: int = 640,
     row_h: int = 30,
+    legend: Optional[Mapping[int, str]] = None,
 ) -> str:
-    """A vertical dated list on a rail: ``events`` are ``(date, label, series)``, sorted by date."""
+    """A vertical dated list on a rail: ``events`` are ``(date, label, series)``, sorted by date.
+
+    ``legend`` names series, as in :func:`bar_chart`, in a row of swatches under the list.
+
+    >>> svg = timeline([("2026-01", "start", 1), ("2026-03", "ship", 2)], title="t", legend={1: "plan", 2: "release"})
+    >>> "plan" in svg and "release" in svg
+    True
+    """
     events = sorted(events, key=lambda e: str(e[0]))
     top = 34
-    h = top + len(events) * row_h + 6
+    key_parts, key_h = _legend(legend, y=top + len(events) * row_h + 4, width=width)
+    h = top + len(events) * row_h + 6 + key_h
     rail_x = 92
     out = [
         svg_open(width, h, title=title, theme=theme),
@@ -215,5 +240,6 @@ def timeline(
         out.append(
             f'<text x="{rail_x + 14}" y="{y + 4}" class="fg">{escape(str(label))}</text>'
         )
+    out += key_parts
     out.append("</svg>")
     return "\n".join(out)
