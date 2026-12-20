@@ -24,7 +24,7 @@ CSS file; –editions an editions.yaml. Output goes to build/<cut>/<edition> by 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.tools.cut(path, , cut='public', out=None)
+### bindmark.tools.cut(path, `*`, cut='public', out=None)
 
 Print (or write to –out) one chapter as the given cut sees it: front matter kept, spans resolved.
 

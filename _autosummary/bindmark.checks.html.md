@@ -114,7 +114,7 @@ A short text rendering of a [`lint()`](#bindmark.checks.lint) report, one line p
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.checks.lint(paths, , thresholds=None, editions=None, theme=None, profile=None)
+### bindmark.checks.lint(paths, `*`, thresholds=None, editions=None, theme=None, profile=None)
 
 Lint chapters (files or folders); return the report described in the module docstring.
 
@@ -124,7 +124,7 @@ an ordinary report or page rather than a book chapter.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.checks.lint_chapter(path, , thresholds=None, editions=None, theme=None, profile=None)
+### bindmark.checks.lint_chapter(path, `*`, thresholds=None, editions=None, theme=None, profile=None)
 
 Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.
 
@@ -134,7 +134,7 @@ Lint one chapter; return `{'path', 'stats', 'findings'}` as plain data.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.checks.load_thresholds(thresholds=None, , profile=None)
+### bindmark.checks.load_thresholds(thresholds=None, `*`, profile=None)
 
 The lint thresholds: package defaults, a profile, then a mapping or a YAML file (`severity` merges).
 

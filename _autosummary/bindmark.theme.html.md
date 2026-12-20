@@ -40,17 +40,17 @@ True
 
 ### Functions
 
-| [`default_theme`](#bindmark.theme.default_theme)()        | The built-in theme: cool neutrals, three validated categorical colours, a phone-first column.   |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
-| [`load_theme`](#bindmark.theme.load_theme)(path)       | A theme from a tokens file (`.yaml`, `.yml`, `.json`) or a stylesheet (`.css`).                 |
-| [`resolve_theme`](#bindmark.theme.resolve_theme)([theme]) | Turn a `theme=` argument into a [`Theme`](#bindmark.theme.Theme).         |
+| [`default_theme`](#bindmark.theme.default_theme)()        | The built-in theme: cool neutrals, six categorical colours (checked for colour blindness), a phone-first column.   |
+|-------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| [`load_theme`](#bindmark.theme.load_theme)(path)       | A theme from a tokens file (`.yaml`, `.yml`, `.json`) or a stylesheet (`.css`).                                    |
+| [`resolve_theme`](#bindmark.theme.resolve_theme)([theme]) | Turn a `theme=` argument into a [`Theme`](#bindmark.theme.Theme).                            |
 
 ### Classes
 
 | [`Theme`](#bindmark.theme.Theme)([light, dark, fonts, css, head, ...])   | Colour tokens, font stacks and a token-only stylesheet.   |
 |------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
 
-### bindmark.theme.SERIES *= ('c1', 'c2', 'c3')*
+### bindmark.theme.SERIES *= ('c1', 'c2', 'c3', 'c4', 'c5', 'c6')*
 
 Token names of the categorical colours; figures use classes `c1`.. (fill) and `s1`.. (stroke).
 
@@ -101,7 +101,7 @@ Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### with_css(css, , replace_default=False)
+#### with_css(css, `*`, replace_default=False)
 
 A copy of this theme whose stylesheet adds `css` (or replaces the default with it).
 
@@ -110,7 +110,7 @@ A copy of this theme whose stylesheet adds `css` (or replaces the default with i
 
 ### bindmark.theme.default_theme()
 
-The built-in theme: cool neutrals, three validated categorical colours, a phone-first column.
+The built-in theme: cool neutrals, six categorical colours (checked for colour blindness), a phone-first column.
 
 * **Return type:**
   [`Theme`](#bindmark.theme.Theme)

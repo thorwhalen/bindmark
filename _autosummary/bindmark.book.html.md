@@ -29,7 +29,7 @@ replacements, not built here.
 |------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | [`print_html`](#bindmark.book.print_html)(html, out_stem)                          | The default renderer: write `<out_stem>.print.html`, ready for the browser's print to PDF. |
 
-### bindmark.book.build(paths, , out_dir=None, title=None, subtitle='', summary='', cut='full', outputs=('chapters', 'book', 'agent', 'print'), theme=None, editions=None, renderer=None)
+### bindmark.book.build(paths, `*`, out_dir=None, title=None, subtitle='', summary='', cut='full', outputs=('chapters', 'book', 'agent', 'print'), theme=None, editions=None, renderer=None)
 
 Build the requested `outputs` of a book into `out_dir` (see the module docstring).
 

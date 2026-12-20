@@ -73,7 +73,7 @@ Bases: [`CutError`](#bindmark.cut.CutError)
 
 The file is marked `visibility: private` and is not part of any public cut.
 
-### bindmark.cut.apply_cut(text, cut='public', , visibility=None, source='<text>')
+### bindmark.cut.apply_cut(text, cut='public', `*`, visibility=None, source='<text>')
 
 Return `text` as the given cut sees it (see the module docstring for the rules).
 
@@ -82,21 +82,21 @@ Return `text` as the given cut sees it (see the module docstring for the rules).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.cut.assert_no_remnants(text, , source='<output>')
+### bindmark.cut.assert_no_remnants(text, `*`, source='<output>')
 
 Scan a built output for marker remnants; return it unchanged if clean.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.cut.check_visibility(visibility, cut, , source='<text>')
+### bindmark.cut.check_visibility(visibility, cut, `*`, source='<text>')
 
 Raise if a file with this `visibility` may not be part of `cut`.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### bindmark.cut.clean_svg(svg, cut='public', , source='<svg>')
+### bindmark.cut.clean_svg(svg, cut='public', `*`, source='<svg>')
 
 An SVG’s markup as `cut` sees it: spans resolved, scripts removed.
 
@@ -116,7 +116,7 @@ raises, before anything is written.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]
 
-### bindmark.cut.cut_spans(text, cut='public', , source='<text>')
+### bindmark.cut.cut_spans(text, cut='public', `*`, source='<text>')
 
 Resolve the marker spans of `text` for `cut`, with no visibility check.
 
@@ -125,7 +125,7 @@ Used for any text that is not a whole chapter: an SVG’s markup, a caption sour
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.cut.find_spans(text, , source='<text>')
+### bindmark.cut.find_spans(text, `*`, source='<text>')
 
 Return `(kind, begin_start, begin_end, end_start, end_end)` for each marker pair.
 
@@ -134,14 +134,14 @@ Raises [`CutError`](#bindmark.cut.CutError) on an unknown, nested, unbalanced or
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)]]
 
-### bindmark.cut.load_chapter(chapter, , cut='full')
+### bindmark.cut.load_chapter(chapter, `*`, cut='full')
 
 Read a chapter (if given a path), refuse markers in its front matter, cut its body.
 
 * **Return type:**
   [`Chapter`](bindmark.source.html.md#bindmark.source.Chapter)
 
-### bindmark.cut.refuse_markers(value, , source='<value>')
+### bindmark.cut.refuse_markers(value, `*`, source='<value>')
 
 Return `value` unchanged, or raise if any string in it holds a cut marker.
 
@@ -153,7 +153,7 @@ marker there is refused rather than guessed at.
 {'title': 'Plain'}
 ```
 
-### bindmark.cut.write_checked(path, text, , source=None)
+### bindmark.cut.write_checked(path, text, `*`, source=None)
 
 Write `text` to `path` after scanning it for marker remnants: the build’s only writer of text.
 

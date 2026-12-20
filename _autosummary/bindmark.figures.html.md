@@ -65,7 +65,7 @@ The figure file, resolved against the chapter’s folder.
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### bindmark.figures.check_figure_cut(fig, cut, , source='<figure>')
+### bindmark.figures.check_figure_cut(fig, cut, `*`, source='<figure>')
 
 Refuse a web image in the public cut: the page would fetch it, and it is not checked.
 
@@ -98,7 +98,7 @@ several lines), or `None` to drop the line.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.figures.parse_figure_line(line, , lineno=0)
+### bindmark.figures.parse_figure_line(line, `*`, lineno=0)
 
 Parse a standalone image line into a [`Figure`](#bindmark.figures.Figure), or `None`.
 

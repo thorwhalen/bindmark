@@ -45,7 +45,7 @@ Bases: [`FileNotFoundError`](https://docs.python.org/3/builtins/exceptions.html#
 
 A figure’s file is missing or unreadable: the build stops and says which.
 
-### bindmark.render.assemble_book(paths, , title, subtitle='', edition='human', cut='full', theme=None, editions=None)
+### bindmark.render.assemble_book(paths, `*`, title, subtitle='', edition='human', cut='full', theme=None, editions=None)
 
 All chapters (files or folders) as one page.
 
@@ -55,42 +55,42 @@ cut problem stops the build.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.render.book_page(chapters, , title, subtitle='', edition='human', cut='full', theme=None, editions=None)
+### bindmark.render.book_page(chapters, `*`, title, subtitle='', edition='human', cut='full', theme=None, editions=None)
 
 Already-cut chapters as one page: a cover with contents, then one `<section>` each.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.render.build_book(paths, , out, title, subtitle='', edition='human', cut='full', theme=None, editions=None)
+### bindmark.render.build_book(paths, `*`, out, title, subtitle='', edition='human', cut='full', theme=None, editions=None)
 
 Write the assembled book page to `out` and return its path.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### bindmark.render.build_chapter(path, , out_dir=None, edition='human', cut='full', theme=None, editions=None, stems=())
+### bindmark.render.build_chapter(path, `*`, out_dir=None, edition='human', cut='full', theme=None, editions=None, stems=())
 
 Write one chapter’s page to `out_dir/<stem>.html` (default: `build/<cut>/<edition>`).
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### bindmark.render.chapter_fragment(chapter, , edition='human', editions=None, number_prefix='', cut='full')
+### bindmark.render.chapter_fragment(chapter, `*`, edition='human', editions=None, number_prefix='', cut='full')
 
 Render an already-cut chapter body to an HTML fragment; return it with its figures.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]
 
-### bindmark.render.chapter_html(chapter, , edition='human', cut='full', theme=None, editions=None, stems=())
+### bindmark.render.chapter_html(chapter, `*`, edition='human', cut='full', theme=None, editions=None, stems=())
 
 One chapter as a full HTML page. `stems` names sibling chapters whose `.md` links become `.html`.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.render.dangling_anchors(body, , edition='human', editions=None, source='<text>')
+### bindmark.render.dangling_anchors(body, `*`, edition='human', editions=None, source='<text>')
 
 In-page links of an already-cut chapter body that land nowhere in `edition`.
 
@@ -124,14 +124,14 @@ Returns the new HTML and the anchors dropped, in order. `ids` defaults to every
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]
 
-### bindmark.render.figure_html(fig, base_dir, , number, cut='full')
+### bindmark.render.figure_html(fig, base_dir, `*`, number, cut='full')
 
 The `<figure>` for one figure record: the image, then ‘Figure N.’ and the caption.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.render.page_html(title, body, , theme=None, body_class='')
+### bindmark.render.page_html(title, body, `*`, theme=None, body_class='')
 
 Wrap an HTML fragment into one self-contained page with the theme’s stylesheet.
 

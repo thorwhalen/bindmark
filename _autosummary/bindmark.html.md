@@ -109,14 +109,14 @@ Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### with_css(css, , replace_default=False)
+#### with_css(css, `*`, replace_default=False)
 
 A copy of this theme whose stylesheet adds `css` (or replaces the default with it).
 
 * **Return type:**
   [`Theme`](bindmark.theme.html.md#bindmark.theme.Theme)
 
-### bindmark.apply_cut(text, cut='public', , visibility=None, source='<text>')
+### bindmark.apply_cut(text, cut='public', `*`, visibility=None, source='<text>')
 
 Return `text` as the given cut sees it (see the module docstring for the rules).
 
@@ -125,9 +125,13 @@ Return `text` as the given cut sees it (see the module docstring for the rules).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.bar_chart(rows, , title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150, reference=None)
+### bindmark.bar_chart(rows, `*`, title, unit='', theme=None, width=640, bar_h=18, gap=8, label_w=150, reference=None, legend=None)
 
 Horizontal bars on one linear scale from 0: `rows` are `(label, value, series)`.
+
+`series` is a whole number 1..6 (one colour each) or `None` (muted). `legend` names
+series, `{1: "chord tone", 2: "tension"}`, in a row of swatches under the bars, so a
+class is never carried by colour alone.
 
 `reference` draws a limit (a budget, a target) as a labelled vertical rule across the
 plot, never as a bar: one `(value, label)` or a list of them. The scale grows to include it.
@@ -136,12 +140,15 @@ plot, never as a bar: one `(value, label)` or a list of them. The scale grows to
 >>> svg = bar_chart([("a", 3, 1)], title="t", reference=(5, "budget"))
 >>> "budget" in svg and "<line" in svg
 True
+>>> svg = bar_chart([("a", 3, 4), ("b", 2, 6)], title="t", legend={4: "tension", 6: "outside"})
+>>> 'class="c4"' in svg and "tension" in svg and "outside" in svg
+True
 ```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.build(paths, , out_dir=None, title=None, subtitle='', summary='', cut='full', outputs=('chapters', 'book', 'agent', 'print'), theme=None, editions=None, renderer=None)
+### bindmark.build(paths, `*`, out_dir=None, title=None, subtitle='', summary='', cut='full', outputs=('chapters', 'book', 'agent', 'print'), theme=None, editions=None, renderer=None)
 
 Build the requested `outputs` of a book into `out_dir` (see the module docstring).
 
@@ -155,7 +162,7 @@ output built (`chapters`, `book`, `agent`, `llms_txt`, `llms_full`, `print`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.chapter_html(chapter, , edition='human', cut='full', theme=None, editions=None, stems=())
+### bindmark.chapter_html(chapter, `*`, edition='human', cut='full', theme=None, editions=None, stems=())
 
 One chapter as a full HTML page. `stems` names sibling chapters whose `.md` links become `.html`.
 
@@ -180,7 +187,7 @@ The package’s default `editions.yaml`, as text: a starting point for a project
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.lint(paths, , thresholds=None, editions=None, theme=None, profile=None)
+### bindmark.lint(paths, `*`, thresholds=None, editions=None, theme=None, profile=None)
 
 Lint chapters (files or folders); return the report described in the module docstring.
 
@@ -190,14 +197,14 @@ an ordinary report or page rather than a book chapter.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.select_edition(text, edition='human', , editions=None, fmt='html', source='<text>')
+### bindmark.select_edition(text, edition='human', `*`, editions=None, fmt='html', source='<text>')
 
 Return the Markdown of `text` as `edition` (an edition or a named output) sees it.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### bindmark.timeline(events, , title, theme=None, width=640, row_h=30)
+### bindmark.timeline(events, `*`, title, theme=None, width=640, row_h=30)
 
 A vertical dated list on a rail: `events` are `(date, label, series)`, sorted by date.
 

@@ -133,14 +133,14 @@ Parse `{.cls #id key="v"}` contents into `(classes, id, attrs)`.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### bindmark.editions.parse_blocks(text, , editions=None, source='<text>')
+### bindmark.editions.parse_blocks(text, `*`, editions=None, source='<text>')
 
 Parse Markdown into lines and role blocks, validating every class against the vocabulary.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### bindmark.editions.render_blocks(nodes, actions, , fmt='html')
+### bindmark.editions.render_blocks(nodes, actions, `*`, fmt='html')
 
 Render parsed blocks to Markdown for an edition’s `actions`.
 
@@ -158,7 +158,7 @@ The role-to-action mapping (plus `figures`) for an edition or a named output.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.editions.select_edition(text, edition='human', , editions=None, fmt='html', source='<text>')
+### bindmark.editions.select_edition(text, edition='human', `*`, editions=None, fmt='html', source='<text>')
 
 Return the Markdown of `text` as `edition` (an edition or a named output) sees it.
 

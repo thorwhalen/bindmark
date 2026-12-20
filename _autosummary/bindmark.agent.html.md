@@ -17,14 +17,14 @@ checked writer ([`bindmark.cut.write_checked()`](bindmark.cut.html.md#bindmark.c
 | [`chapter_markdown`](#bindmark.agent.chapter_markdown)(chapter, \*[, cut, ...])            | One chapter as the agent edition sees it, as plain Markdown.                                                                   |
 | [`llms_txt`](#bindmark.agent.llms_txt)(title, summary, entries)                    | An `llms.txt` index: `entries` are `(title, link, summary)` tuples.                                                            |
 
-### bindmark.agent.agent_edition(chapters, , out_dir, title, summary='', cut='full', editions=None)
+### bindmark.agent.agent_edition(chapters, `*`, out_dir, title, summary='', cut='full', editions=None)
 
 Write the agent edition of already-cut chapters; see [`build_agent_edition()`](#bindmark.agent.build_agent_edition).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.agent.build_agent_edition(paths, , out_dir, title, summary='', cut='full', editions=None)
+### bindmark.agent.build_agent_edition(paths, `*`, out_dir, title, summary='', cut='full', editions=None)
 
 Write the agent edition to `out_dir`: `<stem>.md` per chapter, `llms.txt`, `llms-full.txt`.
 
@@ -33,7 +33,7 @@ Returns `{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### bindmark.agent.chapter_markdown(chapter, , cut='full', editions=None, edition='agent', out_dir=None)
+### bindmark.agent.chapter_markdown(chapter, `*`, cut='full', editions=None, edition='agent', out_dir=None)
 
 One chapter as the agent edition sees it, as plain Markdown.
 
