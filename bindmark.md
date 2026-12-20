@@ -1,4 +1,4 @@
-> built 2026-12-20 22:13 UTC from 6dd7727 (main) · bindmark 0.0.8. Details: build_info.json
+> built 2026-12-20 22:29 UTC from 84ef07f (main) · bindmark 0.0.9. Details: build_info.json
 
 # index.html.md
 
@@ -277,7 +277,10 @@ With `replace_css` the theme’s CSS stands in for the default.
 
 The `<style>` block a figure carries, every rule under `.{scope}`.
 
-Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback.
+Built by `svgtype.style_block` from `SVG_RULES` and this theme’s
+tokens: each rule reads `var(--token, #hex)`, so a page’s tokens win over the
+fallback; dark mode follows `prefers-color-scheme` and a forced
+`data-theme="dark"` / `"light"` on the figure’s root.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -1531,9 +1534,11 @@ True
 
 ### Module Attributes
 
-| [`SERIES`](_autosummary/bindmark.theme.html.md#bindmark.theme.SERIES)    | Token names of the categorical colours; figures use classes `c1`.   |
-|------------------------------------------------------------|---------------------------------------------------------------------|
-| [`SVG_SCOPE`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_SCOPE) | The class on a figure's root `<svg>` that scopes its style block.   |
+| [`SERIES`](_autosummary/bindmark.theme.html.md#bindmark.theme.SERIES)     | Token names of the categorical colours; figures use classes `c1`.                          |
+|-------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`SVG_SCOPE`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_SCOPE)  | The class on a figure's root `<svg>` that scopes its style block.                          |
+| [`SVG_TOKENS`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_TOKENS) | Tokens every figure rule may read (the series colours come on top, as the theme has them). |
+| [`SVG_RULES`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_RULES)  | A figure's fixed rules, in `svgtype`'s form (`"$name"` reads a token).                     |
 
 ### Functions
 
@@ -1551,9 +1556,17 @@ True
 
 Token names of the categorical colours; figures use classes `c1`.. (fill) and `s1`.. (stroke).
 
+### bindmark.theme.SVG_RULES *= {'.bg': {'fill': '$bg'}, '.box': {'fill': '$surface', 'stroke': '$fg', 'stroke-width': '1.2'}, '.fg': {'fill': '$fg'}, '.muted': {'fill': '$muted'}, '.rule': {'stroke': '$rule'}, '.stroke': {'stroke': '$fg'}, '.stroke-muted': {'stroke': '$muted'}, '.t-head': {'font-size': '13.5px', 'font-weight': '600'}, '.t-small': {'font-size': '10.5px'}}*
+
+A figure’s fixed rules, in `svgtype`’s form (`"$name"` reads a token).
+
 ### bindmark.theme.SVG_SCOPE *= 'bm'*
 
 The class on a figure’s root `<svg>` that scopes its style block.
+
+### bindmark.theme.SVG_TOKENS *= ('bg', 'surface', 'fg', 'muted', 'rule')*
+
+Tokens every figure rule may read (the series colours come on top, as the theme has them).
 
 ### *class* bindmark.theme.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch', replace_css=False)
 
@@ -1593,7 +1606,10 @@ With `replace_css` the theme’s CSS stands in for the default.
 
 The `<style>` block a figure carries, every rule under `.{scope}`.
 
-Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback.
+Built by `svgtype.style_block` from [`SVG_RULES`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_RULES) and this theme’s
+tokens: each rule reads `var(--token, #hex)`, so a page’s tokens win over the
+fallback; dark mode follows `prefers-color-scheme` and a forced
+`data-theme="dark"` / `"light"` on the figure’s root.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -1682,18 +1698,16 @@ default is book. –as-json prints the report (ok, counts, chapters, findings).
 
 # About this build
 
-This documentation was built on **2026-12-20 22:13 UTC** from commit 6dd7727 on branch main, for **bindmark 0.0.8** (from pyproject.toml).
+This documentation was built on **2026-12-20 22:29 UTC** from commit 84ef07f on branch main, for **bindmark 0.0.9** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.8) is behind the latest release on PyPI (0.0.9): `pip install bindmark` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6dd7727501f723aee3df2ae3633adc0e8a461772 |
+| Commit              | 84ef07fc8358e47a99723246b07bd3e2cb22960f |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1704,9 +1718,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/bindmark                                                           |
-| Run          | 50686832422                                                                   |
+| Run          | 50688608910                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6dd7727501f723aee3df2ae3633adc0e8a461772 (in the history of the built commit) |
+| Event commit | 84ef07fc8358e47a99723246b07bd3e2cb22960f (in the history of the built commit) |
 
 ## Tools
 
@@ -1731,13 +1745,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.9, newer than the documented version (0.0.8).
+Latest release: 0.0.9, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 6dd7727501f723aee3df2ae3633adc0e8a461772
+git checkout 84ef07fc8358e47a99723246b07bd3e2cb22960f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

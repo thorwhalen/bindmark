@@ -299,7 +299,10 @@ built page makes no network request.</p>
 <dt class="sig sig-object py" id="bindmark.Theme.svg_style">
 <span class="sig-name descname"><span class="pre">svg_style</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bm'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.svg_style"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.Theme.svg_style" title="Link to this definition">#</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code> block a figure carries, every rule under <code class="docutils literal notranslate"><span class="pre">.{scope}</span></code>.</p>
-<p>Each rule reads <code class="docutils literal notranslate"><span class="pre">var(--token,</span> <span class="pre">#hex)</span></code>, so a page’s tokens win over the fallback.</p>
+<p>Built by <code class="docutils literal notranslate"><span class="pre">svgtype.style_block</span></code> from <code class="xref py py-data docutils literal notranslate"><span class="pre">SVG_RULES</span></code> and this theme’s
+tokens: each rule reads <code class="docutils literal notranslate"><span class="pre">var(--token,</span> <span class="pre">#hex)</span></code>, so a page’s tokens win over the
+fallback; dark mode follows <code class="docutils literal notranslate"><span class="pre">prefers-color-scheme</span></code> and a forced
+<code class="docutils literal notranslate"><span class="pre">data-theme=&quot;dark&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">&quot;light&quot;</span></code> on the figure’s root.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -531,7 +534,7 @@ an ordinary report or page rather than a book chapter.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=53b53b71"></script>
+      <script src="../_static/documentation_options.js?v=f7cdbf68"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

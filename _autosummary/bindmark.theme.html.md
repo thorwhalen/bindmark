@@ -34,9 +34,11 @@ True
 
 ### Module Attributes
 
-| [`SERIES`](#bindmark.theme.SERIES)    | Token names of the categorical colours; figures use classes `c1`.   |
-|------------------------------------------------------------|---------------------------------------------------------------------|
-| [`SVG_SCOPE`](#bindmark.theme.SVG_SCOPE) | The class on a figure's root `<svg>` that scopes its style block.   |
+| [`SERIES`](#bindmark.theme.SERIES)     | Token names of the categorical colours; figures use classes `c1`.                          |
+|-------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [`SVG_SCOPE`](#bindmark.theme.SVG_SCOPE)  | The class on a figure's root `<svg>` that scopes its style block.                          |
+| [`SVG_TOKENS`](#bindmark.theme.SVG_TOKENS) | Tokens every figure rule may read (the series colours come on top, as the theme has them). |
+| [`SVG_RULES`](#bindmark.theme.SVG_RULES)  | A figure's fixed rules, in `svgtype`'s form (`"$name"` reads a token).                     |
 
 ### Functions
 
@@ -54,9 +56,17 @@ True
 
 Token names of the categorical colours; figures use classes `c1`.. (fill) and `s1`.. (stroke).
 
+### bindmark.theme.SVG_RULES *= {'.bg': {'fill': '$bg'}, '.box': {'fill': '$surface', 'stroke': '$fg', 'stroke-width': '1.2'}, '.fg': {'fill': '$fg'}, '.muted': {'fill': '$muted'}, '.rule': {'stroke': '$rule'}, '.stroke': {'stroke': '$fg'}, '.stroke-muted': {'stroke': '$muted'}, '.t-head': {'font-size': '13.5px', 'font-weight': '600'}, '.t-small': {'font-size': '10.5px'}}*
+
+A figure’s fixed rules, in `svgtype`’s form (`"$name"` reads a token).
+
 ### bindmark.theme.SVG_SCOPE *= 'bm'*
 
 The class on a figure’s root `<svg>` that scopes its style block.
+
+### bindmark.theme.SVG_TOKENS *= ('bg', 'surface', 'fg', 'muted', 'rule')*
+
+Tokens every figure rule may read (the series colours come on top, as the theme has them).
 
 ### *class* bindmark.theme.Theme(light=<factory>, dark=<factory>, fonts=<factory>, css='', head='', measure='68ch', replace_css=False)
 
@@ -96,7 +106,10 @@ With `replace_css` the theme’s CSS stands in for the default.
 
 The `<style>` block a figure carries, every rule under `.{scope}`.
 
-Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback.
+Built by `svgtype.style_block` from [`SVG_RULES`](#bindmark.theme.SVG_RULES) and this theme’s
+tokens: each rule reads `var(--token, #hex)`, so a page’s tokens win over the
+fallback; dark mode follows `prefers-color-scheme` and a forced
+`data-theme="dark"` / `"light"` on the figure’s root.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

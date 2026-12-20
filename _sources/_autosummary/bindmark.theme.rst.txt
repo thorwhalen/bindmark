@@ -10,6 +10,8 @@ bindmark.theme
    
       SERIES
       SVG_SCOPE
+      SVG_TOKENS
+      SVG_RULES
    
    .. rubric:: Functions
 

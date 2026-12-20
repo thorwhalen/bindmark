@@ -104,7 +104,10 @@ With `replace_css` the theme’s CSS stands in for the default.
 
 The `<style>` block a figure carries, every rule under `.{scope}`.
 
-Each rule reads `var(--token, #hex)`, so a page’s tokens win over the fallback.
+Built by `svgtype.style_block` from `SVG_RULES` and this theme’s
+tokens: each rule reads `var(--token, #hex)`, so a page’s tokens win over the
+fallback; dark mode follows `prefers-color-scheme` and a forced
+`data-theme="dark"` / `"light"` on the figure’s root.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

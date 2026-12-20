@@ -94,7 +94,9 @@ data-aria-dark="Switch to auto color mode">
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#bindmark.theme.SERIES"><code class="docutils literal notranslate"><span class="pre">SERIES</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.theme.SVG_RULES"><code class="docutils literal notranslate"><span class="pre">SVG_RULES</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.theme.SVG_SCOPE"><code class="docutils literal notranslate"><span class="pre">SVG_SCOPE</span></code></a></li>
+<li><a class="reference internal" href="#bindmark.theme.SVG_TOKENS"><code class="docutils literal notranslate"><span class="pre">SVG_TOKENS</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.theme.Theme"><code class="docutils literal notranslate"><span class="pre">Theme</span></code></a><ul>
 <li><a class="reference internal" href="#bindmark.theme.Theme.colours"><code class="docutils literal notranslate"><span class="pre">Theme.colours()</span></code></a></li>
 <li><a class="reference internal" href="#bindmark.theme.Theme.root_css"><code class="docutils literal notranslate"><span class="pre">Theme.root_css()</span></code></a></li>
@@ -182,6 +184,12 @@ unless <code class="docutils literal notranslate"><span class="pre">replace_css<
 <tr class="row-even"><td><p><a class="reference internal" href="#bindmark.theme.SVG_SCOPE" title="bindmark.theme.SVG_SCOPE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SVG_SCOPE</span></code></a></p></td>
 <td><p>The class on a figure's root <code class="docutils literal notranslate"><span class="pre">&lt;svg&gt;</span></code> that scopes its style block.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#bindmark.theme.SVG_TOKENS" title="bindmark.theme.SVG_TOKENS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SVG_TOKENS</span></code></a></p></td>
+<td><p>Tokens every figure rule may read (the series colours come on top, as the theme has them).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#bindmark.theme.SVG_RULES" title="bindmark.theme.SVG_RULES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SVG_RULES</span></code></a></p></td>
+<td><p>A figure's fixed rules, in <code class="docutils literal notranslate"><span class="pre">svgtype</span></code>'s form (<code class="docutils literal notranslate"><span class="pre">&quot;$name&quot;</span></code> reads a token).</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -218,9 +226,21 @@ unless <code class="docutils literal notranslate"><span class="pre">replace_css<
 </dd></dl>
 
 <dl class="py data">
+<dt class="sig sig-object py" id="bindmark.theme.SVG_RULES">
+<span class="sig-prename descclassname"><span class="pre">bindmark.theme.</span></span><span class="sig-name descname"><span class="pre">SVG_RULES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'.bg':</span> <span class="pre">{'fill':</span> <span class="pre">'$bg'},</span> <span class="pre">'.box':</span> <span class="pre">{'fill':</span> <span class="pre">'$surface',</span> <span class="pre">'stroke':</span> <span class="pre">'$fg',</span> <span class="pre">'stroke-width':</span> <span class="pre">'1.2'},</span> <span class="pre">'.fg':</span> <span class="pre">{'fill':</span> <span class="pre">'$fg'},</span> <span class="pre">'.muted':</span> <span class="pre">{'fill':</span> <span class="pre">'$muted'},</span> <span class="pre">'.rule':</span> <span class="pre">{'stroke':</span> <span class="pre">'$rule'},</span> <span class="pre">'.stroke':</span> <span class="pre">{'stroke':</span> <span class="pre">'$fg'},</span> <span class="pre">'.stroke-muted':</span> <span class="pre">{'stroke':</span> <span class="pre">'$muted'},</span> <span class="pre">'.t-head':</span> <span class="pre">{'font-size':</span> <span class="pre">'13.5px',</span> <span class="pre">'font-weight':</span> <span class="pre">'600'},</span> <span class="pre">'.t-small':</span> <span class="pre">{'font-size':</span> <span class="pre">'10.5px'}}</span></span><a class="headerlink" href="#bindmark.theme.SVG_RULES" title="Link to this definition">#</a></dt>
+<dd><p>A figure’s fixed rules, in <code class="docutils literal notranslate"><span class="pre">svgtype</span></code>’s form (<code class="docutils literal notranslate"><span class="pre">&quot;$name&quot;</span></code> reads a token).</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="bindmark.theme.SVG_SCOPE">
 <span class="sig-prename descclassname"><span class="pre">bindmark.theme.</span></span><span class="sig-name descname"><span class="pre">SVG_SCOPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'bm'</span></span><a class="headerlink" href="#bindmark.theme.SVG_SCOPE" title="Link to this definition">#</a></dt>
 <dd><p>The class on a figure’s root <code class="docutils literal notranslate"><span class="pre">&lt;svg&gt;</span></code> that scopes its style block.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="bindmark.theme.SVG_TOKENS">
+<span class="sig-prename descclassname"><span class="pre">bindmark.theme.</span></span><span class="sig-name descname"><span class="pre">SVG_TOKENS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('bg',</span> <span class="pre">'surface',</span> <span class="pre">'fg',</span> <span class="pre">'muted',</span> <span class="pre">'rule')</span></span><a class="headerlink" href="#bindmark.theme.SVG_TOKENS" title="Link to this definition">#</a></dt>
+<dd><p>Tokens every figure rule may read (the series colours come on top, as the theme has them).</p>
 </dd></dl>
 
 <dl class="py class">
@@ -272,7 +292,10 @@ built page makes no network request.</p>
 <dt class="sig sig-object py" id="bindmark.theme.Theme.svg_style">
 <span class="sig-name descname"><span class="pre">svg_style</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scope</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'bm'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/bindmark/theme.html#Theme.svg_style"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bindmark.theme.Theme.svg_style" title="Link to this definition">#</a></dt>
 <dd><p>The <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code> block a figure carries, every rule under <code class="docutils literal notranslate"><span class="pre">.{scope}</span></code>.</p>
-<p>Each rule reads <code class="docutils literal notranslate"><span class="pre">var(--token,</span> <span class="pre">#hex)</span></code>, so a page’s tokens win over the fallback.</p>
+<p>Built by <code class="docutils literal notranslate"><span class="pre">svgtype.style_block</span></code> from <a class="reference internal" href="#bindmark.theme.SVG_RULES" title="bindmark.theme.SVG_RULES"><code class="xref py py-data docutils literal notranslate"><span class="pre">SVG_RULES</span></code></a> and this theme’s
+tokens: each rule reads <code class="docutils literal notranslate"><span class="pre">var(--token,</span> <span class="pre">#hex)</span></code>, so a page’s tokens win over the
+fallback; dark mode follows <code class="docutils literal notranslate"><span class="pre">prefers-color-scheme</span></code> and a forced
+<code class="docutils literal notranslate"><span class="pre">data-theme=&quot;dark&quot;</span></code> / <code class="docutils literal notranslate"><span class="pre">&quot;light&quot;</span></code> on the figure’s root.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -372,7 +395,7 @@ file or a stylesheet (<a class="reference internal" href="#bindmark.theme.load_t
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=53b53b71"></script>
+      <script src="../_static/documentation_options.js?v=f7cdbf68"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
