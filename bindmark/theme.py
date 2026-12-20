@@ -38,6 +38,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Mapping, Union
 
+from svgtype import style_block
+
 import yaml
 
 LIGHT_TOKENS = MappingProxyType(
@@ -93,6 +95,20 @@ SERIES = ("c1", "c2", "c3", "c4", "c5", "c6")
 
 SVG_SCOPE = "bm"
 """The class on a figure's root ``<svg>`` that scopes its style block."""
+#: Tokens every figure rule may read (the series colours come on top, as the theme has them).
+SVG_TOKENS = ("bg", "surface", "fg", "muted", "rule")
+#: A figure's fixed rules, in ``svgtype``'s form (``"$name"`` reads a token).
+SVG_RULES = {
+    ".t-small": {"font-size": "10.5px"},
+    ".t-head": {"font-size": "13.5px", "font-weight": "600"},
+    ".fg": {"fill": "$fg"},
+    ".muted": {"fill": "$muted"},
+    ".stroke": {"stroke": "$fg"},
+    ".stroke-muted": {"stroke": "$muted"},
+    ".rule": {"stroke": "$rule"},
+    ".box": {"fill": "$surface", "stroke": "$fg", "stroke-width": "1.2"},
+    ".bg": {"fill": "$bg"},
+}
 
 
 @lru_cache(maxsize=1)
@@ -155,40 +171,30 @@ class Theme:
     def svg_style(self, scope: str = SVG_SCOPE) -> str:
         """The ``<style>`` block a figure carries, every rule under ``.{scope}``.
 
-        Each rule reads ``var(--token, #hex)``, so a page's tokens win over the fallback.
+        Built by ``svgtype.style_block`` from :data:`SVG_RULES` and this theme's
+        tokens: each rule reads ``var(--token, #hex)``, so a page's tokens win over the
+        fallback; dark mode follows ``prefers-color-scheme`` and a forced
+        ``data-theme="dark"`` / ``"light"`` on the figure's root.
         """
-
-        def rules(s: str, t: Mapping[str, str]) -> str:
-            def v(name: str) -> str:
-                return f"var(--{name}, {t[name]})"
-
-            out = [
-                f"{s}.fg{{fill:{v('fg')}}}{s}.muted{{fill:{v('muted')}}}",
-                f"{s}.stroke{{stroke:{v('fg')}}}{s}.stroke-muted{{stroke:{v('muted')}}}{s}.rule{{stroke:{v('rule')}}}",
-                f"{s}.box{{fill:{v('surface')};stroke:{v('fg')};stroke-width:1.2}}{s}.bg{{fill:{v('bg')}}}",
-            ]
-            for name in SERIES:
-                if name in t:
-                    n = name[1:]
-                    out.append(
-                        f"{s}.c{n}{{fill:{v(name)}}}{s}.s{n}{{stroke:{v(name)}}}"
-                    )
-            return "".join(out)
-
-        base = f".{scope} "
-        dark_pref = f'.{scope}:not([data-theme="light"]) '
-        dark_set = f'.{scope}[data-theme="dark"] '
-        font = f"var(--font-display, {self.fonts['display']})"
-        return (
-            "<style>\n"
-            f"{base}text{{font-family:{font};font-size:12px}}"
-            f"{base}.t-small{{font-size:10.5px}}{base}.t-head{{font-size:13.5px;font-weight:600}}\n"
-            + rules(base, self.light)
-            + "\n@media (prefers-color-scheme:dark){"
-            + rules(dark_pref, self.dark)
-            + "}\n"
-            + rules(dark_set, self.dark)
-            + "\n</style>"
+        series = [n for n in SERIES if n in self.light and n in self.dark]
+        names = (*SVG_TOKENS, *series)
+        rules = {
+            "text": {
+                "font-family": f"var(--font-display, {self.fonts['display']})",
+                "font-size": "12px",
+            },
+            **SVG_RULES,
+            **{f".c{n[1:]}": {"fill": f"${n}"} for n in series},
+            **{f".s{n[1:]}": {"stroke": f"${n}"} for n in series},
+        }
+        return style_block(
+            scope,
+            tokens={
+                "light": {k: self.light[k] for k in names},
+                "dark": {k: self.dark[k] for k in names},
+            },
+            rules=rules,
+            var_prefix="",
         )
 
     def with_css(self, css: str, *, replace_default: bool = False) -> "Theme":

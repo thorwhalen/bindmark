@@ -23,8 +23,8 @@ def test_svg_style_scoped_and_respects_data_theme():
     scopes = re.findall(r"([^}{\s]+(?:\[[^\]]*\])?\)?) \.c1\{", css)
     assert scopes and all(sc.startswith(".bm") for sc in scopes)  # every rule is scoped
     assert (
-        '.bm:not([data-theme="light"]) .c1' in css
-        and '.bm[data-theme="dark"] .c1' in css
+        '.bm:where(:not([data-theme="light"])) .c1' in css
+        and '.bm:where([data-theme="dark"]) .c1' in css
     )
 
 
@@ -266,3 +266,59 @@ def test_a_legend_label_is_cut_in_linear_time_and_never_wider_than_the_room():
     assert _cut_to("x" * 200_000, 100).endswith("…")
     assert time.monotonic() - t < 2
     assert _cut_to("日本語", 10) == "…" and _label_width(_cut_to("日本語の凡例", 60)) <= 60
+
+
+def _rules(css):
+    """``(in_media, selector, body)`` of every rule in a style block, in source order."""
+    css, out, depth_media, i = css.split("</style>")[0].replace("<style>", ""), [], False, 0
+    while i < len(css):
+        if css.startswith("@media", i):
+            depth_media, i = True, css.index("{", i) + 1
+        elif css[i] == "}":  # the end of the media block
+            depth_media, i = False, i + 1
+        elif css[i].isspace():
+            i += 1
+        else:
+            j = css.index("{", i)
+            k = css.index("}", j)
+            out.append((depth_media, css[i:j].strip(), css[j + 1 : k]))
+            i = k + 1
+    return out
+
+
+def _applied(css, *, os_dark, forced):
+    """``{(selector class, property): fallback colour}`` that applies for a mode (last rule wins).
+
+    ``forced`` is None, ``"light"`` or ``"dark"`` (``data-theme`` on the figure's root).
+    """
+    applied, names = {}, {}
+    for in_media, sel, body in _rules(css):
+        if not sel.startswith(".bm"):
+            continue
+        if in_media and not (os_dark and ':not([data-theme="light"])' in sel and forced != "light"):
+            continue
+        if '[data-theme="dark"]' in sel and forced != "dark":
+            continue
+        cls = sel.split(" ")[-1]
+        for prop, value in re.findall(r"([\w-]+):([^;]+)", body):
+            m = re.match(r"var\(--([\w-]+), (#[0-9a-fA-F]+)\)", value)
+            if m:
+                applied[(cls, prop)] = m.group(2)
+                names[(cls, prop)] = m.group(1)
+    assert all(names[(f".c{n}", "fill")] == f"c{n}" for n in range(1, 7))  # the right token
+    return applied
+
+
+@pytest.mark.parametrize(
+    "os_dark,forced,mode",
+    [(False, None, "light"), (True, None, "dark"), (True, "dark", "dark"), (False, "dark", "dark"), (True, "light", "light"), (False, "light", "light")],
+)
+def test_every_class_keeps_its_colour_in_light_os_dark_and_forced_modes(os_dark, forced, mode):
+    theme = default_theme()
+    tokens = getattr(theme, mode)
+    got = _applied(theme.svg_style(), os_dark=os_dark, forced=forced)
+    for n in range(1, 7):
+        assert got[(f".c{n}", "fill")] == tokens[f"c{n}"] and got[(f".s{n}", "stroke")] == tokens[f"c{n}"]
+    assert got[(".fg", "fill")] == tokens["fg"] and got[(".muted", "fill")] == tokens["muted"]
+    assert got[(".stroke", "stroke")] == tokens["fg"] and got[(".rule", "stroke")] == tokens["rule"]
+    assert got[(".box", "fill")] == tokens["surface"] and got[(".bg", "fill")] == tokens["bg"]

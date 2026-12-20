@@ -26,6 +26,7 @@ dependencies = [
     "markdown",
     "pyyaml",
     "cw>=0.1,<0.2",
+    "svgtype>=0.0.2,<0.1",  # the scoped light/dark <style> block of a figure
 ]
 
 [project.scripts]
