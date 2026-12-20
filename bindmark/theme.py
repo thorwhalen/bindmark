@@ -122,9 +122,9 @@ class Theme:
         """A theme written for three series still has six: the missing series tokens come from the defaults."""
         for name, defaults in (("light", LIGHT_TOKENS), ("dark", DARK_TOKENS)):
             tokens = dict(getattr(self, name))
-            missing = {k: defaults[k] for k in SERIES if k not in tokens}
-            if missing:
-                object.__setattr__(self, name, {**tokens, **missing})
+            object.__setattr__(
+                self, name, {**{k: defaults[k] for k in SERIES}, **tokens}
+            )
 
     def _vars(self, tokens: Mapping[str, str]) -> str:
         return " ".join(f"--{k}: {v};" for k, v in tokens.items())
@@ -198,7 +198,7 @@ class Theme:
 
 @lru_cache(maxsize=1)
 def default_theme() -> Theme:
-    """The built-in theme: cool neutrals, six categorical colours (checked for red-green colour blindness), a phone-first column."""
+    """The built-in theme: cool neutrals, six categorical colours (checked for colour blindness), a phone-first column."""
     return Theme()
 
 

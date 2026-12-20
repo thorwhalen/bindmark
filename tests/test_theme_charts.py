@@ -198,12 +198,17 @@ def test_the_six_series_colours_stay_apart_for_colour_blind_readers(mode, matrix
 
 
 def test_a_theme_that_defines_only_three_series_still_styles_six():
-    t = Theme(light={k: v for k, v in default_theme().light.items() if k not in ("c4", "c5", "c6")},
-              dark={k: v for k, v in default_theme().dark.items() if k not in ("c4", "c5", "c6")})
+    from bindmark.checks import foreign_colours
+    from bindmark.theme import DARK_TOKENS, LIGHT_TOKENS
+
+    three = {k: v for k, v in LIGHT_TOKENS.items() if k not in ("c4", "c5", "c6")}
+    t = Theme(light={**three, "c1": "#123456"}, dark={**DARK_TOKENS, "c1": "#654321"})
+    assert t.light["c4"] == LIGHT_TOKENS["c4"] and t.dark["c6"] == DARK_TOKENS["c6"]
+    assert t.light["c1"] == "#123456" and t.dark["c1"] == "#654321"  # the theme's own tokens win
     assert all(f".c{n}{{fill:var(--c{n}, #" in t.svg_style() for n in range(1, 7))
     assert all(f"--c{n}: #" in t.root_css() for n in range(1, 7))  # the page defines them too
-    assert t.colours() >= default_theme().colours() - {v.lower() for k, v in default_theme().light.items() if k not in t.light}
-    assert t.light["c1"] == default_theme().light["c1"] and {"c4", "c5", "c6"} <= set(t.dark)
+    svg = bar_chart([("a", 1, 1), ("b", 2, 4), ("c", 3, 6)], title="t", theme=t, legend={4: "x"})
+    assert foreign_colours(svg, t.colours()) == []  # the figure colour lint agrees
 
 
 def test_the_reference_line_stops_above_the_legend():
