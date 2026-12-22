@@ -46,7 +46,7 @@ def test_tokens_file_restyles_page_and_figures(tmp_path, chapters_dir):
     html = chapter_html(chapters_dir / "01-starter.md", theme=tokens)
     assert "--c1: #7a3cff" in html and "letter-spacing: 0.01em" in html
     # the figure was drawn with the default theme; it reads the page's token first
-    assert "fill:var(--c1, #0160be)" in html
+    assert "fill:var(--c1, #0d5bd5)" in html
     with pytest.raises(ValueError, match="unknown theme keys"):
         bad = tmp_path / "bad.yaml"
         bad.write_text("colours: {}\n")
@@ -449,3 +449,11 @@ def test_the_orange_series_stays_clear_of_the_status_colours(matrix):
     seen = lambda h: _lab(h) if matrix is None else _seen_by(h, matrix)  # noqa: E731
     for status in ("warn", "bad"):
         assert _ciede2000(seen(tokens["c2"]), seen(tokens[status])) >= 10, status
+
+
+@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA, _TRITANOPIA], ids=["normal", "deut", "prot", "trit"])
+def test_no_series_looks_like_the_muted_colour_of_unassigned_marks(matrix):
+    tokens = default_theme().light
+    seen = lambda h: _lab(h) if matrix is None else _seen_by(h, matrix)  # noqa: E731
+    for n in range(1, 7):
+        assert _ciede2000(seen(tokens[f"c{n}"]), seen(tokens["muted"])) >= 10, f"c{n}"
