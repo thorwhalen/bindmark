@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-20 22:29 UTC** from commit 84ef07f on branch main, for **bindmark 0.0.9** (from pyproject.toml).
+This documentation was built on **2026-12-22 04:31 UTC** from commit 2f2d71a on branch main, for **bindmark 0.0.10** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 84ef07fc8358e47a99723246b07bd3e2cb22960f |
+| Commit              | 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/bindmark                                                           |
-| Run          | 50688608910                                                                   |
+| Run          | 50972563274                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 84ef07fc8358e47a99723246b07bd3e2cb22960f (in the history of the built commit) |
+| Event commit | 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.9, the same as the documented version.
+Latest release: 0.0.10, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 84ef07fc8358e47a99723246b07bd3e2cb22960f
+git checkout 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

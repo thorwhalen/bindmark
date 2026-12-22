@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-20T22:29:46Z",
+  "built_at": "2026-12-22T04:31:54Z",
   "package": {
     "name": "bindmark",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "display_name": "bindmark",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "84ef07fc8358e47a99723246b07bd3e2cb22960f",
-    "short_commit": "84ef07f",
+    "commit": "2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1",
+    "short_commit": "2f2d71a",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/bindmark",
-    "commit_url": "https://github.com/thorwhalen/bindmark/commit/84ef07fc8358e47a99723246b07bd3e2cb22960f",
+    "commit_url": "https://github.com/thorwhalen/bindmark/commit/2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/bindmark",
-    "sha": "84ef07fc8358e47a99723246b07bd3e2cb22960f",
+    "sha": "2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50688608910",
-    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/50688608910",
+    "run_id": "50972563274",
+    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/50972563274",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,15 +56,15 @@
   },
   "site": {
     "modules_documented": 12,
-    "objects_documented": 116
+    "objects_documented": 118
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.9",
+    "latest": "0.0.10",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 84ef07fc8358e47a99723246b07bd3e2cb22960f\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

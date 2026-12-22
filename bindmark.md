@@ -1,4 +1,4 @@
-> built 2026-12-20 22:29 UTC from 84ef07f (main) · bindmark 0.0.9. Details: build_info.json
+> built 2026-12-22 04:31 UTC from 2f2d71a (main) · bindmark 0.0.10. Details: build_info.json
 
 # index.html.md
 
@@ -25,7 +25,7 @@ bindmark.build("chapters/", title="My book", cut="public")
 - **A public cut that fails closed.** Private passages sit between `<!-- private:begin -->` and `<!-- private:end -->`; a public rewording between `<!-- public:begin -->` and `<!-- public:end -->`. An unbalanced, nested or unknown marker stops the build; a file marked `visibility: private` is never built publicly; a file with no `visibility` is refused by the public cut; markers in front matter or `figures.yaml` are refused; inlined SVGs are cut too and lose their comments, metadata and scripts; web images are refused; every file written is scanned for marker remnants.
 - **An agent edition.** One Markdown file per chapter, starting with its summary, figures described in words with a link to the image, plus `llms.txt` and `llms-full.txt`.
 - **A figure lint.** Figures per 1000 human-visible words, the longest stretch without a visual, sections without a figure, and whether each figure is a complete record. Thresholds are data and every one is an estimate; warnings never block a build.
-- **Chart helpers.** `bar_chart` and `timeline` return SVG that carries the theme’s style block, so a figure looks right alone and inlined. `bar_chart(..., reference=(value, label))` draws a limit (a budget, a target) as a dashed rule, never as a bar. Series are numbered 1..6 (six colours, kept apart for colour-blind readers); `bar_chart(..., legend={1: "chord tone", 2: "tension"})` names them in a row of swatches under the bars.
+- **Chart helpers.** `bar_chart` and `timeline` return SVG that carries the theme’s style block, so a figure looks right alone and inlined. `bar_chart(..., reference=(value, label))` draws a limit (a budget, a target) as a dashed rule, never as a bar. Series are numbered 1..6 (six colours, kept apart for colour-blind readers); `bar_chart(..., legend={1: "chord tone", 2: "tension"})` names them in a row of swatches under the bars. A bar or timeline label too long for its room is drawn smaller, then cut, keeping the whole text in a `<title>`.
 
 ## Writing chapters
 
@@ -1538,6 +1538,8 @@ True
 |-------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | [`SVG_SCOPE`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_SCOPE)  | The class on a figure's root `<svg>` that scopes its style block.                          |
 | [`SVG_TOKENS`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_TOKENS) | Tokens every figure rule may read (the series colours come on top, as the theme has them). |
+| [`LABEL_SIZE`](_autosummary/bindmark.theme.html.md#bindmark.theme.LABEL_SIZE) | A figure's text size, in px.                                                               |
+| [`SMALL_SIZE`](_autosummary/bindmark.theme.html.md#bindmark.theme.SMALL_SIZE) | The `.t-small` size, in px.                                                                |
 | [`SVG_RULES`](_autosummary/bindmark.theme.html.md#bindmark.theme.SVG_RULES)  | A figure's fixed rules, in `svgtype`'s form (`"$name"` reads a token).                     |
 
 ### Functions
@@ -1552,9 +1554,17 @@ True
 | [`Theme`](_autosummary/bindmark.theme.html.md#bindmark.theme.Theme)([light, dark, fonts, css, head, ...])   | Colour tokens, font stacks and a token-only stylesheet.   |
 |------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
 
+### bindmark.theme.LABEL_SIZE *= 12.0*
+
+A figure’s text size, in px.
+
 ### bindmark.theme.SERIES *= ('c1', 'c2', 'c3', 'c4', 'c5', 'c6')*
 
 Token names of the categorical colours; figures use classes `c1`.. (fill) and `s1`.. (stroke).
+
+### bindmark.theme.SMALL_SIZE *= 10.5*
+
+The `.t-small` size, in px.
 
 ### bindmark.theme.SVG_RULES *= {'.bg': {'fill': '$bg'}, '.box': {'fill': '$surface', 'stroke': '$fg', 'stroke-width': '1.2'}, '.fg': {'fill': '$fg'}, '.muted': {'fill': '$muted'}, '.rule': {'stroke': '$rule'}, '.stroke': {'stroke': '$fg'}, '.stroke-muted': {'stroke': '$muted'}, '.t-head': {'font-size': '13.5px', 'font-weight': '600'}, '.t-small': {'font-size': '10.5px'}}*
 
@@ -1698,7 +1708,7 @@ default is book. –as-json prints the report (ok, counts, chapters, findings).
 
 # About this build
 
-This documentation was built on **2026-12-20 22:29 UTC** from commit 84ef07f on branch main, for **bindmark 0.0.9** (from pyproject.toml).
+This documentation was built on **2026-12-22 04:31 UTC** from commit 2f2d71a on branch main, for **bindmark 0.0.10** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -1707,7 +1717,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 84ef07fc8358e47a99723246b07bd3e2cb22960f |
+| Commit              | 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1718,9 +1728,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/bindmark                                                           |
-| Run          | 50688608910                                                                   |
+| Run          | 50972563274                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 84ef07fc8358e47a99723246b07bd3e2cb22960f (in the history of the built commit) |
+| Event commit | 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1 (in the history of the built commit) |
 
 ## Tools
 
@@ -1745,13 +1755,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.9, the same as the documented version.
+Latest release: 0.0.10, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 84ef07fc8358e47a99723246b07bd3e2cb22960f
+git checkout 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -38,6 +38,8 @@ True
 |-------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | [`SVG_SCOPE`](#bindmark.theme.SVG_SCOPE)  | The class on a figure's root `<svg>` that scopes its style block.                          |
 | [`SVG_TOKENS`](#bindmark.theme.SVG_TOKENS) | Tokens every figure rule may read (the series colours come on top, as the theme has them). |
+| [`LABEL_SIZE`](#bindmark.theme.LABEL_SIZE) | A figure's text size, in px.                                                               |
+| [`SMALL_SIZE`](#bindmark.theme.SMALL_SIZE) | The `.t-small` size, in px.                                                                |
 | [`SVG_RULES`](#bindmark.theme.SVG_RULES)  | A figure's fixed rules, in `svgtype`'s form (`"$name"` reads a token).                     |
 
 ### Functions
@@ -52,9 +54,17 @@ True
 | [`Theme`](#bindmark.theme.Theme)([light, dark, fonts, css, head, ...])   | Colour tokens, font stacks and a token-only stylesheet.   |
 |------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
 
+### bindmark.theme.LABEL_SIZE *= 12.0*
+
+A figure’s text size, in px.
+
 ### bindmark.theme.SERIES *= ('c1', 'c2', 'c3', 'c4', 'c5', 'c6')*
 
 Token names of the categorical colours; figures use classes `c1`.. (fill) and `s1`.. (stroke).
+
+### bindmark.theme.SMALL_SIZE *= 10.5*
+
+The `.t-small` size, in px.
 
 ### bindmark.theme.SVG_RULES *= {'.bg': {'fill': '$bg'}, '.box': {'fill': '$surface', 'stroke': '$fg', 'stroke-width': '1.2'}, '.fg': {'fill': '$fg'}, '.muted': {'fill': '$muted'}, '.rule': {'stroke': '$rule'}, '.stroke': {'stroke': '$fg'}, '.stroke-muted': {'stroke': '$muted'}, '.t-head': {'font-size': '13.5px', 'font-weight': '600'}, '.t-small': {'font-size': '10.5px'}}*
 
