@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+import math
 import re
 
 import re
@@ -45,7 +46,7 @@ def test_tokens_file_restyles_page_and_figures(tmp_path, chapters_dir):
     html = chapter_html(chapters_dir / "01-starter.md", theme=tokens)
     assert "--c1: #7a3cff" in html and "letter-spacing: 0.01em" in html
     # the figure was drawn with the default theme; it reads the page's token first
-    assert "fill:var(--c1, #2a78d6)" in html
+    assert "fill:var(--c1, #0092fe)" in html
     with pytest.raises(ValueError, match="unknown theme keys"):
         bad = tmp_path / "bad.yaml"
         bad.write_text("colours: {}\n")
@@ -184,6 +185,7 @@ _TRITANOPIA = ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602)
 _PROTANOPIA = ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998))
 MIN_STATUS_DISTANCE = 12  # series 4-6 from the text and status colours (a yellow cannot be both clear of amber and 3:1 on white)
 MIN_SERIES_DISTANCE = 12  # Lab distance below which two series are hard to tell apart
+MIN_SERIES_CIEDE2000 = 10  # the perceptual gate: CIE76 passes pairs (purple, blue) that CIEDE2000 does not
 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
@@ -369,3 +371,69 @@ def test_every_class_keeps_its_colour_in_light_os_dark_and_forced_modes(os_dark,
     assert got[(".fg", "fill")] == tokens["fg"] and got[(".muted", "fill")] == tokens["muted"]
     assert got[(".stroke", "stroke")] == tokens["fg"] and got[(".rule", "stroke")] == tokens["rule"]
     assert got[(".box", "fill")] == tokens["surface"] and got[(".bg", "fill")] == tokens["bg"]
+
+
+def _ciede2000(lab1, lab2):
+    """The CIEDE2000 colour difference (Sharma, Wu and Dalal, 2005)."""
+    (L1, a1, b1), (L2, a2, b2) = lab1, lab2
+    mean_c = (math.hypot(a1, b1) + math.hypot(a2, b2)) / 2
+    g = 0.5 * (1 - math.sqrt(mean_c**7 / (mean_c**7 + 25**7)))
+    a1, a2 = (1 + g) * a1, (1 + g) * a2
+    c1, c2 = math.hypot(a1, b1), math.hypot(a2, b2)
+    h1, h2 = math.degrees(math.atan2(b1, a1)) % 360, math.degrees(math.atan2(b2, a2)) % 360
+    dh = (h2 - h1 + 180) % 360 - 180 if c1 * c2 else 0
+    dH = 2 * math.sqrt(c1 * c2) * math.sin(math.radians(dh / 2))
+    L, C = (L1 + L2) / 2, (c1 + c2) / 2
+    h = (h1 + h2) / 2 if abs(h1 - h2) <= 180 else (h1 + h2 + (360 if h1 + h2 < 360 else -360)) / 2
+    if not c1 * c2:
+        h = h1 + h2
+    t = (
+        1
+        - 0.17 * math.cos(math.radians(h - 30))
+        + 0.24 * math.cos(math.radians(2 * h))
+        + 0.32 * math.cos(math.radians(3 * h + 6))
+        - 0.20 * math.cos(math.radians(4 * h - 63))
+    )
+    rt = -2 * math.sqrt(C**7 / (C**7 + 25**7)) * math.sin(math.radians(60 * math.exp(-(((h - 275) / 25) ** 2))))
+    x = (L2 - L1) / (1 + 0.015 * (L - 50) ** 2 / math.sqrt(20 + (L - 50) ** 2))
+    y = (c2 - c1) / (1 + 0.045 * C)
+    z = dH / (1 + 0.015 * C * t)
+    return math.sqrt(x * x + y * y + z * z + rt * y * z)
+
+
+@pytest.mark.parametrize(
+    "lab1, lab2, expected",
+    [  # pairs of the published test data
+        ((50.0, 2.6772, -79.7751), (50.0, 0.0, -82.7485), 2.0425),
+        ((50.0, 2.5, 0.0), (73.0, 25.0, -18.0), 27.1492),
+        ((50.0, 2.49, -0.001), (50.0, -2.49, 0.0009), 7.1792),
+        ((2.0776, 0.0795, -1.135), (0.9033, -0.0636, -0.5514), 0.9082),
+    ],
+)
+def test_the_ciede2000_used_by_the_gate_matches_published_values(lab1, lab2, expected):
+    assert _ciede2000(lab1, lab2) == pytest.approx(expected, abs=1e-4)
+
+
+@pytest.mark.parametrize("mode", ["light", "dark"])
+@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA, _TRITANOPIA], ids=["normal", "deut", "prot", "trit"])
+def test_the_six_series_colours_pass_the_ciede2000_gate(mode, matrix):
+    import itertools
+
+    tokens = getattr(default_theme(), mode)
+    seen = [(_lab(tokens[f"c{n}"]) if matrix is None else _seen_by(tokens[f"c{n}"], matrix)) for n in range(1, 7)]
+    for a, b in itertools.combinations(range(6), 2):
+        d = _ciede2000(seen[a], seen[b])
+        assert d >= MIN_SERIES_CIEDE2000, (mode, f"c{a + 1}", f"c{b + 1}", round(d, 1))
+
+
+def test_every_series_colour_is_at_least_3_to_1_on_its_surface():
+    def luminance(colour):
+        c = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+    for mode in ("light", "dark"):
+        tokens = getattr(default_theme(), mode)
+        for n in range(1, 7):
+            high, low = sorted((luminance(tokens[f"c{n}"]), luminance(tokens["surface"])), reverse=True)
+            assert (high + 0.05) / (low + 0.05) >= 3, (mode, n)
