@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-22 04:31 UTC** from commit 2f2d71a on branch main, for **bindmark 0.0.10** (from pyproject.toml).
+This documentation was built on **2026-12-22 04:49 UTC** from commit bcfacbf on branch main, for **bindmark 0.0.11** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.11) is behind the latest release on PyPI (0.0.12): `pip install bindmark` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1 |
+| Commit              | bcfacbf35c735f60fd70b9b2598877fe2f82ec29 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/bindmark                                                           |
-| Run          | 50972563274                                                                   |
+| Run          | 50975161594                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1 (in the history of the built commit) |
+| Event commit | bcfacbf35c735f60fd70b9b2598877fe2f82ec29 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.10, the same as the documented version.
+Latest release: 0.0.12, newer than the documented version (0.0.11).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout 2f2d71af8b1da03d2e8a2b11d993150fcbf0f2b1
+git checkout bcfacbf35c735f60fd70b9b2598877fe2f82ec29
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

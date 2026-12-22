@@ -170,7 +170,7 @@ reader’s <code class="docutils literal notranslate"><span class="pre">prefers-
 <p>A theme’s <code class="docutils literal notranslate"><span class="pre">css</span></code> extends the default stylesheet (it comes after it, so its rules win)
 unless <code class="docutils literal notranslate"><span class="pre">replace_css</span></code> is true; a project states only what differs.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">theme</span> <span class="o">=</span> <span class="n">default_theme</span><span class="p">()</span>
-</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="s1">':root'</span> <span class="ow">in</span> <span class="n">theme</span><span class="o">.</span><span class="n">stylesheet</span><span class="p">()</span> <span class="ow">and</span> <span class="s1">'.bm .c1{fill:var(--c1, #2a78d6)}'</span> <span class="ow">in</span> <span class="n">theme</span><span class="o">.</span><span class="n">svg_style</span><span class="p">()</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="s1">':root'</span> <span class="ow">in</span> <span class="n">theme</span><span class="o">.</span><span class="n">stylesheet</span><span class="p">()</span> <span class="ow">and</span> <span class="s1">'.bm .c1{fill:var(--c1, #0d5bd5)}'</span> <span class="ow">in</span> <span class="n">theme</span><span class="o">.</span><span class="n">svg_style</span><span class="p">()</span>
 </span><span data-line="3"><span class="go">True</span>
 </span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">resolve_theme</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="n">theme</span>
 </span><span data-line="5"><span class="go">True</span>
@@ -415,7 +415,7 @@ file or a stylesheet (<a class="reference internal" href="#bindmark.theme.load_t
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=a83ce22a"></script>
+      <script src="../_static/documentation_options.js?v=0c446633"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

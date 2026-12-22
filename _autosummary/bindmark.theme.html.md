@@ -26,7 +26,7 @@ unless `replace_css` is true; a project states only what differs.
 
 ```pycon
 >>> theme = default_theme()
->>> ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #2a78d6)}' in theme.svg_style()
+>>> ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #0d5bd5)}' in theme.svg_style()
 True
 >>> resolve_theme(None) == theme
 True
