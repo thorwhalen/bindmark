@@ -46,9 +46,14 @@ LEGEND_GAP = 16
 LABEL_FLOOR = 0.75  # how far a long label may shrink before it is cut
 
 
+def _adds_no_width(ch: str) -> bool:
+    """Whether ``ch`` is drawn on the letter before it (an accent, a vowel mark, a joiner)."""
+    return unicodedata.category(ch) in ("Mn", "Me", "Cf")
+
+
 def _label_width(text: str, size: float = SMALL_SIZE) -> float:
     """``text``'s width in px at ``size``: svgtype's measure, with wide (CJK) characters at 1 em."""
-    drawn = [ch for ch in text if not unicodedata.combining(ch)]  # accents add no width
+    drawn = [ch for ch in text if not _adds_no_width(ch)]
     wide = sum(unicodedata.east_asian_width(ch) in ("W", "F") for ch in drawn)
     rest = "".join(ch for ch in drawn if unicodedata.east_asian_width(ch) not in ("W", "F"))
     # backticks are drawn as they are here, not as svgtype's mono spans
@@ -60,9 +65,7 @@ def _cut_to(text: str, room: float, size: float = SMALL_SIZE) -> str:
     kept, used = [], _label_width("…", size)
     for ch in text:
         used += _label_width(ch, size)
-        if used > room:
-            while kept and unicodedata.combining(ch):  # keep an accent with its letter
-                ch = kept.pop()
+        if used > room:  # never true of a mark that adds no width: it stays with its letter
             break
         kept.append(ch)
     return "".join(kept) + "…"
@@ -76,7 +79,7 @@ def _fitted_text(text: str, *, room: float, size: float, attrs: str) -> str:
     """
     style, title = "", ""
     width = _label_width(text, size)
-    if text and width > room:
+    if width > max(room, 0):
         # width is linear in size: the largest tenth of a px that fits, down to the floor
         fitted = max(math.floor(size * room / width * 10), math.ceil(size * LABEL_FLOOR * 10)) / 10
         style = f' style="font-size:{fitted:g}px"'

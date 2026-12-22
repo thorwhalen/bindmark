@@ -282,6 +282,9 @@ def test_long_bar_and_timeline_labels_are_shrunk_then_cut_to_their_room():
     ):
         size, shown = re.search(r'style="font-size:([\d.]+)px">(?:<title>[^<]*</title>)?([^<]*)<', svg).groups()
         assert _label_width(shown, float(size)) <= room
+        assert float(size) >= 0.75 * (12 if room != 80 else 10.5)  # never below the floor
+        if "W" * 9 in svg:
+            assert shown.endswith("…")
         assert ("<title>" in svg) == shown.endswith("…")
 
 
@@ -294,7 +297,8 @@ def test_a_label_is_shrunk_no_more_than_it_needs():
     ):
         size = float(re.search(r'style="font-size:([\d.]+)px">', svg).group(1))
         assert f">{label}<" in svg and _label_width(label, size) <= room < _label_width(label, size + 0.11)
-    assert "<title>" not in bar_chart([("", 1, 1)], title="t", label_w=0)
+    for empty in ("", "\u0301"):
+        assert "<title>" not in bar_chart([(empty, 1, 1)], title="t", label_w=0)
 
 
 def test_a_cut_keeps_an_accent_with_its_letter():
