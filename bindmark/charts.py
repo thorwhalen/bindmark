@@ -21,7 +21,16 @@ import unicodedata
 from html import escape
 from typing import Mapping, Optional, Sequence
 
-from bindmark.theme import SERIES, SVG_SCOPE, ThemeSpec, resolve_theme
+from svgtype import text_width
+
+from bindmark.theme import (
+    LABEL_SIZE,
+    SERIES,
+    SMALL_SIZE,
+    SVG_SCOPE,
+    ThemeSpec,
+    resolve_theme,
+)
 
 ARROW_DEFS = (
     '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
@@ -33,34 +42,51 @@ ARROW_DEFS = (
 LEGEND_X0 = 8
 LEGEND_SWATCH = 10
 LEGEND_ROW_H = 18
-LEGEND_CHAR_W = 6.2  # an estimate of the label font's average width, in px
 LEGEND_GAP = 16
-LEGEND_WIDE_FACTOR = 2.0  # East Asian wide and fullwidth characters
-LEGEND_CAPITAL_FACTOR = 1.25  # capitals run wider than the average letter
+LABEL_FLOOR = 0.75  # how far a long label may shrink before it is cut
 
 
-def _label_width(text: str) -> float:
-    """An estimate of ``text``'s width in px: wide (CJK) characters count double, capitals a quarter more."""
-    units = 0.0
-    for ch in text:
-        if unicodedata.east_asian_width(ch) in ("W", "F"):
-            units += LEGEND_WIDE_FACTOR
-        elif ch.isupper():
-            units += LEGEND_CAPITAL_FACTOR
-        else:
-            units += 1
-    return units * LEGEND_CHAR_W
+def _adds_no_width(ch: str) -> bool:
+    """Whether ``ch`` is drawn on the letter before it (an accent, a vowel mark, a joiner)."""
+    return unicodedata.category(ch) in ("Mn", "Me", "Cf")
 
 
-def _cut_to(text: str, room: float) -> str:
+def _label_width(text: str, size: float = SMALL_SIZE) -> float:
+    """``text``'s width in px at ``size``: svgtype's measure, with wide (CJK) characters at 1 em."""
+    drawn = [ch for ch in text if not _adds_no_width(ch)]
+    wide = sum(unicodedata.east_asian_width(ch) in ("W", "F") for ch in drawn)
+    rest = "".join(ch for ch in drawn if unicodedata.east_asian_width(ch) not in ("W", "F"))
+    # backticks are drawn as they are here, not as svgtype's mono spans
+    return text_width(rest.replace("`", "'"), size) + wide * size
+
+
+def _cut_to(text: str, room: float, size: float = SMALL_SIZE) -> str:
     """``text`` cut (left to right, once) to end in "…" within ``room`` px; just "…" if nothing fits."""
-    kept, used = [], _label_width("…")
+    kept, used = [], _label_width("…", size)
     for ch in text:
-        used += _label_width(ch)
-        if used > room:
+        used += _label_width(ch, size)
+        if used > room:  # never true of a mark that adds no width: it stays with its letter
             break
         kept.append(ch)
     return "".join(kept) + "…"
+
+
+def _fitted_text(text: str, *, room: float, size: float, attrs: str) -> str:
+    """A ``<text>`` element whose label fits ``room`` px: shrunk first, then cut.
+
+    A cut label keeps the whole text in a ``<title>``. The smaller size is set in
+    ``style``, which a ``font-size`` attribute could not do against the style block.
+    """
+    style, title = "", ""
+    width = _label_width(text, size)
+    if width > max(room, 0):
+        # width is linear in size: the largest tenth of a px that fits, down to the floor
+        fitted = max(math.floor(size * room / width * 10), math.ceil(size * LABEL_FLOOR * 10)) / 10
+        style = f' style="font-size:{fitted:g}px"'
+        if _label_width(text, fitted) > room:
+            title = f"<title>{escape(text)}</title>"
+            text = _cut_to(text, room, fitted)
+    return f"<text {attrs}{style}>{title}{escape(text)}</text>"
 
 
 def series_class(series: Optional[int], *, kind: str = "fill") -> str:
@@ -200,7 +226,12 @@ def bar_chart(
         w = max(2, round(v / vmax * plot_w))
         ty = f"{y + bar_h * 0.72:.1f}"
         out.append(
-            f'<text x="{label_w - 8}" y="{ty}" text-anchor="end" class="fg">{escape(str(label))}</text>'
+            _fitted_text(
+                str(label),
+                room=label_w - 8,
+                size=LABEL_SIZE,
+                attrs=f'x="{label_w - 8}" y="{ty}" text-anchor="end" class="fg"',
+            )
         )
         out.append(
             f'<rect x="{label_w}" y="{y}" width="{w}" height="{bar_h}" rx="3" class="{series_class(series)}"/>'
@@ -244,13 +275,23 @@ def timeline(
     for i, (date, label, series) in enumerate(events):
         y = top + i * row_h + 10
         out.append(
-            f'<text x="{rail_x - 12}" y="{y + 4}" text-anchor="end" class="muted t-small">{escape(str(date))}</text>'
+            _fitted_text(
+                str(date),
+                room=rail_x - 12,
+                size=SMALL_SIZE,
+                attrs=f'x="{rail_x - 12}" y="{y + 4}" text-anchor="end" class="muted t-small"',
+            )
         )
         out.append(
             f'<circle cx="{rail_x}" cy="{y}" r="5" class="{series_class(series)}"/>'
         )
         out.append(
-            f'<text x="{rail_x + 14}" y="{y + 4}" class="fg">{escape(str(label))}</text>'
+            _fitted_text(
+                str(label),
+                room=width - rail_x - 14,
+                size=LABEL_SIZE,
+                attrs=f'x="{rail_x + 14}" y="{y + 4}" class="fg"',
+            )
         )
     out += key_parts
     out.append("</svg>")

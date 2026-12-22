@@ -240,7 +240,7 @@ def test_the_timeline_takes_a_legend_that_sits_inside_the_canvas():
 def test_wide_and_capital_labels_are_measured_wider_than_latin_lowercase():
     from bindmark.charts import _label_width
 
-    assert _label_width("日本語") == 6 * _label_width("a") and _label_width("ABC") > _label_width("abc")
+    assert _label_width("日本語", 10) == 30 and _label_width("ABC") > _label_width("abc")
     svg = bar_chart([("a", 1, 1)], title="t", legend={1: "日本語の凡例" * 10}, width=300)
     shown = re.search(r'class="muted t-small">([^<]*)<', svg).group(1)
     assert shown.endswith("…") and _label_width(shown) <= 300 - 8 - 10 - 6  # fits, where len() would have let 40 through
@@ -266,6 +266,53 @@ def test_a_legend_label_is_cut_in_linear_time_and_never_wider_than_the_room():
     assert _cut_to("x" * 200_000, 100).endswith("…")
     assert time.monotonic() - t < 2
     assert _cut_to("日本語", 10) == "…" and _label_width(_cut_to("日本語の凡例", 60)) <= 60
+
+
+def test_long_bar_and_timeline_labels_are_shrunk_then_cut_to_their_room():
+    from bindmark.charts import _label_width
+
+    short = bar_chart([("north", 1, 1)], title="t")
+    assert "font-size:" not in short.split("</style>")[1]
+    for svg, room in (
+        (bar_chart([("a rather long bar label here", 1, 1)], title="t"), 142),
+        (bar_chart([("W" * 80, 1, 1)], title="t"), 142),
+        (bar_chart([("日本語の凡例" * 8, 1, 1)], title="t"), 142),
+        (timeline([("2026-01", "an event " * 30, 1)], title="t", width=300), 194),
+        (timeline([("the first week of January 2026", "a", 1)], title="t"), 80),
+    ):
+        size, shown = re.search(r'style="font-size:([\d.]+)px">(?:<title>[^<]*</title>)?([^<]*)<', svg).groups()
+        assert _label_width(shown, float(size)) <= room
+        assert float(size) >= 0.75 * (12 if room != 80 else 10.5)  # never below the floor
+        if "W" * 9 in svg:
+            assert shown.endswith("…")
+        assert ("<title>" in svg) == shown.endswith("…")
+
+
+def test_a_label_is_shrunk_no_more_than_it_needs():
+    from bindmark.charts import _label_width
+
+    for svg, label, room in (
+        (bar_chart([("Average response time (ms)", 1, 1)], title="t"), "Average response time (ms)", 142),
+        (timeline([("September 2026", "x", 1)], title="t"), "September 2026", 80),
+    ):
+        size = float(re.search(r'style="font-size:([\d.]+)px">', svg).group(1))
+        assert f">{label}<" in svg and _label_width(label, size) <= room < _label_width(label, size + 0.11)
+    for empty in ("", "\u0301"):
+        assert "<title>" not in bar_chart([(empty, 1, 1)], title="t", label_w=0)
+
+
+def test_a_cut_keeps_an_accent_with_its_letter():
+    from bindmark.charts import _cut_to
+
+    accented = "e\u0301"
+    for room in range(10, 60):
+        assert set(_cut_to(accented * 40, room)[:-1].split(accented)) == {""}
+
+
+def test_backticks_are_measured_as_drawn():
+    from bindmark.charts import _label_width
+
+    assert _label_width("`ab`") == _label_width("'ab'")
 
 
 def _rules(css):
