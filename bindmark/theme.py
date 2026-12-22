@@ -22,7 +22,7 @@ A theme's ``css`` extends the default stylesheet (it comes after it, so its rule
 unless ``replace_css`` is true; a project states only what differs.
 
 >>> theme = default_theme()
->>> ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #2a78d6)}' in theme.svg_style()
+>>> ':root' in theme.stylesheet() and '.bm .c1{fill:var(--c1, #0d5bd5)}' in theme.svg_style()
 True
 >>> resolve_theme(None) == theme
 True
@@ -50,12 +50,12 @@ LIGHT_TOKENS = MappingProxyType(
         "muted": "#5a6672",
         "rule": "#d5dce2",
         "code-bg": "#eef2f5",
-        "c1": "#2a78d6",
-        "c2": "#eb6834",
-        "c3": "#1baf7a",
-        "c4": "#812ee2",
-        "c5": "#cc9400",
-        "c6": "#c541a2",
+        "c1": "#0d5bd5",
+        "c2": "#ba766f",
+        "c3": "#009692",
+        "c4": "#a270fd",
+        "c5": "#a28e34",
+        "c6": "#af1699",
         "good": "#1f7a3a",
         "warn": "#9a6400",
         "bad": "#b42318",
