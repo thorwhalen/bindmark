@@ -46,7 +46,7 @@ def test_tokens_file_restyles_page_and_figures(tmp_path, chapters_dir):
     html = chapter_html(chapters_dir / "01-starter.md", theme=tokens)
     assert "--c1: #7a3cff" in html and "letter-spacing: 0.01em" in html
     # the figure was drawn with the default theme; it reads the page's token first
-    assert "fill:var(--c1, #0092fe)" in html
+    assert "fill:var(--c1, #0160be)" in html
     with pytest.raises(ValueError, match="unknown theme keys"):
         bad = tmp_path / "bad.yaml"
         bad.write_text("colours: {}\n")
@@ -435,5 +435,17 @@ def test_every_series_colour_is_at_least_3_to_1_on_its_surface():
     for mode in ("light", "dark"):
         tokens = getattr(default_theme(), mode)
         for n in range(1, 7):
-            high, low = sorted((luminance(tokens[f"c{n}"]), luminance(tokens["surface"])), reverse=True)
-            assert (high + 0.05) / (low + 0.05) >= 3, (mode, n)
+            for ground in ("surface", "bg"):
+                high, low = sorted((luminance(tokens[f"c{n}"]), luminance(tokens[ground])), reverse=True)
+                assert (high + 0.05) / (low + 0.05) >= 3, (mode, n, ground)
+        # c1 is also the colour of the page's links (data/book.css): text needs 4.5:1
+        high, low = sorted((luminance(tokens["c1"]), luminance(tokens["bg"])), reverse=True)
+        assert (high + 0.05) / (low + 0.05) >= 4.5, mode
+
+
+@pytest.mark.parametrize("matrix", [None, _DEUTERANOPIA, _PROTANOPIA, _TRITANOPIA], ids=["normal", "deut", "prot", "trit"])
+def test_the_orange_series_stays_clear_of_the_status_colours(matrix):
+    tokens = default_theme().light
+    seen = lambda h: _lab(h) if matrix is None else _seen_by(h, matrix)  # noqa: E731
+    for status in ("warn", "bad"):
+        assert _ciede2000(seen(tokens["c2"]), seen(tokens[status])) >= 10, status
