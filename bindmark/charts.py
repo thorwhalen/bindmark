@@ -55,7 +55,9 @@ def _label_width(text: str, size: float = SMALL_SIZE) -> float:
     """``text``'s width in px at ``size``: svgtype's measure, with wide (CJK) characters at 1 em."""
     drawn = [ch for ch in text if not _adds_no_width(ch)]
     wide = sum(unicodedata.east_asian_width(ch) in ("W", "F") for ch in drawn)
-    rest = "".join(ch for ch in drawn if unicodedata.east_asian_width(ch) not in ("W", "F"))
+    rest = "".join(
+        ch for ch in drawn if unicodedata.east_asian_width(ch) not in ("W", "F")
+    )
     # backticks are drawn as they are here, not as svgtype's mono spans
     return text_width(rest.replace("`", "'"), size) + wide * size
 
@@ -65,7 +67,9 @@ def _cut_to(text: str, room: float, size: float = SMALL_SIZE) -> str:
     kept, used = [], _label_width("…", size)
     for ch in text:
         used += _label_width(ch, size)
-        if used > room:  # never true of a mark that adds no width: it stays with its letter
+        if (
+            used > room
+        ):  # never true of a mark that adds no width: it stays with its letter
             break
         kept.append(ch)
     return "".join(kept) + "…"
@@ -81,7 +85,12 @@ def _fitted_text(text: str, *, room: float, size: float, attrs: str) -> str:
     width = _label_width(text, size)
     if width > max(room, 0):
         # width is linear in size: the largest tenth of a px that fits, down to the floor
-        fitted = max(math.floor(size * room / width * 10), math.ceil(size * LABEL_FLOOR * 10)) / 10
+        fitted = (
+            max(
+                math.floor(size * room / width * 10), math.ceil(size * LABEL_FLOOR * 10)
+            )
+            / 10
+        )
         style = f' style="font-size:{fitted:g}px"'
         if _label_width(text, fitted) > room:
             title = f"<title>{escape(text)}</title>"
