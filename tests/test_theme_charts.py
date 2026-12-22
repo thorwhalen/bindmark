@@ -285,6 +285,26 @@ def test_long_bar_and_timeline_labels_are_shrunk_then_cut_to_their_room():
         assert ("<title>" in svg) == shown.endswith("…")
 
 
+def test_a_label_is_shrunk_no_more_than_it_needs():
+    from bindmark.charts import _label_width
+
+    for svg, label, room in (
+        (bar_chart([("Average response time (ms)", 1, 1)], title="t"), "Average response time (ms)", 142),
+        (timeline([("September 2026", "x", 1)], title="t"), "September 2026", 80),
+    ):
+        size = float(re.search(r'style="font-size:([\d.]+)px">', svg).group(1))
+        assert f">{label}<" in svg and _label_width(label, size) <= room < _label_width(label, size + 0.11)
+    assert "<title>" not in bar_chart([("", 1, 1)], title="t", label_w=0)
+
+
+def test_a_cut_keeps_an_accent_with_its_letter():
+    from bindmark.charts import _cut_to
+
+    accented = "e\u0301"
+    for room in range(10, 60):
+        assert set(_cut_to(accented * 40, room)[:-1].split(accented)) == {""}
+
+
 def test_backticks_are_measured_as_drawn():
     from bindmark.charts import _label_width
 

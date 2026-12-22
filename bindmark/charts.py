@@ -21,9 +21,16 @@ import unicodedata
 from html import escape
 from typing import Mapping, Optional, Sequence
 
-from svgtype import fit_size, text_width
+from svgtype import text_width
 
-from bindmark.theme import SERIES, SVG_SCOPE, ThemeSpec, resolve_theme
+from bindmark.theme import (
+    LABEL_SIZE,
+    SERIES,
+    SMALL_SIZE,
+    SVG_SCOPE,
+    ThemeSpec,
+    resolve_theme,
+)
 
 ARROW_DEFS = (
     '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
@@ -36,15 +43,14 @@ LEGEND_X0 = 8
 LEGEND_SWATCH = 10
 LEGEND_ROW_H = 18
 LEGEND_GAP = 16
-LABEL_SIZE = 12.0  # the figure's default text size, in px (theme.svg_style)
-SMALL_SIZE = 10.5  # ``.t-small`` (theme.SVG_RULES)
 LABEL_FLOOR = 0.75  # how far a long label may shrink before it is cut
 
 
 def _label_width(text: str, size: float = SMALL_SIZE) -> float:
     """``text``'s width in px at ``size``: svgtype's measure, with wide (CJK) characters at 1 em."""
-    wide = sum(unicodedata.east_asian_width(ch) in ("W", "F") for ch in text)
-    rest = "".join(ch for ch in text if unicodedata.east_asian_width(ch) not in ("W", "F"))
+    drawn = [ch for ch in text if not unicodedata.combining(ch)]  # accents add no width
+    wide = sum(unicodedata.east_asian_width(ch) in ("W", "F") for ch in drawn)
+    rest = "".join(ch for ch in drawn if unicodedata.east_asian_width(ch) not in ("W", "F"))
     # backticks are drawn as they are here, not as svgtype's mono spans
     return text_width(rest.replace("`", "'"), size) + wide * size
 
@@ -55,6 +61,8 @@ def _cut_to(text: str, room: float, size: float = SMALL_SIZE) -> str:
     for ch in text:
         used += _label_width(ch, size)
         if used > room:
+            while kept and unicodedata.combining(ch):  # keep an accent with its letter
+                ch = kept.pop()
             break
         kept.append(ch)
     return "".join(kept) + "…"
@@ -67,18 +75,10 @@ def _fitted_text(text: str, *, room: float, size: float, attrs: str) -> str:
     ``style``, which a ``font-size`` attribute could not do against the style block.
     """
     style, title = "", ""
-    if _label_width(text, size) > room:
-        plain = text.replace("`", "'")
-        unmeasured = _label_width(text, size) - text_width(plain, size)  # wide characters
-        fitted = fit_size(
-            plain,
-            max(room - unmeasured, 0),
-            size,
-            face="sans",
-            weight=400,
-            floor=LABEL_FLOOR,
-        )
-        fitted = math.floor(fitted * 10) / 10
+    width = _label_width(text, size)
+    if text and width > room:
+        # width is linear in size: the largest tenth of a px that fits, down to the floor
+        fitted = max(math.floor(size * room / width * 10), math.ceil(size * LABEL_FLOOR * 10)) / 10
         style = f' style="font-size:{fitted:g}px"'
         if _label_width(text, fitted) > room:
             title = f"<title>{escape(text)}</title>"

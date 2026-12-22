@@ -97,9 +97,13 @@ SVG_SCOPE = "bm"
 """The class on a figure's root ``<svg>`` that scopes its style block."""
 #: Tokens every figure rule may read (the series colours come on top, as the theme has them).
 SVG_TOKENS = ("bg", "surface", "fg", "muted", "rule")
+LABEL_SIZE = 12.0
+"""A figure's text size, in px."""
+SMALL_SIZE = 10.5
+"""The ``.t-small`` size, in px."""
 #: A figure's fixed rules, in ``svgtype``'s form (``"$name"`` reads a token).
 SVG_RULES = {
-    ".t-small": {"font-size": "10.5px"},
+    ".t-small": {"font-size": f"{SMALL_SIZE:g}px"},
     ".t-head": {"font-size": "13.5px", "font-weight": "600"},
     ".fg": {"fill": "$fg"},
     ".muted": {"fill": "$muted"},
@@ -181,7 +185,7 @@ class Theme:
         rules = {
             "text": {
                 "font-family": f"var(--font-display, {self.fonts['display']})",
-                "font-size": "12px",
+                "font-size": f"{LABEL_SIZE:g}px",
             },
             **SVG_RULES,
             **{f".c{n[1:]}": {"fill": f"${n}"} for n in series},
