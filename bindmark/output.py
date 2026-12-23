@@ -25,10 +25,10 @@ import tempfile
 import warnings
 from contextlib import suppress
 from pathlib import Path, PurePosixPath, PureWindowsPath
-from typing import Callable, Iterable
+from typing import Callable, Iterable, Optional
 
 from bindmark.figures import iter_figures
-from bindmark.source import chapter_paths, read_chapter
+from bindmark.source import read_chapter
 
 MANIFEST_NAME = ".bindmark.json"
 MANIFEST_VERSION = 1
@@ -65,34 +65,44 @@ def _write_manifest(out_dir: Path, files: dict) -> None:
     (out_dir / MANIFEST_NAME).write_text(text, encoding="utf-8")
 
 
-def source_files(paths) -> set:
-    """The chapters and the local figures of a book, resolved, before any cut.
+def source_files(chapter_files: Iterable[Path]) -> set:
+    """The chapter files and the local figures they show, before any cut.
 
     What the cut leaves out counts: a private original must not be written over by its
     public variant, nor removed.
     """
     sources = set()
-    for path in chapter_paths(paths):
+    for path in chapter_files:
         ch = read_chapter(path)
-        figures = (f for f in iter_figures(ch.body) if not f.is_remote)
-        sources |= {path.resolve(), *(f.path(ch.base_dir) for f in figures)}
+        sources.add(path)
+        for fig in iter_figures(ch.body):
+            if not fig.is_remote:
+                # A path that resolves to nothing is the build's to report, if it is used.
+                with suppress(OSError, RuntimeError, ValueError):
+                    sources.add(fig.path(ch.base_dir))
     return sources
 
 
-def _is_any(path: Path, sources: Iterable[Path]) -> bool:
-    """True if ``path`` is one of ``sources``, by whatever name or link."""
-    return any(s.is_file() and s.samefile(path) for s in sources)
+def _identity(path: Path) -> Optional[tuple]:
+    """What tells one file from another, whatever its name or link; ``None`` if there is none."""
+    with suppress(OSError, ValueError):
+        if path.is_file():
+            return path.stat().st_dev, path.stat().st_ino
+    return None
 
 
-def _remove(out_dir: Path, files: dict, *, sources: Iterable[Path]) -> list:
-    """Remove the listed files that still hold what was written; return their paths."""
+def _remove(out_dir: Path, files: dict, *, keep: set) -> list:
+    """Remove the listed files that still hold what was written; return their paths.
+
+    ``keep`` holds the :func:`_identity` of files never to remove.
+    """
     root, removed = out_dir.resolve(), []
     for rel, digests in sorted(files.items()):
         path = out_dir / rel
         inside = path.parent.resolve().is_relative_to(root)  # not through a symlink
         if not (inside and path.is_file() and _digest(path) in digests):
             continue
-        if not _is_any(path, sources):
+        if _identity(path) not in keep:
             path.unlink()
             removed.append(path)
             folder = path.parent
@@ -112,7 +122,7 @@ def _leftovers(
     of some other build.
     """
     # Compared as files, since a disk that ignores case may keep a file's older name.
-    ours = {(out_dir / rel).stat().st_ino for rel in made}
+    ours = {_identity(out_dir / rel) for rel in made}
     seen = {
         path
         for pattern in patterns
@@ -121,7 +131,7 @@ def _leftovers(
         or not any(part.startswith(".") for part in path.relative_to(out_dir).parts)
     }
     seen |= {out_dir / rel for rel in stale}
-    return sorted(p for p in seen if p.is_file() and p.stat().st_ino not in ours)
+    return sorted(p for p in seen if p.is_file() and _identity(p) not in ours)
 
 
 def _final(path, stage: Path, out_dir: Path):
@@ -162,8 +172,9 @@ def fill_folder(
         result = make(stage)
         staged = sorted(p for p in stage.rglob("*") if p.is_file())
         made = {p.relative_to(stage).as_posix(): [_digest(p)] for p in staged}
+        own = {_identity(path) for path in sources} - {None}
         for path in (out_dir / rel for rel in made):
-            if path.is_file() and _is_any(path, sources):
+            if _identity(path) in own:
                 raise ValueError(
                     f"{path} is a source of this book, and the build would write over "
                     "it; choose another output folder"
@@ -173,7 +184,7 @@ def fill_folder(
         both = {p: before.get(p, []) + made.get(p, []) for p in {**before, **made}}
         _write_manifest(out_dir, both)
         stale = {p: ds for p, ds in before.items() if p not in made}
-        removed = _remove(out_dir, stale, sources=sources) if cut == "public" else []
+        removed = _remove(out_dir, stale, keep=own) if cut == "public" else []
         for rel in made:
             (out_dir / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(stage / rel, out_dir / rel)
@@ -186,8 +197,8 @@ def fill_folder(
         if left:
             result["leftovers"] = left
             parts.append(
-                "left in place, neither made by this build nor known as an earlier "
-                "one's; check before publishing" + _listing(left)
+                "left in place, not made by this build and not safe to remove; "
+                "check before publishing" + _listing(left)
             )
         if removed:
             result["removed"] = removed

@@ -193,6 +193,9 @@ def test_nothing_is_removed_through_a_symlink(book, tmp_path):
     assert {p.name for p in result["leftovers"]} == {"kiln.svg", "glaze.svg"}
     again = quiet(build, book, out_dir=out, cut="public")
     assert again["leftovers"] == result["leftovers"]
+    (out / MANIFEST_NAME).unlink()
+    unlisted = quiet(build, book, out_dir=out, cut="public")
+    assert unlisted["leftovers"] == result["leftovers"]
 
 
 def test_a_private_original_is_neither_written_over_nor_removed(book):
@@ -223,6 +226,20 @@ def test_a_copy_that_became_a_source_is_kept(book, tmp_path):
     write(book, "one", "# One\n\nText.\n\n" + PRIVATE.format(image))
     result = quiet(build, book, out_dir=out, cut="public")
     assert copy.is_file() and result["leftovers"] == [copy]
+
+
+def test_chapters_from_an_iterator(book, tmp_path):
+    build(book.glob("*.md"), out_dir=tmp_path / "out", cut="public")
+    paths = map(str, book.glob("*.md"))
+    build_agent_edition(paths, out_dir=tmp_path / "agent", title="T", cut="public")
+    assert "two.md" in files(tmp_path / "agent")
+
+
+def test_an_impossible_figure_path_in_a_private_span_stops_nothing(book, tmp_path):
+    write(book, "one", "# One\n\n" + PRIVATE.format(f"![**X.** X.]({'x' * 400}.svg)"))
+    for _ in range(2):
+        build(book, out_dir=tmp_path / "out", cut="public")
+    assert "human/one.html" in files(tmp_path / "out")
 
 
 def test_a_renderer_that_writes_elsewhere_still_clears_the_folder(book, tmp_path):

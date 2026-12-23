@@ -170,7 +170,7 @@ def build_agent_edition(
     out = fill_folder(
         Path(out_dir),
         make,
-        sources=source_files(paths),
+        sources=source_files([*(c.path for c in chapters), *skipped]),
         cut=cut,
         patterns=AGENT_FILES,
     )

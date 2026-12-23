@@ -41,7 +41,11 @@ from bindmark.theme import ThemeSpec
 Renderer = Callable[[str, Path], Path]
 OUTPUTS = ("chapters", "book", "agent", "print")
 HUMAN, AGENT, PRINT_OUTPUT = "human", "agent", "human-pdf"
-FILES = (f"{HUMAN}/**/*", f"{AGENT}/**/*")
+# "**" does not follow a symlink, so the folders bindmark makes are also given by name.
+FILES = (
+    *(f"{HUMAN}/{pattern}" for pattern in ("**/*", "*", "print/*")),
+    *(f"{AGENT}/{pattern}" for pattern in ("**/*", "*", "figures/*")),
+)
 
 
 def print_html(html: str, out_stem: Path) -> Path:
@@ -151,6 +155,10 @@ def build(
     if not outputs:
         return {"out_dir": out_dir, "skipped": skipped}
     result = fill_folder(
-        out_dir, make, sources=source_files(paths), cut=cut, patterns=FILES
+        out_dir,
+        make,
+        sources=source_files([*(c.path for c in chapters), *skipped]),
+        cut=cut,
+        patterns=FILES,
     )
     return {"out_dir": out_dir, "skipped": skipped, **result}
