@@ -45,6 +45,7 @@
    cut
    editions
    figures
+   output
    render
    source
    theme

@@ -1,0 +1,19 @@
+bindmark.output
+===============
+
+.. automodule:: bindmark.output
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      fill_folder
+      source_files
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      LeftoverWarning
+   

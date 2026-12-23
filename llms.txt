@@ -14,11 +14,12 @@
 - [bindmark.cut](_autosummary/bindmark.cut.html.md): The cut: what may leave the project. Strip private spans, keep public rewordings, fail closed.
 - [bindmark.editions](_autosummary/bindmark.editions.html.md): Editions: one source, several readers, chosen by block role.
 - [bindmark.figures](_autosummary/bindmark.figures.html.md): Figures as records, not only images.
+- [bindmark.output](_autosummary/bindmark.output.html.md): What a build leaves in its output folder: the files it made, and none of an earlier build’s.
 - [bindmark.render](_autosummary/bindmark.render.html.md): Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.
 - [bindmark.source](_autosummary/bindmark.source.html.md): Read chapters: Markdown files with optional YAML front matter.
 - [bindmark.theme](_autosummary/bindmark.theme.html.md): Themes: one set of colour tokens that styles both the page and every SVG figure.
 - [bindmark.tools](_autosummary/bindmark.tools.html.md): The command surface: plain functions, JSON-ready arguments in, JSON-ready results out.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 04:49 UTC from commit bcfacbf on branch main, for bindmar...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 03:22 UTC from commit b5e67d4 on branch main, for bindmar...
 
 ## Optional
 

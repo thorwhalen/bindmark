@@ -73,6 +73,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="bindmark.cut.html">bindmark.cut</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.editions.html">bindmark.editions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.figures.html">bindmark.figures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.output.html">bindmark.output</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.render.html">bindmark.render</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.source.html">bindmark.source</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.theme.html">bindmark.theme</a></li>
@@ -144,10 +145,14 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="5"><span class="n">agent</span><span class="o">/</span><span class="n">llms</span><span class="o">.</span><span class="n">txt</span>                       <span class="n">the</span> <span class="n">index</span><span class="p">,</span> <span class="n">llms</span><span class="o">-</span><span class="n">full</span><span class="o">.</span><span class="n">txt</span><span class="p">,</span> <span class="ow">and</span> <span class="n">figures</span><span class="o">/</span>
 </span></pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">outputs=</span></code> picks which of the four to build (all by default). Which chapters the cut
+<p><code class="docutils literal notranslate"><span class="pre">outputs=</span></code> picks which of the four to build (all by default). A public build removes
+the files an earlier build left there (<a class="reference internal" href="bindmark.output.html#module-bindmark.output" title="bindmark.output"><code class="xref py py-mod docutils literal notranslate"><span class="pre">bindmark.output</span></code></a>): the folder holds one
+build, so ask for all its outputs in one call. Which chapters the cut
 holds, the private-file skip, the remnant scan of every written file and this layout
 all live here and in <a class="reference internal" href="bindmark.cut.html#module-bindmark.cut" title="bindmark.cut"><code class="xref py py-mod docutils literal notranslate"><span class="pre">bindmark.cut</span></code></a>, so a caller needs nothing but this call.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">renderer=</span></code> seam turns the print page into the print artifact. Its default,
+<p>The <code class="docutils literal notranslate"><span class="pre">renderer=</span></code> seam turns the print page into the print artifact. It writes to the
+<code class="docutils literal notranslate"><span class="pre">out_stem</span></code> it is given, which is in a temporary folder; every file found there is then
+copied to <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>, and the path it returns is given back as the final one. Its default,
 <a class="reference internal" href="#bindmark.book.print_html" title="bindmark.book.print_html"><code class="xref py py-func docutils literal notranslate"><span class="pre">print_html()</span></code></a>, writes the HTML with its print stylesheet: open it in a browser and
 print to PDF. A replacement is any <code class="docutils literal notranslate"><span class="pre">(html,</span> <span class="pre">out_stem)</span> <span class="pre">-&gt;</span> <span class="pre">Path</span></code> callable, for example
 WeasyPrint (annals’ <code class="docutils literal notranslate"><span class="pre">annals.render.html_to_pdf</span></code> wraps it, bytes only) or a headless
@@ -172,9 +177,14 @@ replacements, not built here.</p>
 <dd><p>Build the requested <code class="docutils literal notranslate"><span class="pre">outputs</span></code> of a book into <code class="docutils literal notranslate"><span class="pre">out_dir</span></code> (see the module docstring).</p>
 <p><code class="docutils literal notranslate"><span class="pre">paths</span></code> are chapter files or folders of them. In the public cut, chapters marked
 <code class="docutils literal notranslate"><span class="pre">visibility:</span> <span class="pre">private</span></code> are skipped and listed under <code class="docutils literal notranslate"><span class="pre">'skipped'</span></code>; every other cut
-problem raises before anything is written.</p>
+problem raises before anything is written to <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<p>A public build removes from <code class="docutils literal notranslate"><span class="pre">out_dir</span></code> every file an earlier build wrote there and
+this one does not make, so build one book per folder, with all its outputs in one
+call. A file bindmark did not write, or a source of the book, is never removed.</p>
 <p>Returns a dict of the written paths: <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>, <code class="docutils literal notranslate"><span class="pre">skipped</span></code>, and one entry per
-output built (<code class="docutils literal notranslate"><span class="pre">chapters</span></code>, <code class="docutils literal notranslate"><span class="pre">book</span></code>, <code class="docutils literal notranslate"><span class="pre">agent</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_txt</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_full</span></code>, <code class="docutils literal notranslate"><span class="pre">print</span></code>).</p>
+output built (<code class="docutils literal notranslate"><span class="pre">chapters</span></code>, <code class="docutils literal notranslate"><span class="pre">book</span></code>, <code class="docutils literal notranslate"><span class="pre">agent</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_txt</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_full</span></code>, <code class="docutils literal notranslate"><span class="pre">print</span></code>).
+A public build adds <code class="docutils literal notranslate"><span class="pre">removed</span></code> (the files of an earlier build it removed) and
+<code class="docutils literal notranslate"><span class="pre">leftovers</span></code> (files it did not make and left in place) when there are any.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -235,7 +245,7 @@ output built (<code class="docutils literal notranslate"><span class="pre">chapt
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0c446633"></script>
+      <script src="../_static/documentation_options.js?v=3bbcec59"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

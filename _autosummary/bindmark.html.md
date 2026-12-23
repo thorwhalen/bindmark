@@ -157,10 +157,16 @@ Build the requested `outputs` of a book into `out_dir` (see the module docstring
 
 `paths` are chapter files or folders of them. In the public cut, chapters marked
 `visibility: private` are skipped and listed under `'skipped'`; every other cut
-problem raises before anything is written.
+problem raises before anything is written to `out_dir`.
+
+A public build removes from `out_dir` every file an earlier build wrote there and
+this one does not make, so build one book per folder, with all its outputs in one
+call. A file bindmark did not write, or a source of the book, is never removed.
 
 Returns a dict of the written paths: `out_dir`, `skipped`, and one entry per
 output built (`chapters`, `book`, `agent`, `llms_txt`, `llms_full`, `print`).
+A public build adds `removed` (the files of an earlier build it removed) and
+`leftovers` (files it did not make and left in place) when there are any.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -232,6 +238,7 @@ True
 | [`cut`](bindmark.cut.html.md#module-bindmark.cut)           | The cut: what may leave the project.                                                                  |
 | [`editions`](bindmark.editions.html.md#module-bindmark.editions) | Editions: one source, several readers, chosen by block role.                                          |
 | [`figures`](bindmark.figures.html.md#module-bindmark.figures)   | Figures as records, not only images.                                                                  |
+| [`output`](bindmark.output.html.md#module-bindmark.output)     | What a build leaves in its output folder: the files it made, and none of an earlier build's.          |
 | [`render`](bindmark.render.html.md#module-bindmark.render)     | Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.          |
 | [`source`](bindmark.source.html.md#module-bindmark.source)     | Read chapters: Markdown files with optional YAML front matter.                                        |
 | [`theme`](bindmark.theme.html.md#module-bindmark.theme)       | Themes: one set of colour tokens that styles both the page and every SVG figure.                      |

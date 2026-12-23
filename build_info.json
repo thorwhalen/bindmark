@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-22T04:49:25Z",
+  "built_at": "2026-12-23T03:22:37Z",
   "package": {
     "name": "bindmark",
-    "version": "0.0.11",
+    "version": "0.0.12",
     "display_name": "bindmark",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "bcfacbf35c735f60fd70b9b2598877fe2f82ec29",
-    "short_commit": "bcfacbf",
+    "commit": "b5e67d4be54ab5f4c657baa02a4825ee0617e16b",
+    "short_commit": "b5e67d4",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/bindmark",
-    "commit_url": "https://github.com/thorwhalen/bindmark/commit/bcfacbf35c735f60fd70b9b2598877fe2f82ec29",
+    "commit_url": "https://github.com/thorwhalen/bindmark/commit/b5e67d4be54ab5f4c657baa02a4825ee0617e16b",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/bindmark",
-    "sha": "bcfacbf35c735f60fd70b9b2598877fe2f82ec29",
+    "sha": "b5e67d4be54ab5f4c657baa02a4825ee0617e16b",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50975161594",
-    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/50975161594",
+    "run_id": "51236730499",
+    "run_url": "https://github.com/thorwhalen/bindmark/actions/runs/51236730499",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,21 +55,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 12,
-    "objects_documented": 118
+    "modules_documented": 13,
+    "objects_documented": 121
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.12",
+    "latest": "0.0.13",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout bcfacbf35c735f60fd70b9b2598877fe2f82ec29\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/bindmark && cd bindmark\ngit checkout b5e67d4be54ab5f4c657baa02a4825ee0617e16b\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.11) is behind the latest release on PyPI (0.0.12): `pip install bindmark` gives newer code than these docs describe."
+      "The documented version (0.0.12) is behind the latest release on PyPI (0.0.13): `pip install bindmark` gives newer code than these docs describe."
     ]
   }
 }

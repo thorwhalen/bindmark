@@ -73,6 +73,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="bindmark.cut.html">bindmark.cut</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.editions.html">bindmark.editions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.figures.html">bindmark.figures</a></li>
+<li class="toctree-l3"><a class="reference internal" href="bindmark.output.html">bindmark.output</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.render.html">bindmark.render</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.source.html">bindmark.source</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bindmark.theme.html">bindmark.theme</a></li>
@@ -365,9 +366,14 @@ plot, never as a bar: one <code class="docutils literal notranslate"><span class
 <dd><p>Build the requested <code class="docutils literal notranslate"><span class="pre">outputs</span></code> of a book into <code class="docutils literal notranslate"><span class="pre">out_dir</span></code> (see the module docstring).</p>
 <p><code class="docutils literal notranslate"><span class="pre">paths</span></code> are chapter files or folders of them. In the public cut, chapters marked
 <code class="docutils literal notranslate"><span class="pre">visibility:</span> <span class="pre">private</span></code> are skipped and listed under <code class="docutils literal notranslate"><span class="pre">'skipped'</span></code>; every other cut
-problem raises before anything is written.</p>
+problem raises before anything is written to <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>.</p>
+<p>A public build removes from <code class="docutils literal notranslate"><span class="pre">out_dir</span></code> every file an earlier build wrote there and
+this one does not make, so build one book per folder, with all its outputs in one
+call. A file bindmark did not write, or a source of the book, is never removed.</p>
 <p>Returns a dict of the written paths: <code class="docutils literal notranslate"><span class="pre">out_dir</span></code>, <code class="docutils literal notranslate"><span class="pre">skipped</span></code>, and one entry per
-output built (<code class="docutils literal notranslate"><span class="pre">chapters</span></code>, <code class="docutils literal notranslate"><span class="pre">book</span></code>, <code class="docutils literal notranslate"><span class="pre">agent</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_txt</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_full</span></code>, <code class="docutils literal notranslate"><span class="pre">print</span></code>).</p>
+output built (<code class="docutils literal notranslate"><span class="pre">chapters</span></code>, <code class="docutils literal notranslate"><span class="pre">book</span></code>, <code class="docutils literal notranslate"><span class="pre">agent</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_txt</span></code>, <code class="docutils literal notranslate"><span class="pre">llms_full</span></code>, <code class="docutils literal notranslate"><span class="pre">print</span></code>).
+A public build adds <code class="docutils literal notranslate"><span class="pre">removed</span></code> (the files of an earlier build it removed) and
+<code class="docutils literal notranslate"><span class="pre">leftovers</span></code> (files it did not make and left in place) when there are any.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -477,16 +483,19 @@ an ordinary report or page rather than a book chapter.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="bindmark.figures.html#module-bindmark.figures" title="bindmark.figures"><code class="xref py py-obj docutils literal notranslate"><span class="pre">figures</span></code></a></p></td>
 <td><p>Figures as records, not only images.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="bindmark.render.html#module-bindmark.render" title="bindmark.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="bindmark.output.html#module-bindmark.output" title="bindmark.output"><code class="xref py py-obj docutils literal notranslate"><span class="pre">output</span></code></a></p></td>
+<td><p>What a build leaves in its output folder: the files it made, and none of an earlier build's.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="bindmark.render.html#module-bindmark.render" title="bindmark.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a></p></td>
 <td><p>Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="bindmark.source.html#module-bindmark.source" title="bindmark.source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">source</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="bindmark.source.html#module-bindmark.source" title="bindmark.source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">source</span></code></a></p></td>
 <td><p>Read chapters: Markdown files with optional YAML front matter.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="bindmark.theme.html#module-bindmark.theme" title="bindmark.theme"><code class="xref py py-obj docutils literal notranslate"><span class="pre">theme</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="bindmark.theme.html#module-bindmark.theme" title="bindmark.theme"><code class="xref py py-obj docutils literal notranslate"><span class="pre">theme</span></code></a></p></td>
 <td><p>Themes: one set of colour tokens that styles both the page and every SVG figure.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="bindmark.tools.html#module-bindmark.tools" title="bindmark.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="bindmark.tools.html#module-bindmark.tools" title="bindmark.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
 <td><p>The command surface: plain functions, JSON-ready arguments in, JSON-ready results out.</p></td>
 </tr>
 </tbody>
@@ -534,7 +543,7 @@ an ordinary report or page rather than a book chapter.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0c446633"></script>
+      <script src="../_static/documentation_options.js?v=3bbcec59"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

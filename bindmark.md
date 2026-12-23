@@ -1,4 +1,4 @@
-> built 2026-12-22 04:49 UTC from bcfacbf (main) · bindmark 0.0.11. Details: build_info.json
+> built 2026-12-23 03:22 UTC from b5e67d4 (main) · bindmark 0.0.12. Details: build_info.json
 
 # index.html.md
 
@@ -72,6 +72,8 @@ build/<cut>/agent/<stem>.md, llms.txt, llms-full.txt, figures/   ("agent")
 
 `build(..., outputs=["agent"])` (or `--outputs agent`) builds a subset. Chapters marked `visibility: private` are skipped in the public cut and listed under `"skipped"` in the result.
 
+**Building again into the same folder.** Each build lists the files it wrote in `.bindmark.json`, at the root of the output folder. A public build then removes every listed file it did not make itself, so a figure or a chapter that has become private does not stay in a folder you publish. The folder therefore holds one build: give each book its own, and ask for all the outputs in one call (`outputs=["agent", "print"]`, not two calls). A file bindmark did not write, or that was changed since, is never removed, and a build that would write over one of the book’s own chapters or figures is refused. The result says what was removed (`"removed"`) and what was found and left in place (`"leftovers"`), and a warning names both. A folder built by bindmark 0.0.12 or earlier has no list, so the first public build only names what it finds there: check those files, or build into an empty folder. A full build removes nothing.
+
 ## Editions
 
 The default `editions.yaml` (pass your own with `editions=` or `--editions`):
@@ -102,10 +104,10 @@ bindmark cut chapters/ch1.md -c full -o x.md # or the full cut, to a file
 
 ## Seams
 
-| Argument    | Default                                                                                                                                                                                                                                              | Replacement                                                                                                |
-|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
-| `theme=`    | the built-in theme: light and dark tokens, font stacks, a token-only stylesheet. The page’s `:root` and each figure’s style block come from the same tokens; figure rules read `var(--token, #hex)`, so a book’s theme restyles every inlined figure | a `Theme`, a tokens file (`.yaml`/`.json` with `light`, `dark`, `fonts`, optional `css`), or a `.css` file |
-| `renderer=` | `print_html`: writes `human/print/book.print.html` with a print stylesheet (details as end notes); print it to PDF from a browser                                                                                                                    | any `(html, out_stem) -> Path` callable: WeasyPrint, annals’ `html_to_pdf`, a headless browser             |
+| Argument    | Default                                                                                                                                                                                                                                              | Replacement                                                                                                                                                                                                       |
+|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `theme=`    | the built-in theme: light and dark tokens, font stacks, a token-only stylesheet. The page’s `:root` and each figure’s style block come from the same tokens; figure rules read `var(--token, #hex)`, so a book’s theme restyles every inlined figure | a `Theme`, a tokens file (`.yaml`/`.json` with `light`, `dark`, `fonts`, optional `css`), or a `.css` file                                                                                                        |
+| `renderer=` | `print_html`: writes `human/print/book.print.html` with a print stylesheet (details as end notes); print it to PDF from a browser                                                                                                                    | any `(html, out_stem) -> Path` callable (`out_stem` is in a temporary folder, whose files the build copies; give any other file it reads by its full path): WeasyPrint, annals’ `html_to_pdf`, a headless browser |
 
 A tokens file:
 
@@ -154,7 +156,7 @@ bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError
 
 `lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A severity of `off` mutes a check. **`--profile report`** (`profile="report"`, thresholds in `bindmark/data/figlint-report.yaml`) measures an ordinary report or page instead of a book chapter: `<details>` blocks are folded away and counted (`folds`; the book profile does not fold them), tables and mermaid/graphviz fences count as figures, the book checks `visibility` and `dangling_anchor` are off, and it also reports `lead_words` (the opening paragraph), `first_visual_at` and `links_per_100_words` in `stats` (and the `words_on_show` check), with thresholds, on pages of at least 250 visible words. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
 
-Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, …) are importable from their modules.
+Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, …) are importable from their modules. `build_chapter` and `build_book` write one page and remove nothing.
 
 ## Not in this version
 
@@ -330,10 +332,16 @@ Build the requested `outputs` of a book into `out_dir` (see the module docstring
 
 `paths` are chapter files or folders of them. In the public cut, chapters marked
 `visibility: private` are skipped and listed under `'skipped'`; every other cut
-problem raises before anything is written.
+problem raises before anything is written to `out_dir`.
+
+A public build removes from `out_dir` every file an earlier build wrote there and
+this one does not make, so build one book per folder, with all its outputs in one
+call. A file bindmark did not write, or a source of the book, is never removed.
 
 Returns a dict of the written paths: `out_dir`, `skipped`, and one entry per
 output built (`chapters`, `book`, `agent`, `llms_txt`, `llms_full`, `print`).
+A public build adds `removed` (the files of an earlier build it removed) and
+`leftovers` (files it did not make and left in place) when there are any.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -405,6 +413,7 @@ True
 | [`cut`](_autosummary/bindmark.cut.html.md#module-bindmark.cut)           | The cut: what may leave the project.                                                                  |
 | [`editions`](_autosummary/bindmark.editions.html.md#module-bindmark.editions) | Editions: one source, several readers, chosen by block role.                                          |
 | [`figures`](_autosummary/bindmark.figures.html.md#module-bindmark.figures)   | Figures as records, not only images.                                                                  |
+| [`output`](_autosummary/bindmark.output.html.md#module-bindmark.output)     | What a build leaves in its output folder: the files it made, and none of an earlier build's.          |
 | [`render`](_autosummary/bindmark.render.html.md#module-bindmark.render)     | Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.          |
 | [`source`](_autosummary/bindmark.source.html.md#module-bindmark.source)     | Read chapters: Markdown files with optional YAML front matter.                                        |
 | [`theme`](_autosummary/bindmark.theme.html.md#module-bindmark.theme)       | Themes: one set of colour tokens that styles both the page and every SVG figure.                      |
@@ -426,15 +435,17 @@ checked writer ([`bindmark.cut.write_checked()`](_autosummary/bindmark.cut.html.
 
 ### Functions
 
-| [`agent_edition`](_autosummary/bindmark.agent.html.md#bindmark.agent.agent_edition)(chapters, \*, out_dir, title[, ...])   | Write the agent edition of already-cut chapters; see [`build_agent_edition()`](_autosummary/bindmark.agent.html.md#bindmark.agent.build_agent_edition).   |
-|-------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| [`build_agent_edition`](_autosummary/bindmark.agent.html.md#bindmark.agent.build_agent_edition)(paths, \*, out_dir, title)       | Write the agent edition to `out_dir`: `<stem>.md` per chapter, `llms.txt`, `llms-full.txt`.                                    |
-| [`chapter_markdown`](_autosummary/bindmark.agent.html.md#bindmark.agent.chapter_markdown)(chapter, \*[, cut, ...])            | One chapter as the agent edition sees it, as plain Markdown.                                                                   |
-| [`llms_txt`](_autosummary/bindmark.agent.html.md#bindmark.agent.llms_txt)(title, summary, entries)                    | An `llms.txt` index: `entries` are `(title, link, summary)` tuples.                                                            |
+| [`agent_edition`](_autosummary/bindmark.agent.html.md#bindmark.agent.agent_edition)(chapters, \*, out_dir, title[, ...])   | Write the agent edition of already-cut chapters into `out_dir`, removing nothing.           |
+|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| [`build_agent_edition`](_autosummary/bindmark.agent.html.md#bindmark.agent.build_agent_edition)(paths, \*, out_dir, title)       | Write the agent edition to `out_dir`: `<stem>.md` per chapter, `llms.txt`, `llms-full.txt`. |
+| [`chapter_markdown`](_autosummary/bindmark.agent.html.md#bindmark.agent.chapter_markdown)(chapter, \*[, cut, ...])            | One chapter as the agent edition sees it, as plain Markdown.                                |
+| [`llms_txt`](_autosummary/bindmark.agent.html.md#bindmark.agent.llms_txt)(title, summary, entries)                    | An `llms.txt` index: `entries` are `(title, link, summary)` tuples.                         |
 
 ### bindmark.agent.agent_edition(chapters, `*`, out_dir, title, summary='', cut='full', editions=None)
 
-Write the agent edition of already-cut chapters; see [`build_agent_edition()`](_autosummary/bindmark.agent.html.md#bindmark.agent.build_agent_edition).
+Write the agent edition of already-cut chapters into `out_dir`, removing nothing.
+
+[`build_agent_edition()`](_autosummary/bindmark.agent.html.md#bindmark.agent.build_agent_edition) also clears what an earlier build left there.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -443,7 +454,10 @@ Write the agent edition of already-cut chapters; see [`build_agent_edition()`](_
 
 Write the agent edition to `out_dir`: `<stem>.md` per chapter, `llms.txt`, `llms-full.txt`.
 
-Returns `{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [paths]}`.
+A public build removes the files an earlier build left there ([`bindmark.output`](_autosummary/bindmark.output.html.md#module-bindmark.output)).
+
+Returns `{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [paths]}`,
+and `'removed'` and `'leftovers'` as [`bindmark.output.fill_folder()`](_autosummary/bindmark.output.html.md#bindmark.output.fill_folder) gives them.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -482,11 +496,15 @@ agent/<stem>.md             'agent': one Markdown file per chapter,
 agent/llms.txt                       the index, llms-full.txt, and figures/
 ```
 
-`outputs=` picks which of the four to build (all by default). Which chapters the cut
+`outputs=` picks which of the four to build (all by default). A public build removes
+the files an earlier build left there ([`bindmark.output`](_autosummary/bindmark.output.html.md#module-bindmark.output)): the folder holds one
+build, so ask for all its outputs in one call. Which chapters the cut
 holds, the private-file skip, the remnant scan of every written file and this layout
 all live here and in [`bindmark.cut`](_autosummary/bindmark.cut.html.md#module-bindmark.cut), so a caller needs nothing but this call.
 
-The `renderer=` seam turns the print page into the print artifact. Its default,
+The `renderer=` seam turns the print page into the print artifact. It writes to the
+`out_stem` it is given, which is in a temporary folder; every file found there is then
+copied to `out_dir`, and the path it returns is given back as the final one. Its default,
 [`print_html()`](_autosummary/bindmark.book.html.md#bindmark.book.print_html), writes the HTML with its print stylesheet: open it in a browser and
 print to PDF. A replacement is any `(html, out_stem) -> Path` callable, for example
 WeasyPrint (annals’ `annals.render.html_to_pdf` wraps it, bytes only) or a headless
@@ -505,10 +523,16 @@ Build the requested `outputs` of a book into `out_dir` (see the module docstring
 
 `paths` are chapter files or folders of them. In the public cut, chapters marked
 `visibility: private` are skipped and listed under `'skipped'`; every other cut
-problem raises before anything is written.
+problem raises before anything is written to `out_dir`.
+
+A public build removes from `out_dir` every file an earlier build wrote there and
+this one does not make, so build one book per folder, with all its outputs in one
+call. A file bindmark did not write, or a source of the book, is never removed.
 
 Returns a dict of the written paths: `out_dir`, `skipped`, and one entry per
 output built (`chapters`, `book`, `agent`, `llms_txt`, `llms_full`, `print`).
+A public build adds `removed` (the files of an earlier build it removed) and
+`leftovers` (files it did not make and left in place) when there are any.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -1217,6 +1241,71 @@ The `figures.yaml` records of a folder (empty when there is none).
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
+# _autosummary/bindmark.output.html.md
+
+# bindmark.output
+
+What a build leaves in its output folder: the files it made, and none of an earlier build’s.
+
+A public cut is published by the folder, so a file an earlier build left there (a figure
+that is now inside a private span, a chapter that is now private) would be published with
+it. Every build therefore goes through [`fill_folder()`](_autosummary/bindmark.output.html.md#bindmark.output.fill_folder): it is made in a temporary
+folder, then copied in, and its files are listed with their digests in a small manifest
+(`MANIFEST_NAME`) at the root of the output folder. A **public** build then removes
+every listed file it did not make. A full build removes nothing, but its files are listed
+too, so that a later public build into the same folder can remove them.
+
+Only a listed file whose content is still what bindmark wrote is ever removed, and never
+one of the book’s own sources. Any other file found beside the build’s own is left alone
+and named (one that stands where the build writes a file is written over, as by any
+build). What was removed and what was left are in the result of the build, and in a
+[`LeftoverWarning`](_autosummary/bindmark.output.html.md#bindmark.output.LeftoverWarning).
+
+### Functions
+
+| [`fill_folder`](_autosummary/bindmark.output.html.md#bindmark.output.fill_folder)(out_dir, make, \*, sources, cut, ...)   | Run `make(folder)` on a temporary folder, copy its files to `out_dir`, return its result.   |
+|------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| [`source_files`](_autosummary/bindmark.output.html.md#bindmark.output.source_files)(chapter_files)                         | The chapter files and the local figures they show, before any cut.                          |
+
+### Exceptions
+
+| [`LeftoverWarning`](_autosummary/bindmark.output.html.md#bindmark.output.LeftoverWarning)   | The folder of a public build held files that the build did not make.   |
+|--------------------------------------------------------------------|------------------------------------------------------------------------|
+
+### *exception* bindmark.output.LeftoverWarning
+
+Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWarning)
+
+The folder of a public build held files that the build did not make.
+
+### bindmark.output.fill_folder(out_dir, make, `*`, sources, cut, patterns)
+
+Run `make(folder)` on a temporary folder, copy its files to `out_dir`, return its result.
+
+`make` returns a dict whose paths under the temporary folder are given back as paths
+under `out_dir`. In the public cut the listed files of earlier builds that `make`
+did not write are removed, but for the book’s own `sources` ([`source_files()`](_autosummary/bindmark.output.html.md#bindmark.output.source_files));
+the dict then has `'removed'`, the paths removed, and `'leftovers'`, the listed
+files that could not be and the others matching `patterns` (globs), each only if
+there are any. A build that would write over one of the `sources` is refused.
+
+If `make` raises, `out_dir` is untouched. If the copy fails half way, the manifest
+already lists both the old files and the new, so the next build can still clear them.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### bindmark.output.source_files(chapter_files)
+
+The chapter files and the local figures they show, before any cut.
+
+What the cut leaves out counts: a private original must not be written over by its
+public variant, nor removed.
+
+* **Return type:**
+  [`set`](https://docs.python.org/3/builtins/stdtypes.html#set)
+
+
 # _autosummary/bindmark.render.html.md
 
 # bindmark.render
@@ -1708,18 +1797,18 @@ default is book. –as-json prints the report (ok, counts, chapters, findings).
 
 # About this build
 
-This documentation was built on **2026-12-22 04:49 UTC** from commit bcfacbf on branch main, for **bindmark 0.0.11** (from pyproject.toml).
+This documentation was built on **2026-12-23 03:22 UTC** from commit b5e67d4 on branch main, for **bindmark 0.0.12** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.11) is behind the latest release on PyPI (0.0.12): `pip install bindmark` gives newer code than these docs describe.
+- The documented version (0.0.12) is behind the latest release on PyPI (0.0.13): `pip install bindmark` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | bcfacbf35c735f60fd70b9b2598877fe2f82ec29 |
+| Commit              | b5e67d4be54ab5f4c657baa02a4825ee0617e16b |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -1730,9 +1819,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/bindmark                                                           |
-| Run          | 50975161594                                                                   |
+| Run          | 51236730499                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | bcfacbf35c735f60fd70b9b2598877fe2f82ec29 (in the history of the built commit) |
+| Event commit | b5e67d4be54ab5f4c657baa02a4825ee0617e16b (in the history of the built commit) |
 
 ## Tools
 
@@ -1757,13 +1846,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.12, newer than the documented version (0.0.11).
+Latest release: 0.0.13, newer than the documented version (0.0.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/bindmark && cd bindmark
-git checkout bcfacbf35c735f60fd70b9b2598877fe2f82ec29
+git checkout b5e67d4be54ab5f4c657baa02a4825ee0617e16b
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -12,6 +12,7 @@
 - [bindmark.cut](bindmark.cut.html.md): The cut: what may leave the project. Strip private spans, keep public rewordings, fail closed.
 - [bindmark.editions](bindmark.editions.html.md): Editions: one source, several readers, chosen by block role.
 - [bindmark.figures](bindmark.figures.html.md): Figures as records, not only images.
+- [bindmark.output](bindmark.output.html.md): What a build leaves in its output folder: the files it made, and none of an earlier build’s.
 - [bindmark.render](bindmark.render.html.md): Render chapters to self-contained, themed HTML: one page per chapter, or one assembled book.
 - [bindmark.source](bindmark.source.html.md): Read chapters: Markdown files with optional YAML front matter.
 - [bindmark.theme](bindmark.theme.html.md): Themes: one set of colour tokens that styles both the page and every SVG figure.
