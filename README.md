@@ -68,6 +68,8 @@ build/<cut>/agent/<stem>.md, llms.txt, llms-full.txt, figures/   ("agent")
 
 `build(..., outputs=["agent"])` (or `--outputs agent`) builds a subset. Chapters marked `visibility: private` are skipped in the public cut and listed under `"skipped"` in the result.
 
+**Building again into the same folder.** Each build lists the files it wrote in `.bindmark.json`, at the root of the output folder. The next public build removes the listed files it does not make itself, so a figure or a chapter that has become private does not stay in a folder you publish. Files of an output you did not ask for stay only if they came from the same chapters and figures. A file bindmark did not write, or that was changed since, is never removed: a `LeftoverWarning` (`bindmark.output`) names it when it sits in a folder bindmark writes to. A folder built by bindmark 0.0.12 or earlier has no list, so the first public build only names what it finds there: check those files, or build into an empty folder. A full build removes nothing.
+
 ## Editions
 
 The default `editions.yaml` (pass your own with `editions=` or `--editions`):
@@ -101,7 +103,7 @@ bindmark cut chapters/ch1.md -c full -o x.md # or the full cut, to a file
 | Argument | Default | Replacement |
 |---|---|---|
 | `theme=` | the built-in theme: light and dark tokens, font stacks, a token-only stylesheet. The page's `:root` and each figure's style block come from the same tokens; figure rules read `var(--token, #hex)`, so a book's theme restyles every inlined figure | a `Theme`, a tokens file (`.yaml`/`.json` with `light`, `dark`, `fonts`, optional `css`), or a `.css` file |
-| `renderer=` | `print_html`: writes `human/print/book.print.html` with a print stylesheet (details as end notes); print it to PDF from a browser | any `(html, out_stem) -> Path` callable: WeasyPrint, annals' `html_to_pdf`, a headless browser |
+| `renderer=` | `print_html`: writes `human/print/book.print.html` with a print stylesheet (details as end notes); print it to PDF from a browser | any `(html, out_stem) -> Path` callable (`out_stem` is in a temporary folder; the build copies what is written there): WeasyPrint, annals' `html_to_pdf`, a headless browser |
 
 A tokens file:
 
@@ -150,7 +152,7 @@ bindmark.Theme, bindmark.Finding, bindmark.CutError, bindmark.PrivateFileError
 
 `lint` returns `{"ok", "counts", "chapters", "findings"}`; each finding is `{"code", "severity", "path", "line", "message", "section"}` (`Finding.to_dict()`). Thresholds and severities live in `bindmark/data/figlint.yaml`; override any of them with `thresholds={...}` or `--thresholds file.yaml`. The figure-record checks (claim, description, reference) start as warnings on purpose, so an existing manuscript lints without a wall of errors; raise them per project. A severity of `off` mutes a check. **`--profile report`** (`profile="report"`, thresholds in `bindmark/data/figlint-report.yaml`) measures an ordinary report or page instead of a book chapter: `<details>` blocks are folded away and counted (`folds`; the book profile does not fold them), tables and mermaid/graphviz fences count as figures, the book checks `visibility` and `dangling_anchor` are off, and it also reports `lead_words` (the opening paragraph), `first_visual_at` and `links_per_100_words` in `stats` (and the `words_on_show` check), with thresholds, on pages of at least 250 visible words. A figure colour that is not a theme token is an error; colours are read from colour and `style` attributes and `<style>` CSS only, never from text in the figure.
 
-Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, ...) are importable from their modules.
+Lower-level pieces (`build_chapter`, `build_book`, `build_agent_edition`, `parse_blocks`, `cut_chapters`, ...) are importable from their modules. `build_chapter` and `build_book` write one page and remove nothing.
 
 ## Not in this version
 

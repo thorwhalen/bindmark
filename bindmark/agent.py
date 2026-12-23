@@ -31,10 +31,12 @@ from bindmark.figures import (
     iter_figures,
     map_figure_lines,
 )
+from bindmark.output import fill_folder, final_path, sources_digest
 from bindmark.render import ChapterLike
 from bindmark.source import PathLike
 
 FIGURES_DIR = "figures"
+AGENT_FOLDERS = (".", FIGURES_DIR)  # where the edition's files go, under its out_dir
 
 
 def _copy_figure(source: Path, target: Path, cut: str) -> None:
@@ -119,7 +121,10 @@ def agent_edition(
     cut: str = "full",
     editions: EditionsSpec = None,
 ) -> dict:
-    """Write the agent edition of already-cut chapters; see :func:`build_agent_edition`."""
+    """Write the agent edition of already-cut chapters into ``out_dir``, removing nothing.
+
+    :func:`build_agent_edition` also clears what an earlier public build left there.
+    """
     refuse_markers([title, summary], source="book title or summary")
     out_dir = Path(out_dir)
     written, entries, full = [], [], []
@@ -145,15 +150,26 @@ def build_agent_edition(
 ) -> dict:
     """Write the agent edition to ``out_dir``: ``<stem>.md`` per chapter, ``llms.txt``, ``llms-full.txt``.
 
+    A public build removes the files an earlier build left there (:mod:`bindmark.output`).
+
     Returns ``{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [paths]}``.
     """
     chapters, skipped = cut_chapters(paths, cut)
-    out = agent_edition(
-        chapters,
-        out_dir=out_dir,
-        title=title,
-        summary=summary,
+    out_dir = Path(out_dir)
+    with fill_folder(
+        out_dir,
+        outputs=["agent"],
+        folders=AGENT_FOLDERS,
         cut=cut,
-        editions=editions,
-    )
+        sources=sources_digest(chapters, cut),
+    ) as stages:
+        out = agent_edition(
+            chapters,
+            out_dir=stages["agent"],
+            title=title,
+            summary=summary,
+            cut=cut,
+            editions=editions,
+        )
+    out = {k: final_path(v, stages, out_dir) for k, v in out.items()}
     return {**out, "skipped": skipped}
