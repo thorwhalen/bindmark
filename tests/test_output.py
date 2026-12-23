@@ -108,10 +108,14 @@ def test_files_bindmark_did_not_write_are_left_and_named(book, tmp_path):
     make_private(book)
     with pytest.warns(LeftoverWarning) as record:
         build(book, out_dir=out, cut="public")
-    assert len(record) == 2  # what was removed, then what was left
-    message = str(record[1].message).replace("\\", "/")
+    assert len(record) == 1
+    message = str(record[0].message).replace("\\", "/")
+    message = message[: message.index("removed, made by")]
     assert "agent/figures/mine.svg" in message and "human/two.html" in message
     assert "CNAME" not in message and "one." not in message
+    assert not (out / "agent" / "two.md").exists()
+    again = quiet(build, book, out_dir=out, cut="public")  # named until it is gone
+    assert {p.name for p in again["leftovers"]} == {"mine.svg", "two.html"}
     assert (out / "agent" / "figures" / "mine.svg").read_text() == "mine"
     assert (out / "human" / "two.html").read_text() == "edited by hand"
     assert not (out / "agent" / "two.md").exists()
@@ -158,12 +162,11 @@ def test_the_manifest_says_nothing_of_private_text(book, tmp_path):
     assert manifests[0] == manifests[1]
 
 
-@pytest.mark.parametrize("out_dir", [".", "../book"])
-def test_refuses_to_write_over_its_own_sources(book, tmp_path, out_dir):
+def test_refuses_to_write_over_its_own_sources(book, tmp_path):
     """The agent edition of ``one.md`` is a ``one.md``; a figure in ``figures/`` is copied there."""
     before = files(book)
     with pytest.raises(ValueError, match="is a source of this book"):
-        build_agent_edition(book, out_dir=book / out_dir, title="T")
+        build_agent_edition(book, out_dir=book, title="T")
     chapters = book / "chapters"
     chapters.mkdir()
     (book / "figures").mkdir()
@@ -188,6 +191,51 @@ def test_nothing_is_removed_through_a_symlink(book, tmp_path):
     result = quiet(build, book, out_dir=out, cut="public")
     assert files(elsewhere) == {"kiln.svg", "glaze.svg"}
     assert {p.name for p in result["leftovers"]} == {"kiln.svg", "glaze.svg"}
+    again = quiet(build, book, out_dir=out, cut="public")
+    assert again["leftovers"] == result["leftovers"]
+
+
+def test_a_private_original_is_neither_written_over_nor_removed(book):
+    """The public variant has the private figure's name, and goes to ``figures/`` too."""
+    for folder in ("figures", "pub"):
+        (book / folder).mkdir()
+        (book / folder / "k.svg").write_text(SVG.format(folder))
+    private = PRIVATE.format("![**K.** K.](figures/k.svg)")
+    chapters = book / "chapters"
+    chapters.mkdir()
+    write(
+        chapters,
+        "three",
+        "# Three\n\n"
+        + private.replace("(figures", "(../figures")
+        + "\n![**K.** K.](../pub/k.svg)\n",
+    )
+    with pytest.raises(ValueError, match="is a source of this book"):
+        build_agent_edition(chapters, out_dir=book, title="T", cut="public")
+    assert "figures" in (book / "figures" / "k.svg").read_text()
+
+
+def test_a_copy_that_became_a_source_is_kept(book, tmp_path):
+    out = tmp_path / "out"
+    build(book, out_dir=out, cut="public")
+    copy = out / "agent" / "figures" / "kiln.svg"
+    image = f"![**Hot.** Kiln.]({copy.as_posix()})"
+    write(book, "one", "# One\n\nText.\n\n" + PRIVATE.format(image))
+    result = quiet(build, book, out_dir=out, cut="public")
+    assert copy.is_file() and result["leftovers"] == [copy]
+
+
+def test_a_renderer_that_writes_elsewhere_still_clears_the_folder(book, tmp_path):
+    def renderer(html, stem):
+        (tmp_path / "book.pdf").write_text(html)
+        return tmp_path / "book.pdf"
+
+    out = tmp_path / "out"
+    build(book, out_dir=out)
+    result = quiet(
+        build, book, out_dir=out, cut="public", outputs=["print"], renderer=renderer
+    )
+    assert files(out) == set() and result["print"] == tmp_path / "book.pdf"
 
 
 def test_a_copy_that_fails_half_way_is_cleared_by_the_next_build(
@@ -237,7 +285,7 @@ def test_the_command_line_says_what_was_removed_and_left(book, tmp_path):
     result = json.loads(done.stdout)
     assert [Path(p).name for p in result["leftovers"]] == ["mine.html"]
     assert "two.md" in {Path(p).name for p in result["removed"]}
-    assert "warning: removed" in done.stderr and "warning: left" in done.stderr
+    assert "warning: left in place" in done.stderr and "\nremoved, " in done.stderr
     assert ".py" not in done.stderr
 
 

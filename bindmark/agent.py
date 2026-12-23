@@ -31,7 +31,7 @@ from bindmark.figures import (
     iter_figures,
     map_figure_lines,
 )
-from bindmark.output import fill_folder
+from bindmark.output import fill_folder, source_files
 from bindmark.render import ChapterLike
 from bindmark.source import PathLike
 
@@ -168,6 +168,10 @@ def build_agent_edition(
         )
 
     out = fill_folder(
-        Path(out_dir), make, chapters=chapters, cut=cut, patterns=AGENT_FILES
+        Path(out_dir),
+        make,
+        sources=source_files(paths),
+        cut=cut,
+        patterns=AGENT_FILES,
     )
     return {**out, "skipped": skipped}

@@ -33,7 +33,7 @@ from typing import Callable, Iterable, Optional
 from bindmark.agent import agent_edition
 from bindmark.cut import assert_no_remnants, cut_chapters, refuse_markers, write_checked
 from bindmark.editions import EditionsSpec, load_editions
-from bindmark.output import fill_folder
+from bindmark.output import fill_folder, source_files
 from bindmark.render import book_page, build_chapter
 from bindmark.source import PathLike
 from bindmark.theme import ThemeSpec
@@ -80,12 +80,12 @@ def build(
 
     A public build removes from ``out_dir`` every file an earlier build wrote there and
     this one does not make, so build one book per folder, with all its outputs in one
-    call. A file bindmark did not write is never removed.
+    call. A file bindmark did not write, or a source of the book, is never removed.
 
     Returns a dict of the written paths: ``out_dir``, ``skipped``, and one entry per
     output built (``chapters``, ``book``, ``agent``, ``llms_txt``, ``llms_full``, ``print``).
     A public build adds ``removed`` (the files of an earlier build it removed) and
-    ``leftovers`` (files it neither made nor could remove) when there are any.
+    ``leftovers`` (files it did not make and left in place) when there are any.
     """
     outputs = tuple(outputs)
     unknown = set(outputs) - set(OUTPUTS)
@@ -148,5 +148,9 @@ def build(
             result["print"] = renderer(page, human_dir / "print" / "book")
         return result
 
-    result = fill_folder(out_dir, make, chapters=chapters, cut=cut, patterns=FILES)
+    if not outputs:
+        return {"out_dir": out_dir, "skipped": skipped}
+    result = fill_folder(
+        out_dir, make, sources=source_files(paths), cut=cut, patterns=FILES
+    )
     return {"out_dir": out_dir, "skipped": skipped, **result}

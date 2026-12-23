@@ -9,9 +9,11 @@ folder, then copied in, and its files are listed with their digests in a small m
 every listed file it did not make. A full build removes nothing, but its files are listed
 too, so that a later public build into the same folder can remove them.
 
-Only a listed file whose content is still what bindmark wrote is ever removed. Any other
-file found where bindmark writes is left alone and named. What was removed and what was
-left are in the result of the build, and in a :class:`LeftoverWarning`.
+Only a listed file whose content is still what bindmark wrote is ever removed, and never
+one of the book's own sources. Any other file found beside the build's own is left alone
+and named (one that stands where the build writes a file is written over, as by any
+build). What was removed and what was left are in the result of the build, and in a
+:class:`LeftoverWarning`.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Callable, Iterable
 
 from bindmark.figures import iter_figures
+from bindmark.source import chapter_paths, read_chapter
 
 MANIFEST_NAME = ".bindmark.json"
 MANIFEST_VERSION = 1
@@ -62,32 +65,34 @@ def _write_manifest(out_dir: Path, files: dict) -> None:
     (out_dir / MANIFEST_NAME).write_text(text, encoding="utf-8")
 
 
-def _refuse_sources(out_dir: Path, made: Iterable[str], chapters: list) -> None:
-    """Raise if a file to write is one of the book's own chapters or figures."""
+def source_files(paths) -> set:
+    """The chapters and the local figures of a book, resolved, before any cut.
+
+    What the cut leaves out counts: a private original must not be written over by its
+    public variant, nor removed.
+    """
     sources = set()
-    for ch in chapters:
-        figures = (
-            f.path(ch.base_dir) for f in iter_figures(ch.body) if not f.is_remote
-        )
-        for path in (ch.path, *figures):
-            if path.is_file():
-                sources.add((path.stat().st_dev, path.stat().st_ino))
-    for rel in made:
-        path = out_dir / rel
-        if path.is_file() and (path.stat().st_dev, path.stat().st_ino) in sources:
-            raise ValueError(
-                f"{path} is a source of this book, and the build would write over it; "
-                "choose another output folder"
-            )
+    for path in chapter_paths(paths):
+        ch = read_chapter(path)
+        figures = (f for f in iter_figures(ch.body) if not f.is_remote)
+        sources |= {path.resolve(), *(f.path(ch.base_dir) for f in figures)}
+    return sources
 
 
-def _remove(out_dir: Path, files: dict) -> list:
+def _is_any(path: Path, sources: Iterable[Path]) -> bool:
+    """True if ``path`` is one of ``sources``, by whatever name or link."""
+    return any(s.is_file() and s.samefile(path) for s in sources)
+
+
+def _remove(out_dir: Path, files: dict, *, sources: Iterable[Path]) -> list:
     """Remove the listed files that still hold what was written; return their paths."""
     root, removed = out_dir.resolve(), []
     for rel, digests in sorted(files.items()):
         path = out_dir / rel
         inside = path.parent.resolve().is_relative_to(root)  # not through a symlink
-        if inside and path.is_file() and _digest(path) in digests:
+        if not (inside and path.is_file() and _digest(path) in digests):
+            continue
+        if not _is_any(path, sources):
             path.unlink()
             removed.append(path)
             folder = path.parent
@@ -128,11 +133,15 @@ def _final(path, stage: Path, out_dir: Path):
     return path
 
 
+def _listing(paths: list) -> str:
+    return ":" + "".join(f"\n  {p}" for p in paths)
+
+
 def fill_folder(
     out_dir: Path,
     make: Callable[[Path], dict],
     *,
-    chapters: list,
+    sources: Iterable[Path],
     cut: str,
     patterns: Iterable[str],
 ) -> dict:
@@ -140,8 +149,10 @@ def fill_folder(
 
     ``make`` returns a dict whose paths under the temporary folder are given back as paths
     under ``out_dir``. In the public cut the listed files of earlier builds that ``make``
-    did not write are removed; the dict then has ``'removed'``, the paths removed, and
-    ``'leftovers'``, the other files matching ``patterns`` (globs), each only if there are any.
+    did not write are removed, but for the book's own ``sources`` (:func:`source_files`);
+    the dict then has ``'removed'``, the paths removed, and ``'leftovers'``, the listed
+    files that could not be and the others matching ``patterns`` (globs), each only if
+    there are any. A build that would write over one of the ``sources`` is refused.
 
     If ``make`` raises, ``out_dir`` is untouched. If the copy fails half way, the manifest
     already lists both the old files and the new, so the next build can still clear them.
@@ -151,35 +162,36 @@ def fill_folder(
         result = make(stage)
         staged = sorted(p for p in stage.rglob("*") if p.is_file())
         made = {p.relative_to(stage).as_posix(): [_digest(p)] for p in staged}
-        if not made:
-            return result
-        _refuse_sources(out_dir, made, chapters)
+        for path in (out_dir / rel for rel in made):
+            if path.is_file() and _is_any(path, sources):
+                raise ValueError(
+                    f"{path} is a source of this book, and the build would write over "
+                    "it; choose another output folder"
+                )
         out_dir.mkdir(parents=True, exist_ok=True)
         before = _read_manifest(out_dir)
         both = {p: before.get(p, []) + made.get(p, []) for p in {**before, **made}}
         _write_manifest(out_dir, both)
         stale = {p: ds for p, ds in before.items() if p not in made}
-        removed = _remove(out_dir, stale) if cut == "public" else []
+        removed = _remove(out_dir, stale, sources=sources) if cut == "public" else []
         for rel in made:
             (out_dir / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(stage / rel, out_dir / rel)
-        _write_manifest(out_dir, made if cut == "public" else {**before, **made})
+        kept = {p: ds for p, ds in stale.items() if (out_dir / p).is_file()}
+        _write_manifest(out_dir, {**kept, **made})
     result = {key: _final(value, stage, out_dir) for key, value in result.items()}
     if cut == "public":
-        found = {
-            "removed": (
-                removed,
-                "removed: an earlier build made them, this one did not",
-            ),
-            "leftovers": (
-                _leftovers(out_dir, patterns, made=made, stale=stale),
-                "left in place: this build did not make them, and no earlier one lists "
-                "them as they are. Check them before publishing",
-            ),
-        }
-        for key, (paths, what) in found.items():
-            if paths:
-                result[key] = paths
-                names = "".join(f"\n  {p}" for p in paths)
-                warnings.warn(f"{what}:{names}", LeftoverWarning, stacklevel=3)
+        left = _leftovers(out_dir, patterns, made=made, stale=stale)
+        parts = []
+        if left:
+            result["leftovers"] = left
+            parts.append(
+                "left in place, neither made by this build nor known as an earlier "
+                "one's; check before publishing" + _listing(left)
+            )
+        if removed:
+            result["removed"] = removed
+            parts.append("removed, made by an earlier build only" + _listing(removed))
+        if parts:
+            warnings.warn("\n".join(parts), LeftoverWarning, stacklevel=3)
     return result
