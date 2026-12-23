@@ -31,10 +31,12 @@ from bindmark.figures import (
     iter_figures,
     map_figure_lines,
 )
+from bindmark.output import fill_folder, source_files
 from bindmark.render import ChapterLike
 from bindmark.source import PathLike
 
 FIGURES_DIR = "figures"
+AGENT_FILES = ("*.md", "llms*.txt", f"{FIGURES_DIR}/*")
 
 
 def _copy_figure(source: Path, target: Path, cut: str) -> None:
@@ -119,7 +121,10 @@ def agent_edition(
     cut: str = "full",
     editions: EditionsSpec = None,
 ) -> dict:
-    """Write the agent edition of already-cut chapters; see :func:`build_agent_edition`."""
+    """Write the agent edition of already-cut chapters into ``out_dir``, removing nothing.
+
+    :func:`build_agent_edition` also clears what an earlier build left there.
+    """
     refuse_markers([title, summary], source="book title or summary")
     out_dir = Path(out_dir)
     written, entries, full = [], [], []
@@ -145,15 +150,28 @@ def build_agent_edition(
 ) -> dict:
     """Write the agent edition to ``out_dir``: ``<stem>.md`` per chapter, ``llms.txt``, ``llms-full.txt``.
 
-    Returns ``{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [paths]}``.
+    A public build removes the files an earlier build left there (:mod:`bindmark.output`).
+
+    Returns ``{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [paths]}``,
+    and ``'removed'`` and ``'leftovers'`` as :func:`bindmark.output.fill_folder` gives them.
     """
     chapters, skipped = cut_chapters(paths, cut)
-    out = agent_edition(
-        chapters,
-        out_dir=out_dir,
-        title=title,
-        summary=summary,
+
+    def make(folder: Path) -> dict:
+        return agent_edition(
+            chapters,
+            out_dir=folder,
+            title=title,
+            summary=summary,
+            cut=cut,
+            editions=editions,
+        )
+
+    out = fill_folder(
+        Path(out_dir),
+        make,
+        sources=source_files([*(c.path for c in chapters), *skipped]),
         cut=cut,
-        editions=editions,
+        patterns=AGENT_FILES,
     )
     return {**out, "skipped": skipped}
