@@ -31,12 +31,12 @@ from bindmark.figures import (
     iter_figures,
     map_figure_lines,
 )
-from bindmark.output import fill_folder, final_path, sources_digest
+from bindmark.output import fill_folder
 from bindmark.render import ChapterLike
 from bindmark.source import PathLike
 
 FIGURES_DIR = "figures"
-AGENT_FOLDERS = (".", FIGURES_DIR)  # where the edition's files go, under its out_dir
+AGENT_FILES = ("*.md", "llms*.txt", f"{FIGURES_DIR}/*")
 
 
 def _copy_figure(source: Path, target: Path, cut: str) -> None:
@@ -123,7 +123,7 @@ def agent_edition(
 ) -> dict:
     """Write the agent edition of already-cut chapters into ``out_dir``, removing nothing.
 
-    :func:`build_agent_edition` also clears what an earlier public build left there.
+    :func:`build_agent_edition` also clears what an earlier build left there.
     """
     refuse_markers([title, summary], source="book title or summary")
     out_dir = Path(out_dir)
@@ -152,24 +152,22 @@ def build_agent_edition(
 
     A public build removes the files an earlier build left there (:mod:`bindmark.output`).
 
-    Returns ``{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [paths]}``.
+    Returns ``{'chapters': [paths], 'llms_txt': path, 'llms_full': path, 'skipped': [paths]}``,
+    and ``'removed'`` and ``'leftovers'`` as :func:`bindmark.output.fill_folder` gives them.
     """
     chapters, skipped = cut_chapters(paths, cut)
-    out_dir = Path(out_dir)
-    with fill_folder(
-        out_dir,
-        outputs=["agent"],
-        folders=AGENT_FOLDERS,
-        cut=cut,
-        sources=sources_digest(chapters, cut),
-    ) as stages:
-        out = agent_edition(
+
+    def make(folder: Path) -> dict:
+        return agent_edition(
             chapters,
-            out_dir=stages["agent"],
+            out_dir=folder,
             title=title,
             summary=summary,
             cut=cut,
             editions=editions,
         )
-    out = {k: final_path(v, stages, out_dir) for k, v in out.items()}
+
+    out = fill_folder(
+        Path(out_dir), make, chapters=chapters, cut=cut, patterns=AGENT_FILES
+    )
     return {**out, "skipped": skipped}

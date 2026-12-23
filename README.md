@@ -68,7 +68,7 @@ build/<cut>/agent/<stem>.md, llms.txt, llms-full.txt, figures/   ("agent")
 
 `build(..., outputs=["agent"])` (or `--outputs agent`) builds a subset. Chapters marked `visibility: private` are skipped in the public cut and listed under `"skipped"` in the result.
 
-**Building again into the same folder.** Each build lists the files it wrote in `.bindmark.json`, at the root of the output folder. The next public build removes the listed files it does not make itself, so a figure or a chapter that has become private does not stay in a folder you publish. Files of an output you did not ask for stay only if they came from the same chapters and figures. A file bindmark did not write, or that was changed since, is never removed: a `LeftoverWarning` (`bindmark.output`) names it when it sits in a folder bindmark writes to. A folder built by bindmark 0.0.12 or earlier has no list, so the first public build only names what it finds there: check those files, or build into an empty folder. A full build removes nothing.
+**Building again into the same folder.** Each build lists the files it wrote in `.bindmark.json`, at the root of the output folder. A public build then removes every listed file it did not make itself, so a figure or a chapter that has become private does not stay in a folder you publish. The folder therefore holds one build: give each book its own, and ask for all the outputs in one call (`outputs=["agent", "print"]`, not two calls). A file bindmark did not write, or that was changed since, is never removed. The result says what was removed (`"removed"`) and what was found and left in place (`"leftovers"`), and a warning names both. A folder built by bindmark 0.0.12 or earlier has no list, so the first public build only names what it finds there: check those files, or build into an empty folder. A full build removes nothing.
 
 ## Editions
 
@@ -103,7 +103,7 @@ bindmark cut chapters/ch1.md -c full -o x.md # or the full cut, to a file
 | Argument | Default | Replacement |
 |---|---|---|
 | `theme=` | the built-in theme: light and dark tokens, font stacks, a token-only stylesheet. The page's `:root` and each figure's style block come from the same tokens; figure rules read `var(--token, #hex)`, so a book's theme restyles every inlined figure | a `Theme`, a tokens file (`.yaml`/`.json` with `light`, `dark`, `fonts`, optional `css`), or a `.css` file |
-| `renderer=` | `print_html`: writes `human/print/book.print.html` with a print stylesheet (details as end notes); print it to PDF from a browser | any `(html, out_stem) -> Path` callable (`out_stem` is in a temporary folder; the build copies what is written there): WeasyPrint, annals' `html_to_pdf`, a headless browser |
+| `renderer=` | `print_html`: writes `human/print/book.print.html` with a print stylesheet (details as end notes); print it to PDF from a browser | any `(html, out_stem) -> Path` callable (`out_stem` is in a temporary folder, whose files the build copies; give any other file it reads by its full path): WeasyPrint, annals' `html_to_pdf`, a headless browser |
 
 A tokens file:
 

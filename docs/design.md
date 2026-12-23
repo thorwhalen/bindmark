@@ -37,10 +37,10 @@ Fail-closed rules: unknown, unbalanced or nested markers stop the cut; `visibili
 
 One source of truth for all of it, in `bindmark/cut.py`: `cut_chapters` is the only place that decides which chapters a cut holds and skips private files; `write_checked` is the only writer of text outputs and scans each file (chapter pages, the book, the print page before the renderer sees it, agent Markdown, `llms.txt`, `llms-full.txt`, copied SVGs). Everything else that can carry text into an output goes through the same rules: front-matter values, the book title and summary and `figures.yaml` records are refused when they hold a marker (they cannot be cut span by span); inlined and copied SVGs are cut like text, lose their scripts always, and lose their comments and `<metadata>` in the public cut; a web image is refused in the public cut, since the page would fetch something nobody checked.
 
-A public folder is published whole, so what an earlier build left in it counts as output too (`bindmark/output.py`). Each build is made in a temporary folder and copied in, and lists its files with their digests in `.bindmark.json`; a public build removes the listed files it did not make. Three choices in it:
+A public folder is published whole, so what an earlier build left in it counts as output too (`bindmark/output.py`). Each build is made in a temporary folder, copied in, and listed with digests in `.bindmark.json`; a public build removes the listed files it did not make. Three choices in it:
 
-- Only a listed file with the content bindmark wrote is removed. An unlisted or edited file is named in a warning, because removing someone's file cannot be undone and a warning can be acted on.
-- `outputs=` may be built one call at a time, so the files of an output that is not rebuilt stay when they came from the same sources, and go otherwise: a page rebuilt for nothing costs less than a leak. The manifest is published with the folder, so the digest that says "same sources" is taken after the cut.
+- A public folder holds one build. Keeping the files of an output that was not asked for, when they came from the same sources, was tried and dropped: every input the "same sources" test forgot (a title, an edition mapping, a file rewritten by another call) was a silent leak. A page removed and named costs one more build.
+- Only a listed file with the content bindmark wrote is removed. An unlisted or edited file is named, because removing someone's file cannot be undone.
 - A full build removes nothing, but lists its files, so a public build into the same folder can clear them.
 
 Reopen if private text ever reaches a public build: move private material to separate files the public cut never opens.
